@@ -1,235 +1,549 @@
 'use strict';
 (() => {
-  const map=el('map'), hero=el('hero'), card=el('card'), info=el('info'), actions=el('actions');
+  const $=el, V=DHCBVoice, map=$('map'), hero=$('hero'), card=$('card'), info=$('info'), actions=$('actions');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const rows=new Map([...courses.food[1], ...wildlife.keys()].map(r=>[r[0],r]));
-  const icons=new Map([...wildlife].map(([r,v])=>[r[0],v.icon]));
-  icons.set('fish','🐟'); icons.set('water','💧');
-  const state=Object.assign({day:1,stage:0,fish:0,feed:0,food:0,xp:0,done:[],book:[],auto:true},read('farm2',{}));
-  const saveFarm=()=>save('farm2',state);
-  const cycle=items=>items[(state.day-1)%items.length];
-  const tasks=[
-    ['pick','Hái một món trái cây'],['wild','Tìm và bắt bạn thú'],['plot','Gieo hạt trong vườn'],
-    ['water','Múc nước ở suối'],['grow','Tưới cây non'],['crop','Thu hoạch rau củ'],
-    ['fish','Câu cá bên cầu'],['pet','Cho thú cưng ăn'],['flower','Tìm món quà trong rừng']
+  const zones=['Vườn nhà','Đồng cỏ','Rừng tiên','Bờ biển'];
+  const sprites=['hero','cat','dog','rabbit','duck','sheep','cow','horse','goat','chicken','pig','bird',
+    'fox','deer','bear','frog','turtle','dolphin','basket','seed','water','fishing','treasure','butterfly'];
+  // Actual cell edges in the hand-aligned 1536 × 1024 sprite sheet.
+  const edges=[[1,259,509,764,1020,1270,1535],[1,275,517,766,1014,1276,1535],
+    [1,265,501,757,1003,1265,1535],[1,259,510,759,1001,1270,1535]];
+  const heights=[1,285,521,774,1023];
+  const icons=Object.fromEntries([...wildlife].map(([r,v])=>[r[0],v.icon]));
+  Object.assign(icons,{apple:'🍎',water:'💧',fish:'🐟',egg:'🥚',milk:'🥛',cheese:'🧀',wool:'🧶',chick:'🐤',honey:'🍯',bee:'🐝',
+    feather:'🪶',hay:'🌾',wheat:'🌾',rice:'🌾',bean:'🫘',pea:'🫛',eggplant:'🍆',chili:'🌶️',spinach:'🥬',cabbage:'🥬',
+    peanut:'🥜',ginger:'🫚',radish:'🌱',broccoli:'🥦',sunflower:'🌻',peach:'🍑',cherry:'🍒',pear:'🍐',coconut:'🥥',
+    soup:'🍲',juice:'🧃',salad:'🥗',cake:'🍰',bread:'🍞',pie:'🥧',sandwich:'🥪',food:'🥣',grass:'🌾',lime:'🍋‍🟩',
+    shell:'🐚',starfish:'⭐',coral:'🪸',pearl:'🦪',crab:'🦀',shrimp:'🦐',octopus:'🐙',seal:'🦭',whale:'🐋',shark:'🦈',
+    owl:'🦉',squirrel:'🐿️',panda:'🐼',hedgehog:'🦔',parrot:'🦜',swan:'🦢',wolf:'🐺',goose:'🪿',rooster:'🐓',
+    lighthouse:'🗼',boat:'⛵',island:'🏝️',net:'🥅',barn:'🏠',home:'🏡',farm:'🏡',gift:'🎁',flower:'🌸',garden:'🪴',
+    rain:'🌧️',rainbow:'🌈',feed:'🥣',brush:'🪮','water plants':'🚿',clean:'🫧',listen:'🎧',book:'📖',seedling:'🌿',bucket:'🪣'});
+  const paths={
+    book:'M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1z M12 5v15',
+    phones:'M3 17v-5a9 9 0 1 1 18 0v5 M3 13h4v7H5q-2 0-2-2z M21 13h-4v7h2q2 0 2-2z',
+    bag:'M5 9h14q1 0 2 11H3Q4 9 5 9z M8 11V7a4 4 0 0 1 8 0v4 M9 15h6',
+    trophy:'M7 3h10v6a5 5 0 0 1-10 0z M7 5H2q0 7 6 7 M17 5h5q0 7-6 7 M12 14v6 M8 21h8',
+    map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17'
+  };
+  const crops=('carrot corn tomato pumpkin potato cucumber lettuce watermelon strawberry pineapple '+
+    'onion garlic mushroom eggplant broccoli cabbage pea chili wheat rice bean spinach peanut ginger radish sunflower '+
+    'apple mango banana grape lemon lime avocado peach cherry pear coconut').split(' ');
+  const fruit='apple mango banana strawberry grape lemon pear peach cherry coconut pineapple watermelon avocado lime'.split(' ');
+  const forest='fox deer rabbit butterfly frog bird bear squirrel owl hedgehog panda monkey elephant bee parrot wolf'.split(' ');
+  const shore='turtle dolphin seal starfish whale octopus crab shrimp shark'.split(' ');
+  const produce={
+    cat:['fish food','heart'], dog:['food','heart'], rabbit:['carrot lettuce cabbage grass','heart'],
+    duck:['corn rice food','egg'], sheep:['grass hay','wool'], cow:['grass hay','milk'],
+    horse:['apple carrot hay grass','heart'], goat:['grass hay','milk'], chicken:['corn rice food','egg'],pig:['apple pumpkin carrot food','heart']
+  };
+  const pets=Object.keys(produce);
+  const recipes=[['juice','apple'],['soup','carrot'],['salad','lettuce tomato'],['bread','wheat'],['cheese','milk'],
+    ['pie','pumpkin egg'],['cake','milk egg strawberry'],['sandwich','bread cheese']];
+  const goals=[
+    ['pick',0,'Hái quả ở vườn nhà'],['plant',0,'Chọn hạt và trồng cây'],['water',0,'Múc nước bên suối'],
+    ['grow',0,'Tưới cho cây lớn'],['crop',0,'Thu hoạch nông sản'],['fish',3,'Câu cá trên cầu gỗ'],
+    ['pet',1,'Cho một bạn thú ăn'],['care',1,'Chải lông cho bạn vừa ăn'],['wild',2,'Bắt và thả một bạn rừng'],
+    ['flower',2,'Nhặt quà giữa rừng'],['beach',3,'Mở rương bằng tai thính'],['cook',0,'Làm món ngon ở nhà']
   ];
-  const complete=id=>state.done.includes(id);
-  const nextTask=()=>tasks.find(([id])=>!complete(id));
-  let objects=[], x=46,y=52, walking=0, playing, timer, actionTimer;
-  const garden=()=>cycle(['carrot','corn','pumpkin','tomato']);
-  const pet=()=>cycle(['cat','dog']);
-  function stopVoice(){
-    if(playing) playing.pause();
-    if(typeof speechSynthesis!=='undefined') speechSynthesis.cancel();
+  const state=Object.assign({day:1,xp:0,done:[],book:[],zone:0,auto:true,watering:0,plots:[null,null,null],bag:{},
+    fed:[],groomed:[],love:{},friend:'',picked:0,met:[],finds:0,sea:0,lessons:0,stars:[],recipes:[]},read('farm2',{}));
+  const s=state;
+  const saveIt=()=>save('farm2',s);
+  const has=id=>s.done.includes(id);
+  function next(){
+    const goal=goals.find(([id])=>!has(id));
+    // Plants can stay in the soil overnight. Help clear space before sowing.
+    if(goal?.[0]==='plant'&&s.plots.every(Boolean)){
+      if(s.plots.some(p=>p.ready))return ['crop',0,'Thu hoạch để trống một luống'];
+      return s.watering?['grow',0,'Tưới cây từ hôm qua']:['water',0,'Múc nước bên suối'];
+    }
+    return goal;
   }
-  function speak(word){
-    stopVoice();
-    const clip=new Audio('data:audio/mpeg;base64,'+islandVoices[word]);
-    playing=clip;
-    clip.play().catch(()=>{
-      if (clip!==playing || !card.open) return;
-      const voice=window.speechSynthesis?.getVoices().find(v=>v.localService && v.lang.startsWith('en'));
-      if(voice){
-        const u=new SpeechSynthesisUtterance(word+'. '+rows.get(word)[2]);
-        u.voice=voice; u.rate=.85; speechSynthesis.speak(u);
-      } else el('hear').textContent='🔊 Chạm để nghe lại';
-    });
+  const stock=w=>s.bag[w]||0;
+  const add=(w,n=1)=>{s.bag[w]=stock(w)+n;};
+  const cycle=(list,ix=0)=>list[(s.day-1+ix)%list.length];
+  if(!s.version){
+    if(s.stage===1||s.stage===2)s.plots[0]={word:cycle(['carrot','corn','pumpkin','tomato']),ready:s.stage===2};
+    if(has('water'))s.watering=3;
+    s.done=s.done.map(k=>k==='plot'?'plant':k);
+    if(s.feed)s.fed.push(cycle(['cat','dog']));
+    if(s.food)add('apple',s.food);
+    if(s.fish)add('fish',s.fish);
+    s.version=4;saveIt();
   }
-  function append(box,tag,text,cls=''){
-    const node=document.createElement(tag);
-    node.textContent=text; node.className=cls; box.append(node);
-    return node;
+  let x=45,y=55,objects=[],walking=0,actionTimer;
+  const clean=()=>{clearTimeout(actionTimer); V.stop();};
+  function node(parent,tag,text='',cls=''){
+    const n=document.createElement(tag); n.className=cls;n.textContent=text;parent.append(n);return n;
   }
-  function button(label,fn,id=''){
-    const b=append(actions,'button',label);
+  function symbol(n,name){
+    n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
+  }
+  document.querySelectorAll('[data-symbol]').forEach(n=>symbol(n,n.dataset.symbol));
+  function picture(parent,key,cls=''){
+    const id=sprites.indexOf(key), item=node(parent,'i','', 'sprite '+cls);
+    item.setAttribute('aria-hidden','true');
+    if(id<0){item.classList.add('emoji');item.textContent=icons[key]||'📖';return item;}
+    const a=id%6,b=Math.floor(id/6),left=edges[b][a],top=heights[b];
+    const w=edges[b][a+1]-left,h=heights[b+1]-top,d=Math.max(w,h);
+    const pct=v=>v*100+'%';
+    item.style.setProperty('--inset',pct((1-h/d)/2)+' '+pct((1-w/d)/2));
+    item.style.setProperty('--size',pct(1536/w)+' '+pct(1024/h));
+    item.style.setProperty('--pos',pct(left/(1536-w))+' '+pct(top/(1024-h)));
+    return item;
+  }
+  picture($('avatar'),'hero');
+  function button(label,fn,id='',cls='',parent=actions){
+    const b=node(parent,'button',label,cls);
     if(id)b.id=id;
-    b.onclick=fn;
-    return b;
+    b.onclick=fn;return b;
   }
-  function open(){
-    clearTimeout(actionTimer);
-    stopVoice(); info.replaceChildren(); actions.replaceChildren();
-    if(!card.open) card.showModal();
+  const grid=()=>node(info,'div','','tileSet');
+  function tile(box,w,label,fn){
+    const b=button('',fn,'','',box);picture(b,w);node(b,'span',label);b.dataset.word=w;return b;
+  }
+  function close(){clean();card.close();}
+  $('dismiss').onclick=close;card.oncancel=clean;
+  function open(title,image,wide=false){
+    stopWalk();clean();info.replaceChildren();actions.replaceChildren();
+    card.className=wide?'wide':'';
+    if(image)picture(info,image,'specimen');
+    node(info,'h2',title).id='cardTitle';
+    if(!card.open)card.showModal();
     card.scrollTop=0;
   }
-  function close(){
-    clearTimeout(actionTimer); stopVoice(); card.close();
+  const note=(str,cls='')=>node(info,'p',str,cls);
+  const status=()=>{const n=node(info,'small');n.id='voiceStatus';n.setAttribute('aria-live','polite');return n;};
+  function remember(w){
+    if(!s.book.includes(w)){s.book.push(w);saveIt();}
   }
-  el('dismiss').onclick=close;
-  card.oncancel=()=>{ clearTimeout(actionTimer); stopVoice(); };
-  function wordCard(word,tip,award){
-    open();
-    if(!state.book.includes(word)){state.book.push(word);saveFarm();}
-    const row=rows.get(word);
-    append(info,'div',icons.get(word),'specimen');
-    append(info,'h2',word);
-    append(info,'div',row[1],'translation');
-    append(info,'p',row[2]);
-    append(info,'small',row[3]);
-    if(tip) append(info,'p',tip);
-    button('🔊 Nghe lại',()=>speak(word),'hear');
-    button(award?'Tiếp tục →':'Về đảo',close,'continue');
-    if(state.auto)speak(word);
+  function showWord(w,tip='',back,backText='Quay lại'){
+    const [word,vi,en,tr,ipa,level]=V.row(w);
+    open(word,w);remember(word);
+    if(ipa)node(info,'small',ipa+(level?'  ·  '+level:''));
+    node(info,'div',vi,'translation');note(en,'example');node(info,'small',tr);
+    if(tip)note(tip,'prize');
+    const msg=status();
+    button('▶ Nghe từ',()=>V.say(word,'word',msg),'hear');
+    button('Nghe chậm',()=>V.say(word,'word',msg,.75),'slow','muted');
+    button('Nghe câu',()=>V.say(word,'sentence',msg),'sentence','muted');
+    if(back)button(backText,back,'back','muted');
+    button('Tiếp tục ➜',close,'continue');
+    if(s.auto)V.say(word,'both',msg);
   }
-  function reward(id,word,tip){
-    const first=!complete(id);
-    if(first){state.done.push(id); state.xp+=5;}
-    saveFarm(); render();
-    wordCard(word,(first?'★ +5 · ':'')+tip,first);
+  function reward(id,w,tip,back,backText){
+    const first=id&&!has(id);
+    if(first){s.done.push(id);s.xp+=5;bells([523,659,784]);}
+    saveIt();render();showWord(w,(first?'★ +5  ·  ':'')+tip,back,backText);
   }
-  function journal(){
-    open();
-    append(info,'h2','Sổ tay của bé');
-    append(info,'p',state.book.length+' / 26 khám phá · '+state.xp+' sao');
-    append(info,'small','Chạm vào một từ để xem nghĩa và nghe lại.');
-    button((state.auto?'🔊 Tắt':'🔇 Bật')+' tự đọc',()=>{state.auto=!state.auto;saveFarm();journal();},'autoRead');
-    for(const w of state.book){
-      const b=button(icons.get(w)+' '+w,()=>{wordCard(w);button('Sổ tay',journal);});
-      b.className='pageWord';
+  function pick(){
+    const w=cycle(fruit,s.picked++);add(w);
+    reward('pick',w,'Đã cất vào giỏ. Chạm giỏ để xem món có thể nấu.');
+  }
+  function water(){
+    s.watering=3;
+    reward('water','water','Đã đầy bình! Tưới được 3 luống.',()=>change(0),'Về vườn');
+  }
+  function plant(i){
+    const plot=s.plots[i];
+    if(!plot){
+      open('Chọn giống cây','',true);
+      note('Luống '+(i+1)+' · '+crops.length+' loại. Trồng rồi múc nước để tưới nhé.');
+      const box=grid();
+      for(const w of crops)tile(box,w,V.row(w)[1],()=>{
+        s.plots[i]={word:w,ready:false};
+        reward('plant',w,'Đã trồng ở luống '+(i+1)+(s.watering?'. Chạm vào cây để tưới.':'. Đến suối múc nước nhé!'));
+      });
+    }else if(plot.ready){
+      s.plots[i]=null;add(plot.word,2);
+      reward('crop',plot.word,'Thu được 2 phần. Luống đất đã sẵn sàng để trồng tiếp!',()=>plant(i),'Trồng tiếp');
+    }else if(!s.watering){
+      showWord('water','Cây cần nước để lớn.',water,'Múc nước');
+    }else{
+      plot.ready=true;s.watering--;
+      reward('grow',plot.word,'Cây đã lớn! Chạm lại để thu hoạch.',()=>plant(i),'Thu hoạch');
     }
   }
-  el('journal').onclick=journal;
-  function endDay(){
-    open();
-    append(info,'div','🎁','specimen');
-    append(info,'h2','Xong ngày '+state.day+'!');
-    append(info,'p','Bé đã làm đủ 9 nhiệm vụ. Ngày mới có cây trồng, bạn thú và món quà khác.');
-    button('Đón ngày mới ☀️',()=>{
-      state.day++;state.done=[];state.stage=0;state.fish=0;state.feed=0;
-      saveFarm();close();render();bells([523,659,784,1047]);
-    },'tomorrow');
+  function animal(w){
+    const label=V.row(w)[1], [menu,product]=produce[w];
+    const feed=menu.split(' '), fed=s.fed.includes(w), happy=s.groomed.includes(w);
+    open(label,w);note('Thân thiết  ♥ '+(s.love[w]||0));
+    const msg=status();button('▶ '+w,()=>V.say(w,'word',msg),'hear','alt');
+    if(s.auto)V.say(w,'word',msg);
+    if(!fed){
+      note('Bạn ấy đói rồi! Chọn món ăn cho bạn nhé.');
+      const box=grid();
+      for(const food of feed){
+        const free=['grass','hay','food'].includes(food);
+        const b=tile(box,food,V.row(food)[1]+(free?' · Có sẵn':' ×'+stock(food)),()=>{
+          if(!free)add(food,-1);
+          s.fed.push(w); remember(food);
+          reward('pet',w,'Bạn đã ăn no. Giờ thì chải lông nhé!',()=>animal(w),'Chăm sóc');
+        });
+        b.disabled=!free&&!stock(food);
+      }
+    }else if(!happy){
+      note('Bạn vừa ăn xong. Giúp bạn sạch sẽ nào!');
+      button('Chải lông',()=>{
+        s.groomed.push(w);s.love[w]=(s.love[w]||0)+1;
+        if(!s.friend)s.friend=w;
+        if(product!=='heart')add(product);
+        reward('care',product==='heart'?w:product,'Thêm 1 tim thân thiết! '+(product==='heart'?'Bạn có thể đi theo bé.':'Bạn tặng bé '+V.row(product)[1]+'.'),()=>animal(w),'Rủ đi cùng');
+      },'groom');
+    }else{
+      note('Bạn rất vui. Hẹn bé ngày mai nhé!');
+      button(s.friend===w?'Cho bạn nghỉ':'Rủ đi cùng',()=>{s.friend=s.friend===w?'':w;saveIt();close();render();},'buddy');
+    }
+    button('Thẻ từ',()=>showWord(w,'',()=>animal(w)),'','muted');
   }
-  function capture(word){
-    if(complete('wild'))return wordCard(word,'Đã kết bạn rồi!');
-    open();
-    append(info,'h2','Tung lưới');
-    append(info,'p','Chạm đúng bạn '+icons.get(word)+' đang chạy qua bãi cỏ.');
-    const line=append(info,'div','','meadowRun');
-    const prey=append(line,'button',icons.get(word));prey.id='catch';
-    prey.setAttribute('aria-label','Bắt bạn thú');
-    prey.onclick=()=>reward('wild',word,'Bé đã kết bạn và thả bạn ấy về rừng!');
+  function cook(){
+    open('Bếp của bé','',true);
+    note('Đã làm '+s.recipes.length+' / '+recipes.length+' món. Mỗi món dùng 1 phần mỗi nguyên liệu.');
+    for(const [meal,needs] of recipes){
+      const foods=needs.split(' '), ok=foods.every(w=>stock(w)>0);
+      const b=button('',()=>{
+        if(!ok){
+          const missing=foods.find(w=>!stock(w));
+          const ranch=['egg','milk'].includes(missing);
+          showWord(missing,ranch?'Chăm sóc '+(missing==='milk'?'bò hoặc dê':'gà hoặc vịt')+' để được tặng nguyên liệu.':
+            crops.includes(missing)?'Trồng hoặc hái ở vườn nhà để lấy nguyên liệu.':'Làm món này trước trong bếp nhé.',cook,'Về bếp');
+          return;
+        }
+        foods.forEach(w=>add(w,-1));add(meal);
+        if(!s.recipes.includes(meal)){s.recipes.push(meal);s.xp+=2;}
+        reward('cook',meal,'Món ngon đã vào giỏ của bé!',cook,'Về bếp');
+      },'','indexRow',info);
+      b.dataset.meal=meal;picture(b,meal);
+      const name=node(b,'span',V.row(meal)[1]);node(name,'small',foods.map(w=>V.row(w)[1]+' ×'+stock(w)).join('  ·  '));
+      node(b,'b',ok?'Nấu ➜':'Tìm');
+    }
+    button('Về vườn',()=>change(0),'','muted');
+  }
+  function inventory(){
+    open('Giỏ đồ','',true);
+    note('Nước tưới '+s.watering+'/3   ·   '+s.groomed.length+'/'+pets.length+' bạn được chăm sóc hôm nay');
+    const box=grid();
+    for(const [w,n] of Object.entries(s.bag))if(n>0)tile(box,w,w+' ×'+n,()=>showWord(w,'',inventory,'Giỏ đồ'));
+    if(!box.children.length)note('Hái một quả ở vườn để bỏ vào giỏ nhé!');
+    button('Vào bếp',cook,'kitchen');button('Đến đồng cỏ',()=>change(1),'','alt');
+  }
+  function home(){
+    if(next())return cook();
+    open('Xong ngày '+s.day+'!','treasure');
+    note('Đã hoàn tất '+goals.length+' nhiệm vụ. Bé nhận thêm 10 sao khi đón ngày mới. Cây đang trồng và đồ trong giỏ sẽ vẫn ở đây.');
+    button('Đón ngày mới',()=>{
+      Object.assign(s,{day:s.day+1,xp:s.xp+10,done:[],fed:[],groomed:[],picked:0,finds:0,met:[],sea:0,lessons:0});
+      change(0);bells([523,659,784,1047]);
+    },'tomorrow');
+    button('Vào bếp',cook,'','muted');
+  }
+  function capture(w){
+    open('Tung lưới');
+    note('Chạm vào '+V.row(w)[1]+' đang chạy qua bãi cỏ!');
+    const run=node(info,'div','','meadowRun land');run.dataset.zone=2;
+    const prey=button('',()=>{
+      s.met.push(w);reward('wild',w,'Đã kết bạn và thả bạn về rừng! Bạn khác đến rồi.');
+    },'catch','',run);
+    picture(prey,w);prey.setAttribute('aria-label','Bắt bạn thú');
+    const msg=status();if(s.auto)V.say(w,'word',msg);
     button('Dừng cho dễ bắt',()=>{prey.style.animationPlayState='paused';prey.focus();});
   }
   function fishing(){
-    if(complete('fish')) return wordCard('fish','Đã câu cá hôm nay.');
-    open();append(info,'h2','Câu cá');
-    const bob=append(info,'div','🎣','specimen');
-    const line=append(info,'p','Chờ cá cắn câu nhé…');
-    const pull=button('Chờ một chút',()=>{
-      state.fish=1;reward('fish','fish','Bé có cá để cho thú cưng ăn!');
+    open('Câu cá','fishing');
+    const n=note('Chờ phao nhúc nhích nhé…');
+    const pull=button('Đợi một chút',()=>{
+      add('fish');reward('fish','fish','Đã cất cá vào giỏ! Mèo thích món này lắm.',()=>change(1),'Đến đồng cỏ');
     },'pull');
     pull.disabled=true;
     actionTimer=setTimeout(()=>{
-      bob.textContent='🐟';line.textContent='Cá cắn câu rồi!';
-      pull.disabled=false;pull.textContent='Kéo cần!';bells([660,880]);
-    },1100);
+      n.textContent='Cá cắn câu rồi!';pull.disabled=false;pull.textContent='Kéo cần!';bells([660,880]);
+    },850+Math.random()*850);
   }
-  function plant(){
-    if(state.stage===0){state.stage=1;reward('plot',garden(),'Đã gieo hạt. Múc nước ở suối để tưới cây.');}
-    else if(state.stage===1){
-      if(!complete('water'))return wordCard('water','Cây cần nước. Hãy đến suối!');
-      state.stage=2;reward('grow',garden(),'Cây lớn rồi! Chạm vào luống rau để thu hoạch.');
-    } else if(state.stage===2){
-      state.stage=3;state.food++;reward('crop',garden(),'Đã cất rau củ vào giỏ!');
-    } else wordCard(garden(),'Ngày mai mình trồng cây mới nhé!');
+  const regional=[
+    [...crops,'water','tree','garden','seed','flower','juice','milk','egg','cake','bread','cheese','pie','soup'],
+    [...pets,'bird','grass','milk','egg','wool','hay','chick','feather','rooster','goose'],
+    [...forest,'leaf','tree','flower','mushroom','grass','rainbow','nest'],
+    [...shore,'fish','shell','boat','sea','sand','island','wave','coral','pearl']
+  ];
+  function lesson(list,treasure=false){
+    const missed=new Set(), count=Math.min(3,list.length);
+    const review=new Set(s.stars),seen=new Set(s.book);
+    const priority=w=>review.has(w)?2:!seen.has(w)?1:0;
+    const questions=shuffle(list).sort((a,b)=>priority(b)-priority(a)).slice(0,count);
+    let round=0;
+    function challenge(){
+      const w=questions[round], [word,vi]=V.row(w);
+      open((treasure?'Mở rương':'Tai thính')+'  ·  '+(round+1)+'/'+count);
+      note('Nghe rồi chọn hình hoặc nghĩa đúng.');
+      const msg=status(), box=grid();
+      const options=shuffle([w,...shuffle(list.filter(v=>v!==w&&V.row(v)[1]!==vi)).slice(0,2)]);
+      const hint=note('','hintText');
+      for(const choice of options){
+        const b=tile(box,choice,V.row(choice)[1],()=>{
+          if(choice!==w){
+            b.disabled=true;b.classList.add('bad');missed.add(w);
+            if(!s.stars.includes(w))s.stars.push(w);
+            saveIt();hint.textContent='Thử lại nhé! '+word+' là '+vi+'.';
+            V.say(w,'word',msg,.8);return;
+          }
+          if(!missed.has(w))s.stars=s.stars.filter(item=>item!==w);
+          remember(w);saveIt();bells([587,784]);round++;
+          const finish=round===count;
+          if(finish){
+            s.lessons++;
+            if(s.lessons<=5)s.xp+=3;
+            if(treasure&&!has('beach')){s.done.push('beach');s.xp+=5;add('pearl');}
+            saveIt();render();
+          }
+          showWord(w,finish?'Đủ '+count+' từ! '+(s.lessons<=5?'★ +3  ':'')+(treasure?'Mở được rương rồi! ':'')+
+            (missed.size?'Sổ tay đã đánh dấu '+missed.size+' từ cần ôn.':'Bé nghe giỏi quá!'):'Đúng rồi! '+round+' / '+count,
+            finish?()=>lesson(list):challenge,finish?'Nghe tiếp':'Câu tiếp ➜');
+          if(!finish)$('continue').remove();
+        });
+      }
+      button('▶ Nghe lại',()=>V.say(w,'word',msg),'hear');
+      button('Gợi ý',()=>{hint.textContent=word+'  ·  '+V.row(w)[2];},'hintWord','muted');
+      V.say(w,'word',msg);
+    }
+    challenge();
   }
-  function feed(){
-    if(!state.fish&&!state.feed)return wordCard(pet(),'Bạn đang đói. Đến chỗ cần câu để bắt cá nhé!');
-    if(state.feed)return wordCard(pet(),'Bạn rất vui khi được bé vuốt ve!');
-    state.feed=1;state.fish=0;reward('pet',pet(),'Bạn đã ăn no và rất vui! ❤️');
+  function listening(){
+    open('Tai thính','listen');
+    note('Chọn vùng và tìm đúng 3 từ được đọc. Nếu chưa nghe rõ, bé có thể nghe lại.');
+    const box=grid();
+    zones.forEach((z,i)=>tile(box,['seed','cow','fox','turtle'][i],z,()=>lesson(regional[i])));
+    if(s.stars.length)button('Ôn lại '+s.stars.length+' từ',practiceStars);
+    button('Giọng đọc · '+V.voice,settings,'','muted');
+  }
+  async function practiceStars(){
+    if(s.stars.some(w=>!V.row(w))){
+      const panel=$('cardTitle');
+      try{await V.family();}catch{note('Chưa tải được từ điển. Thử lại nhé!');return;}
+      if(!card.open||panel!==$('cardTitle'))return;
+    }
+    const pool=[...new Set([...s.stars,...regional[s.zone]])].filter(w=>V.row(w));
+    lesson(pool);
+  }
+  function settings(){
+    open('Giọng đọc','listen');
+    note('Chọn một giọng để nghe thử từ “water”.');
+    const set=grid(),msg=status();
+    for(const [key,title] of Object.entries(V.voices)){
+      const b=button(title,()=>{
+        V.choose(key);
+        for(const opt of set.children)opt.classList.toggle('picked',opt===b);
+        V.say('water','word',msg);
+      },'','',set);
+      if(key===V.voice)b.className='picked';
+    }
+    node(info,'small','Từ dùng bản thu công khai của DHCB nếu có. Khi thiếu, game chuyển sang giọng dự phòng. Câu mẫu dùng giọng tổng hợp.');
+    const toggle=button('',()=>{s.auto=!s.auto;saveIt();update();},'autoRead','alt');
+    const update=()=>toggle.textContent=(s.auto?'Tắt':'Bật')+' tự đọc thẻ';
+    update();button('Sổ tay',()=>journal());
+  }
+  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
+  let view='seen',query='',offset=0;
+  function journal(reset=false){
+    if(reset){view='seen';query='';offset=0;}
+    open('Sổ tay khám phá','',true);
+    note(s.book.length+' từ đã gặp  ·  '+s.stars.length+' cần ôn  ·  '+s.xp+' sao');
+    const line=node(info,'div','','toolLine');
+    const input=node(line,'input');input.type='search';input.placeholder='Tìm từ tiếng Anh hoặc Việt';input.value=query;
+    input.setAttribute('aria-label',input.placeholder);
+    const filter=node(line,'select');filter.setAttribute('aria-label','Bộ từ');
+    const option=(v,t)=>filter.add(new Option(t,v));
+    option('seen','Đã gặp');option('isle','Trên đảo');option('review','Cần ôn');
+    option('all','Cùng bố mẹ · Tất cả');
+    for(const [key,[title]] of Object.entries(courses))option(key,title);
+    filter.value=view;
+    const box=node(info,'div');box.id='listing';
+    const pages=node(info,'div','','toolLine');
+    button('Giọng đọc · '+V.voice,settings,'chooseVoice','alt');
+    button('Luyện nghe',listening,'','muted');
+    let active=[];
+    function display(){
+      const q=norm(query.trim());
+      const rows=q?active.filter(r=>norm(r[0]+' '+r[1]).includes(q)).sort((a,b)=>
+        Number(norm(b[0])===q)-Number(norm(a[0])===q)||Number(norm(b[0]).startsWith(q))-Number(norm(a[0]).startsWith(q))):active;
+      box.replaceChildren();pages.replaceChildren();box.scrollTop=0;
+      const size=20;
+      for(const [word,meaning,,,ipa] of rows.slice(offset,offset+size)){
+        const b=button('',()=>showWord(word,'',()=>journal(),'Sổ tay'),'','indexRow',box);
+        picture(b,word);
+        const title=node(b,'span',word+(ipa?'  '+ipa:''));
+        node(title,'small',meaning);node(b,'b','▶');
+      }
+      if(!rows.length)node(box,'p',view==='seen'&&!q?'Hãy khám phá trên bản đồ hoặc chọn bộ “Trên đảo”.':'Chưa có từ phù hợp.');
+      if(offset)button('‹',()=>{offset-=size;display();},'','',pages);
+      node(pages,'small',(rows.length?(offset+1)+'–'+Math.min(offset+size,rows.length)+' / ':'')+rows.length+' từ');
+      if(offset+size<rows.length)button('›',()=>{offset+=size;display();},'','',pages);
+      if(rows.length>=3)button('Nghe đố',()=>lesson(rows.map(r=>r[0])),'','',pages);
+    }
+    let familyOpen=view==='all'&&V.rows.length>V.core;
+    async function select(allow=false){
+      const key=view;
+      if(key==='all'&&!familyOpen&&!allow){
+        active=[];pages.replaceChildren();box.replaceChildren();
+        node(box,'p','Từ điển mở rộng có cả chủ đề dành cho người lớn. Hãy cùng bố mẹ chọn từ để học.');
+        button('Mở từ điển cùng bố mẹ',()=>select(true),'familyOpen','big',box);
+        return;
+      }
+      const list=key==='seen'?[...s.book].reverse():key==='review'?s.stars:key==='isle'?[...new Set(regional.flat())]:null;
+      if(key==='all'||list?.some(w=>!V.row(w))){
+        box.textContent='Đang mở từ điển…';
+        try{await V.family();familyOpen=true;}
+        catch{box.replaceChildren();node(box,'p','Chưa tải được từ điển mở rộng.');button('Thử lại',()=>select(true),'','',box);return;}
+        if(key!==view||!box.isConnected)return;
+      }
+      active=list?list.map(V.row).filter(Boolean):key==='all'?V.rows:courses[key][1].map(r=>V.row(r[0]));
+      display();
+    }
+    input.oninput=()=>{
+      query=input.value;offset=0;
+      if(view==='seen'&&query&&!s.book.length){filter.value=view='isle';select();}
+      else if(view!=='all'||familyOpen)display();
+    };
+    filter.onchange=()=>{view=filter.value;if(view==='all')familyOpen=false;query=input.value='';offset=0;select();};
+    select();
   }
   function render(){
-    const goal=nextTask(), fruit=cycle(['apple','mango','banana','strawberry','grape','lemon']);
-    const beast=cycle(['rabbit','bird','monkey','elephant','horse','cow','chicken','pig']);
-    const gift=cycle(['flower','leaf','mushroom','tree']);
-    el('score').textContent='★ '+state.xp;
-    el('rank').textContent='Ngày '+state.day+' · '+state.done.length+'/9';
-    el('stock').textContent='🧺 '+state.food+'  🐟 '+state.fish;
-    el('story').textContent=goal?'Nhiệm vụ '+(state.done.length+1)+'/9':'🌈 Mở quà ở nhà!';
-    el('goalText').textContent=goal?goal[1]:'Đón ngày mới để khám phá thêm.';
-    const plotId=['plot','grow','crop','garden'][state.stage];
-    objects=[
-      ['pick',18,33,icons.get(fruit),complete('pick')?'Xem quả':'Hái quả',()=>{
-        if(!complete('pick'))state.food++;
-        reward('pick',fruit,'Một món ngon trong giỏ!');
-      }],
-      ['wild',86,35,icons.get(beast),complete('wild')?'Bạn thú':'Bắt thú',()=>capture(beast)],
-      [plotId,19,83,['🌱','🌿',icons.get(garden()),'🪴'][state.stage],['Gieo hạt','Tưới cây','Thu hoạch','Vườn rau'][state.stage],plant],
-      ['water',68,28,'🪣','Múc nước',()=>reward('water','water','Đã có nước để tưới cây!')],
-      ['fish',68,80,'🎣','Câu cá',fishing],
-      ['pet',87,88,icons.get(pet()),state.feed?'Vuốt ve':'Cho ăn',feed],
-      ['flower',42,83,icons.get(gift),'Nhặt quà',()=>reward('flower',gift,'Món quà của khu rừng!')],
-      ['home',45,28,goal?'🏡':'🎁',goal?'Nhà':'Mở quà',()=>goal?journal():endDay()]
-    ];
-    el('things').replaceChildren(...objects.map(o=>{
-      const [id,a,b,icon,name]=o;
-      const node=document.createElement('button');
-      node.className='thing'+(id===(goal?.[0]||'home')?' focus':'');
-      node.dataset.id=id;node.style.left=a+'%';node.style.top=b+'%';
-      append(node,'i',icon);append(node,'b',name);
-      node.onclick=e=>{e.stopPropagation();walk(a,b>65?b-13:b+12,o);};
-      return node;
-    }));
+    const goal=next();
+    $('score').textContent='★ '+s.xp;
+    $('rank').textContent='Ngày '+s.day;
+    $('story').textContent=s.done.length+'/'+goals.length+' nhiệm vụ';
+    $('daybar').max=goals.length;$('daybar').value=s.done.length;
+    $('goalText').textContent=goal?goal[2]:'Mở quà ở nhà!';
+    $('go').textContent=goal?(goal[1]!==s.zone?'Đến '+zones[goal[1]]:'Đi ngay'):'Mở quà';
+    $('stock').replaceChildren();symbol(node($('stock'),'i'),'bag');$('stock').firstChild.dataset.symbol='bag';
+    node($('stock'),'span','Giỏ · '+Object.values(s.bag).reduce((a,b)=>a+b,0));
+    $('escort').replaceChildren();if(s.friend)picture($('escort'),s.friend);
+    map.dataset.zone=s.zone;map.setAttribute('aria-label',zones[s.zone]);
+    $('zones').replaceChildren();
+    zones.forEach((title,i)=>{
+      const b=button('',()=>change(i),'',i===(goal?.[1]??0)&&i!==s.zone?'target':'',$('zones'));
+      node(b,'span','','land').dataset.zone=i;node(b,'b',title);
+      b.setAttribute('aria-pressed',i===s.zone?'true':'false');b.dataset.area=i;
+    });
+    const things=$('things');things.replaceChildren();objects=[];
+    const aim=goal?.[0]||'home';
+    let target;
+    function put(id,a,b,icon,label,fn,match=id===aim,alive=false){
+      const o={a,b,fn,id};objects.push(o);
+      const focus=match&&!target;
+      if(focus)target=o;
+      const btn=button('',e=>{e.stopPropagation();approach(o);},'',
+        'thing'+(focus?' focus':'')+(alive?' alive':'')+(!icon?' base':''),things);
+      btn.dataset.id=id;btn.style.left=a+'%';btn.style.top=b+'%';
+      btn.style.setProperty('--delay',-objects.length*.46+'s');
+      if(icon)picture(btn,icon);
+      node(btn,'b',label);
+    }
+    if(s.zone===0){
+      put('pick',19,34,cycle(fruit,s.picked)==='apple'?'basket':cycle(fruit,s.picked),'Hái quả',pick);
+      put('home',60,30,goal?null:'treasure',goal?'Vào bếp':'Mở quà',home,['home','cook'].includes(aim));
+      put('water',87,36,'water','Nước '+s.watering+'/3',water);
+      s.plots.forEach((p,i)=>{
+        const action=!p?'plant':p.ready?'crop':'grow';
+        const label=!p?'Trồng cây':p.ready?'Thu hoạch':'Tưới cây';
+        put('plot'+i,16+i*23,84,!p?'seed':p.ready?p.word:'seedling',label,()=>plant(i),aim===action);
+      });
+      put('fishLocal',86,83,'fishing','Câu cá',fishing,false);
+    }else if(s.zone===1){
+      pets.forEach((pet,i)=>{
+        const fed=s.fed.includes(pet),happy=s.groomed.includes(pet);
+        put(pet,11+(i%5)*19.5,i<5?42:81,pet,(happy?'♥ ':'')+V.row(pet)[1].replace(/^con /,''),
+          ()=>animal(pet),aim==='pet'&&!fed||aim==='care'&&fed&&!happy,true);
+      });
+    }else if(s.zone===2){
+      for(const [i,[a,b]] of [[16,37],[42,37],[84,43],[31,81],[68,81]].entries()){
+        const w=cycle(forest,i+s.met.length);
+        put('wild'+i,a,b,w,'Bắt thú',()=>capture(w),aim==='wild',true);
+      }
+      const gift=cycle(['flower','leaf','mushroom','honey','nest','feather','tree'],s.finds);
+      put('flower',64,36,gift,'Nhặt quà',()=>{
+        s.finds++;add(gift);reward('flower',gift,'Món quà từ khu rừng đã vào giỏ!');
+      });
+      put('forestLesson',49,92,'book','Tai thính',()=>lesson(regional[2]));
+    }else{
+      const seaWord=cycle(shore,s.sea);
+      put('fish',89,56,'fishing','Câu cá',fishing);
+      put('beach',24,41,'treasure','Mở rương',()=>lesson(regional[3],true));
+      put('tower',54,31,null,'Hải đăng',()=>showWord('lighthouse','Từ trên cao, bé nhìn thấy cả hòn đảo!'));
+      put('shore',85,86,seaWord,'Gặp bạn',()=>{
+        s.sea++;saveIt();render();showWord(seaWord,'Bạn mới ở biển đã vào sổ tay.');
+      },false,true);
+      const shell=cycle(['shell','starfish','coral','pearl'],s.sea);
+      put('shell',56,82,shell,'Nhặt quà',()=>{s.sea++;add(shell);saveIt();render();showWord(shell,'Nhặt được một món quà bờ biển.');});
+      put('beachLesson',23,81,'boat','Tai thính',()=>lesson(regional[3]));
+    }
+    return target;
   }
-  function place(){
-    hero.style.left=x+'%';hero.style.top=y+'%';
+  function change(area){
+    close();s.zone=area;x=45;y=55;saveIt();render();place();
+    if(!reduced)map.animate([{opacity:.55,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:300});
   }
-  function walk(a,b,o){
-    cancelAnimationFrame(walking);
-    a=Math.max(6,Math.min(94,a));b=Math.max(18,Math.min(95,b));
+  function place(){hero.style.left=x+'%';hero.style.top=y+'%';}
+  function stopWalk(){cancelAnimationFrame(walking);hero.className='';}
+  function approach(o){
+    let a=o.a,b=o.b>60?o.b-13:o.b+12;
+    if(s.zone===0&&a>74){a=76;b=o.b>60?66:42;}
+    if(s.zone===3&&a>72){a=72;b=o.b>65?76:55;}
+    walk(a,b,o.fn);
+  }
+  function walk(a,b,after){
+    stopWalk();
+    const edge=s.zone===0?77:s.zone===3?70:94;
+    a=Math.max(6,Math.min(a,b>=49&&b<=56?94:edge));
+    b=Math.max(30,Math.min(93,b));
     const route=[];
-    if((x<=72)!==(a<=72))route.push([x<=72?61:83,52],[a<=72?61:83,52]);
-    if(a>61&&a<80&&(b<46||b>57)){a=a<73?59:81;}
-    route.push([a,b]);
-    hero.className='walk';
-    let t0;
+    if(x>edge&&(b<49||b>56))route.push([edge,53]);
+    if(a>edge&&(y<49||y>56))route.push([edge,53]);
+    route.push([a,b]);hero.className='walk';
+    let last;
     function step(now){
-      const [dx,dy]=route[0];
-      const d=Math.hypot(dx-x,dy-y);
-      const speed=Math.min(60,now-(t0??now))*0.105;
-      t0=now;
-      if(reduced||d<1||speed>=d){x=dx;y=dy;route.shift();}
-      else {x+=(dx-x)*speed/d;y+=(dy-y)*speed/d;}
+      const [toX,toY]=route[0],dx=toX-x,dy=toY-y,d=Math.hypot(dx,dy);
+      const speed=Math.min(55,now-(last??now))*.115;last=now;
+      if(dx)hero.style.setProperty('--face',dx>0?-1:1);
+      if(reduced||d<1||speed>=d){x=toX;y=toY;route.shift();}
+      else{x+=dx*speed/d;y+=dy*speed/d;}
       place();
-      if(route.length){walking=requestAnimationFrame(step);return;}
-      hero.className='';
-      if(o)o[5]();
+      if(route.length)walking=requestAnimationFrame(step);
+      else{hero.className='';after?.();}
     }
     walking=requestAnimationFrame(step);
   }
   map.onclick=e=>{
-    const rect=map.getBoundingClientRect();
-    walk(100*(e.clientX-rect.left)/rect.width,100*(e.clientY-rect.top)/rect.height);
+    const box=map.getBoundingClientRect();
+    walk(100*(e.clientX-box.left)/box.width,100*(e.clientY-box.top)/box.height);
   };
   function nearby(){
-    const o=objects.slice().sort((a,b)=>Math.hypot(a[1]-x,a[2]-y)-Math.hypot(b[1]-x,b[2]-y))[0];
-    walk(o[1],o[2]>65?o[2]-13:o[2]+12,o);
+    const dist=o=>Math.hypot(o.a-x,o.b-y);
+    approach([...objects].sort((a,b)=>dist(a)-dist(b))[0]);
   }
-  el('near').onclick=nearby;
+  $('near').onclick=nearby;
+  $('go').onclick=()=>{
+    const area=next()?.[1]??0;
+    if(area!==s.zone)change(area);
+    const target=render();if(target)approach(target);
+  };
   document.addEventListener('keydown',e=>{
-    if(el('island').hidden||card.open||e.altKey||e.ctrlKey||e.metaKey)return;
-    const dir={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];
-    if(dir){e.preventDefault();walk(x+dir[0],y+dir[1]);}
+    if($('island').hidden||card.open||e.altKey||e.ctrlKey||e.metaKey)return;
+    const d={ArrowLeft:[-7,0],ArrowRight:[7,0],ArrowUp:[0,-7],ArrowDown:[0,7]}[e.key];
+    if(d){e.preventDefault();walk(x+d[0],y+d[1]);}
     if(e.key.toLowerCase()==='e')nearby();
+    if(/^[1-4]$/.test(e.key))change(+e.key-1);
   });
-  function cancelWalk(){cancelAnimationFrame(walking);hero.className='';}
-  el('journal').onclick=()=>{cancelWalk();journal();};
-  el('quests').onclick=()=>{
-    cancelWalk();el('island').hidden=true;el('arcade').hidden=false;el('best').hidden=false;
+  $('journal').onclick=()=>journal(true);$('ear').onclick=listening;$('stock').onclick=inventory;
+  $('quests').onclick=()=>{
+    stopWalk();clean();$('island').hidden=true;$('arcade').hidden=false;$('best').hidden=false;
     voyage();window.scrollTo(0,0);
   };
-  el('home').onclick=()=>{
-    stopHunt();stopVoice();
-    if(window.speechSynthesis)speechSynthesis.cancel();
-    el('arcade').hidden=true;el('island').hidden=false;el('best').hidden=true;render();
+  $('home').onclick=()=>{
+    stopHunt();clean();$('arcade').hidden=true;$('island').hidden=false;$('best').hidden=true;render();
   };
-  const trees=[];
-  for(let j=0;j<2;j++)for(let i=0;i<16;i++){
-    const a=i*61+(j?0:-20);
-    if((a>547&&a<720)||(j&&a>300&&a<540))continue;
-    trees.push('<use href="#oak" transform="translate('+a+' '+(j?660+i%3*8:58+i%3*11)+') scale('+(0.7+i%3*.09)+')"/>');
+  for(let i=0;i<18;i++){
+    const dot=node($('magic'),'span');
+    dot.style.cssText='left:'+((i*17+3)%100)+'%;top:'+((i*31+5)%95+5)+'%;animation-delay:-'+i*.43+'s';
   }
-  el('grove').innerHTML=trees.join('');
-  el('best').hidden=true;
-  render();place();
+  $('best').hidden=true;render();place();
 })();
