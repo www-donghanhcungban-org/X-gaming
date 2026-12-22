@@ -121,6 +121,7 @@ function chase(row, finish) {
     if (animal) {
       if (i===goal) return complete();
       lanes[i].dataset.token='🌱';
+      lanes[i].querySelector?.('canvas')?.remove();
       el('guide').textContent='Bạn ấy trốn ở bụi khác. Tìm hình '+icon+' nhé!';
       return;
     }
@@ -153,6 +154,11 @@ function chase(row, finish) {
   lanes.forEach((b,i)=>{
     b.className='';
     b.dataset.token=tokens[i];
+    b.querySelector?.('canvas')?.remove();
+    if(animal&&typeof IslandCast!=='undefined'){
+      const art=IslandCast.portrait(animals[i][0]);
+      if(art)b.append(art);
+    }
     b.style.cssText='--altitude:'+[24,43,18][i]+'%';
     b.setAttribute('aria-label',['Trái','Giữa','Phải'][i]+' '+tokens[i]);
     b.onclick=()=>move(i);
@@ -161,6 +167,10 @@ function chase(row, finish) {
     critter.style.left='50%';
     critter.style.top='13%';
     critter.textContent=animal?'🔎 '+icon:'✨ '+icon;
+    if(animal&&typeof IslandCast!=='undefined'){
+      const art=IslandCast.portrait(row[0]);
+      if(art){critter.textContent='🔎';critter.append(art);}
+    }
     el('huntTitle').textContent=animal?'Tìm bạn thú giống hình trên!':'Thắp sáng đồi trăng!';
     el('guide').textContent=animal?'Chạm đúng bạn thú đang trốn trong bụi cây.':'Chạm các vòng sáng theo thứ tự ① → ② → ③.';
   } else {
@@ -220,6 +230,10 @@ function album() {
     const b = document.createElement('button');
     b.disabled = !found.has(row[0]);
     b.textContent = b.disabled ? '?' : info.icon;
+    if(!b.disabled&&info.id==='animals'&&typeof IslandCast!=='undefined'){
+      const art=IslandCast.portrait(row[0]);
+      if(art)b.replaceChildren(art);
+    }
     b.setAttribute('aria-label', b.disabled ? 'Chưa tìm thấy' : row[0]);
     b.onclick = () => { el('detail').textContent = row.join(' · '); DHCBVoice.say(row[0],'both'); };
     return b;

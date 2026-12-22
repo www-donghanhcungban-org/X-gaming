@@ -13,6 +13,8 @@ const World3D=(()=>{
     layout(location=4) in vec3 axisY;
     layout(location=5) in vec3 axisZ;
     layout(location=6) in vec3 color;
+    layout(location=7) in vec2 markings;
+    flat out vec2 maskInfo;
     uniform vec2 extent;
     uniform bool lightPass;
     uniform highp int style;
@@ -31,7 +33,7 @@ const World3D=(()=>{
         gl_Position=vec4((ground/extent*2.-1.)*vec2(1,-1),-world.y/640.,1.);
       }
       N=m*(normal/vec3(dot(axisX,axisX),dot(axisY,axisY),dot(axisZ,axisZ)));
-      localPoint=position;
+      localPoint=position;maskInfo=markings;
       if(style==3){
         vec3 n=normalize(N);
         vec2 edge=vec2(n.x,n.y*view.z-n.z*view.y);
@@ -45,13 +47,11 @@ const World3D=(()=>{
     in vec3 N;
     in vec3 albedo;
     in vec3 localPoint;
+    flat in vec2 maskInfo;
     uniform highp int style;
     in vec3 world;
     out vec4 result;
-    uniform vec4 field;
-    uniform float river;
     uniform float time;
-    uniform vec3 turf;
     uniform vec2 extent;
     uniform highp sampler2DShadow sun;
     float occlusion(vec3 p){
@@ -76,13 +76,44 @@ const World3D=(()=>{
       vec2 f=vec2(atan(q.x,q.z),asin(clamp(q.y,-1.,1.)))*24.;
       vec2 p=vec2(abs(f.x),f.y);
       vec3 ink=vec3(.18,.068,.085);
+      bool pet=style==4;
+      int mask=int(maskInfo.x);
       vec3 skin=mix(surface,vec3(1.,.827,.654),.68);
+      if(pet){
+        skin=mix(surface,albedo,.33);
+        vec3 cream=vec3(1.,.94,.80);
+        if(mask==1||mask==2||mask==3){
+          float ring=spot(p-vec2(11.,7.),vec2(10.,11.));
+          vec3 ringColor=mask==1?vec3(.23,.16,.18):cream;
+          if(mask==2){
+            ring*=step(f.x,0.);
+            ringColor=vec3(.60,.29,.14);
+          }
+          skin=mix(skin,ringColor,ring);
+        }
+        if(mask==4||mask==5||mask==8){
+          vec3 stripe=mask==8?ink:vec3(.47,.19,.08);
+          float bands=max(spot(p-vec2(0.,20.),vec2(2.,6.)),spot(p-vec2(7.,20.),vec2(1.55,5.)));
+          if(mask==5)bands=max(bands,spot(p-vec2(25.,7.),vec2(6.,1.6))+spot(p-vec2(25.,1.),vec2(7.,1.45)));
+          skin=mix(skin,stripe,bands);
+        }
+        if(mask==6||mask==9||mask==4||mask==5){
+          float cheekLine=mask==6?-.023*p.x*p.x:-.008*p.x*p.x;
+          skin=mix(skin,cream,1.-smoothstep(-.7,.7,p.y+4.+cheekLine));
+        }
+        if(mask==7)for(int i=0;i<3;i++){
+          float j=float(i);
+          skin=mix(skin,cream,spot(p-vec2(13.+4.*j,19.-j*2.),vec2(1.45,1.7)));
+        }
+        if(mask==10)skin=mix(skin,cream,1.-smoothstep(-.7,.7,p.y+6.));
+      }
       vec2 cheek=(p-vec2(16.,-.4))/vec2(5.6,3.);
       skin=mix(skin,vec3(1.,.395,.35),.66*exp(-dot(cheek,cheek)));
       skin=mix(skin,vec3(.81,.37,.22),.65*spot(p-vec2(15.,.4),vec2(.6,.62)));
       skin=mix(skin,vec3(1.,.93,.74),spot(p-vec2(18.,.1),vec2(1.4,.62)));
-      vec2 e=p-vec2(10.4,6.);
+      vec2 e=p-(pet?vec2(11.45,7.2):vec2(10.4,6.));
       float blink=smoothstep(.02,.099,abs(mod(time+1.93,4.2)-.11));
+      if(pet)blink=maskInfo.y;
       float arch=e.y-1.3+.08*e.x*e.x;
       vec3 open=mix(skin,ink,spot(e-vec2(0.,.55),vec2(5.55,7.2)));
       open=mix(open,vec3(1.,.985,.94),spot(e+vec2(0.,.48),vec2(5.1,6.4)));
@@ -95,6 +126,7 @@ const World3D=(()=>{
       open=mix(open,vec3(1.,.936,.765),spot(gleam-vec2(1.75,-2.6),vec2(.92,1.1)));
       vec3 closed=mix(skin,ink,spot(vec2(e.x,arch),vec2(5.35,1.12)));
       skin=mix(closed,open,blink);
+      if(pet)return skin;
       skin=mix(skin,vec3(.76,.33,.21),.58*spot(p-vec2(0.,1.2),vec2(1.12,.74)));
       vec2 m=vec2(f.x,f.y+3.3-.038*f.x*f.x);
       float smile=spot(m,vec2(5.45,3.6));
@@ -102,28 +134,11 @@ const World3D=(()=>{
       mouth=mix(mouth,vec3(1.,.98,.9),spot(m-vec2(0.,2.7),vec2(4.4,.68)));
       return mix(skin,mouth,smile);
     }
-    float hash(vec2 p){return fract(sin(dot(p,vec2(41.33,19.81)))*413.73);}
     void main(){
       if(style==3){result=vec4(.205,.089,.086,1.);return;}
       if(albedo.r<0.){
-        vec2 p=(vec2(world.x,world.z*.53)-field.xy)/field.zw;
-        float trail=abs(p.y-.535-.021*sin(p.x*7.));
-        float edge=river+.012*sin(p.y*16.)+.008*sin(p.y*32.);
-        float noise=hash(floor(p*vec2(145.,96.)));
-        float variation=.035*sin(p.x*22.+sin(p.y*17.))+.02*sin(p.y*41.-p.x*8.)+.034*noise;
-        vec3 grass=turf*(.92+variation+.14*p.y);
-        float path=1.-smoothstep(.052,.064,trail+.008*noise);
-        if(river>0.)grass=mix(grass,vec3(.99,.812,.475)*(.98+variation),path*.88);
-        grass*=1.-.18*smoothstep(.62,.94,length((p-.5)*vec2(1.,1.34)));
-        if(p.x>edge){
-          float wave=sin(p.x*30.+sin(p.y*92.)+time*1.6)+sin(p.y*140.+time*1.7);
-          vec3 water=mix(vec3(.12,.58,.72),vec3(.20,.80,.79),.48+.22*wave);
-          water+=.23*smoothstep(1.74,1.99,wave);
-          if(river>0.)water=mix(vec3(.92,1.,.87),water,smoothstep(.0,.016,p.x-edge));
-          grass=water;
-        }
-        grass*=mix(vec3(.57,.71,.77),vec3(1.),occlusion(world));
-        result=vec4(grass,1.);return;
+        float opacity=.31*(1.-occlusion(world));
+        result=vec4(vec3(.12,.06,.14)*opacity,opacity);return;
       }
       vec3 n=normalize(N),light=normalize(vec3(-.55,.91,.56)),view=vec3(0,.53,.848);
       float d=dot(n,light);
@@ -134,7 +149,7 @@ const World3D=(()=>{
         vec3 cel=albedo*(vec3(.62,.53,.55)+band);
         cel+=vec3(.12,.052,.021)*smoothstep(.8,.91,d);
         cel+=vec3(.24,.155,.065)*smoothstep(.66,.93,1.-dot(n,view))*max(n.y,0.);
-        if(style==2)cel=portrait(cel);
+        if(style==2||style==4)cel=portrait(cel);
         result=vec4(cel,1.);return;
       }
       vec3 base=albedo*(vec3(.59,.56,.63)+vec3(.48,.46,.39)*smoothstep(-.45,.85,d)+.08*n.y);
@@ -161,7 +176,7 @@ const World3D=(()=>{
         for(const k of [0,1,2,0,2,3])idx.push(start+k);
       }
     }else{
-      const count=kind==='face'?48:kind==='ink'?28:kind==='ball'?16:kind==='detail'?8:12,rows=kind==='face'?32:kind==='ink'?18:kind==='ball'?10:kind==='detail'?6:2;
+      const count=kind==='face'?48:kind==='ink'?28:kind==='fur'?20:kind==='accent'?12:kind==='ball'?16:kind==='detail'?8:12,rows=kind==='face'?32:kind==='ink'?18:kind==='fur'?14:kind==='accent'?8:kind==='ball'?10:kind==='detail'?6:2;
       for(let j=0;j<=rows;j++)for(let i=0;i<count;i++){
         const a=i*TAU/count,b=PI*(j/rows-.5);
         const x=cos(a),z=sin(a);
@@ -211,10 +226,10 @@ const World3D=(()=>{
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
     const loc=name=>gl.getUniformLocation(prog,name);
-    const uniforms=Object.fromEntries(['extent','time','field','river','turf','style'].map(n=>[n,loc(n)]));
+    const uniforms=Object.fromEntries(['extent','time','style'].map(n=>[n,loc(n)]));
     const groups={};
-    for(const kind of ['box','cone','ball','detail','ink','face']){
-      const {v,idx}=geometry(kind);
+    for(const kind of ['box','cone','ball','detail','ink','face','fur','accent','pet']){
+      const {v,idx}=geometry(kind==='pet'?'face':kind);
       const vao=gl.createVertexArray();gl.bindVertexArray(vao);
       function buffer(type,data,usage){
         const b=gl.createBuffer();gl.bindBuffer(type,b);gl.bufferData(type,data,usage);return b;
@@ -225,12 +240,14 @@ const World3D=(()=>{
         gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,stride,offset);
       };
       attr(0,24,0);attr(1,24,12);
-      const data=new Float32Array(15*(kind==='face'?4:kind==='ink'?384:4096));
+      const data=new Float32Array(17*(kind==='face'?4:kind==='ink'?384:4096));
       const instance=buffer(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
-      for(let i=0;i<5;i++){attr(i+2,60,i*12);gl.vertexAttribDivisor(i+2,1);}
-      groups[kind]={data,instance,vao,indices:idx.length,size:0,style:kind==='face'?2:kind==='ink'?1:0};
+      for(let i=0;i<5;i++){attr(i+2,68,i*12);gl.vertexAttribDivisor(i+2,1);}
+      gl.enableVertexAttribArray(7);
+      gl.vertexAttribPointer(7,2,gl.FLOAT,false,68,60);gl.vertexAttribDivisor(7,1);
+      groups[kind]={data,instance,vao,indices:idx.length,size:0,style:kind==='pet'?4:kind==='face'?2:kind==='ink'||kind==='fur'||kind==='accent'?1:0};
     }
-    function flush(w,h,field,t,river,turf){
+    function flush(w,h,t){
       gl.bindFramebuffer(gl.FRAMEBUFFER,depth);
       gl.viewport(0,0,size,size);gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.useProgram(shadow);gl.uniform1i(light,1);gl.uniform2f(lightExtent,w,h);
@@ -238,21 +255,20 @@ const World3D=(()=>{
         if(!g.size)continue;
         gl.bindVertexArray(g.vao);gl.bindBuffer(gl.ARRAY_BUFFER,g.instance);
         gl.bufferSubData(gl.ARRAY_BUFFER,0,g.data,0,g.size);
-        gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/15);
+        gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(prog);
       gl.viewport(0,0,target.width,target.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(uniforms.extent,w,h);gl.uniform1f(uniforms.time,t);
-      gl.uniform4fv(uniforms.field,field);gl.uniform1f(uniforms.river,river);gl.uniform3fv(uniforms.turf,rgb(turf));
       for(const g of Object.values(groups)){
         if(!g.size)continue;
         gl.bindVertexArray(g.vao);
         gl.uniform1i(uniforms.style,g.style);
-        gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/15);
+        gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
         if(g.style){
           gl.uniform1i(uniforms.style,3);
           gl.cullFace(gl.FRONT);
-          gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/15);
+          gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
           gl.cullFace(gl.BACK);
         }
         g.size=0;
@@ -268,7 +284,7 @@ const World3D=(()=>{
   // between the two joints; the inverse scale in the shader keeps normals correct.
   function part(kind,col,x,y,z,w,h,d,ax=0,ay=1,az=0){
     // Small details use a simpler sphere, particularly the blades and flowers.
-    if(inking&&kind==='ball')kind='ink';
+    if(inking&&kind==='ball')kind=inking==='animal'?(max(w,h,d)<7?'accent':'fur'):'ink';
     const g=batch[kind==='ball'&&max(w,h,d)*scale<6?'detail':kind],m=g.data;
     let i=g.size;
     const l=hypot(ax,ay,az)||1;ax/=l;ay/=l;az/=l;
@@ -281,7 +297,8 @@ const World3D=(()=>{
     m[i++]=(c*ax+s*az)*h;m[i++]=ay*h;m[i++]=(c*az-s*ax)*h;
     m[i++]=(c*vx+s*vz)*d;m[i++]=vy*d;m[i++]=(c*vz-s*vx)*d;
     const color=typeof col==='string'?rgb(col):col;
-    m[i++]=color[0];m[i++]=color[1];m[i++]=color[2];g.size=i;
+    m[i++]=color[0];m[i++]=color[1];m[i++]=color[2];
+    m[i++]=0;m[i++]=1;g.size=i;
   }
   const ball=(col,x,y,z,w,h=w,d=w,...axis)=>part('ball',col,x,y,z,w,h,d,...axis);
   const box=(col,x,y,z,w,h,d,...axis)=>part('box',col,x,y,z,w,h,d,...axis);
@@ -293,11 +310,12 @@ const World3D=(()=>{
     ball(col,a[0]+x/2,a[1]+y/2,a[2]+z/2,w,length*.5+w*.65,w,x,y,z);
   }
   const espresso='#351d21',cream='#fff1cf',gold='#ffb32a',skin='#ffbe82',chestnut='#773823';
-  function eye(x,y,z,size,blink){
-    if(blink){ball(espresso,x,y,z,size,1,size*.55);return;}
-    ball(espresso,x,y,z,size,size*1.36,size*.78);
-    ball('#ffffff',x-.2*size,y+.65*size,z+.61*size,.39*size);
-    ball('#bb6932',x+.12*size,y-.73*size,z+.56*size,.34*size);
+  const masks={panda:1,dog:2,owl:3,frog:3,monkey:3,cat:4,tiger:5,fox:6,wolf:6,
+    deer:7,squirrel:7,bee:8,rabbit:9,mouse:9,cow:2,fish:10,dolphin:10,shark:10,whale:10};
+  function petFace(key,coat,y,z,w,h,d,closed){
+    part('pet',coat,0,y,z,w,h,d);
+    const g=batch.pet;
+    g.data[g.size-2]=masks[key]||0;g.data[g.size-1]=closed?0:1;
   }
   function explorer(r,t){
     const {phase:p,power:v,run,seed}=r,king=r.key==='king';
@@ -404,26 +422,31 @@ const World3D=(()=>{
   function animal(r,t,color){
     const {phase:p,power:v,run,key:k,seed}=r;
     const is=list=>list.split(' ').includes(k);
-    const winged=is('bird owl eagle parrot duck chicken swan'),bug=is('butterfly bee');
-    const swimmer=is('fish whale dolphin shrimp shark seal');
-    const jumper=is('rabbit frog kangaroo'),flying=bug||is('bird parrot owl eagle swan');
-    const wag=sin(t*5+seed),flap=sin(t*(bug?16:7)+p*.55+seed);
-    const bounce=jumper?max(0,-sin(p))*v*17:flying?12+5*flap:swimmer?8+4*wag:sin(p)**2*v*5;
-    const y=32+bounce+sin(t*2.7+seed)*(1-v)*.95;
+    const {bird:winged,bug,air:flying,water:swimmer,hop:jumper,swim,flap,
+      lift:bounce,nod,twitch,wag,closed:blink,clock}=IslandCast.pose(r,t);
+    const y=32+bounce;
     const patch=k==='panda'?espresso:color;
-    const blink=(t+seed)%4.2<.14;
+    if(k==='animal'){
+      ball(color,0,32,0,25,20,12);
+      for(const i of sides)for(const j of sides)ball(color,i*(j===1?24:9),j===1?54:69,0,8,11,7);
+      return;
+    }
+    if(k==='snake')for(let j=13;j>=0;j--){
+      ball(j%3?color:'#348c58',14*sin(clock*3-j*.53),11+max(0,7-j)*5,18-j*4,10-j*.36);
+    }
     if(k==='starfish'){
       for(let j=0;j<5;j++){
         const a=j*TAU/5;
         cone(color,22*sin(a),y+17+22*cos(a),0,13,22,10,sin(a),cos(a),0);
         ball(cream,25*sin(a),y+17+25*cos(a),8,2);
       }
-      ball(color,0,y+17,0,23,22,14);
-      for(const i of sides)eye(i*8,y+20,13,3,blink);
+      petFace(k,color,y+17,0,23,22,14,blink);
+      ball(espresso,0,y+13,14,3.5,2,1);
       return;
     }
     const multi=is('crab octopus');
     for(const i of sides){
+      if(k==='snake')continue;
       if(multi){
         for(let j=0;j<4;j++){
           const xx=24+j*4,zz=j*11-15,sy=sin(t*3+p+j+i);
@@ -436,67 +459,92 @@ const World3D=(()=>{
           cone(color,i*42,y+26+wag*6,22,6,9);
         }
       }else if(winged||bug){
-        const span=flying?29:19;
+        const span=flying?31-abs(flap)*9:19;
         if(bug){
-          for(const b of sides)ball(k==='bee'?'#defaff':'#b385ff',i*span,y+14+flap*11,b*11,21,5,14,-i*flap*.9,1,0);
+          for(const b of sides){
+            const wx=i*span,wy=y+14+flap*15;
+            const tint=k==='butterfly'?(b<0?'#9760de':'#6898fb'):'#bef4f9';
+            ball(tint,wx,wy,b*12,20,5,15,-i*flap*.82,1,0);
+            ball(k==='butterfly'?'#ffdf78':'#f1ffff',wx,wy+4,b*12,8,2.2,7,-i*flap*.82,1,0);
+          }
         }else{
           for(let j=0;j<4;j++){
-            const h=y+5+flap*(flying?24:4);
+            const h=y+6+flap*(flying?26:4)-j*.85*sin(clock*7+.6);
             const end=[i*(span+12-j*2),h+4-j*2,-20+j*8];
             link(k==='parrot'&&j<2?'#278bc6':color,[i*11,y+6,2],end,5.5);
           }
         }
       }else if(swimmer){
         ball(color,i*20,y-6+flap*3,-3,8,5,16,i*.4,1,.3);
-        ball(color,9*wag+i*9,y,-31,13,4,9,i*.32,1,0);
+        ball(color,13*swim+i*9,y+swim*4,-32,14,4,10,i*.32,1,.3*swim);
+        if(k==='shrimp')for(let j=0;j<5;j++)
+          ball(j%2?'#ffb698':color,swim*j*2,y+j*j*.83,-15-j*5,13-j);
       }else{
         for(const pair of sides){
-          const q=p+(jumper?pair*.58:pair*i<0?PI:0);
-          const lift=max(0,-sin(q))*v*(9+run*6);
-          const x=i*11,z=pair*14,stride=cos(q)*v*(12+run*6);
-          const foot=[x,6+lift+bounce*.7,z+stride];
+          const [stride,lift]=IslandCast.paw(r,i,pair);
+          const x=i*11,z=pair*14;
+          const foot=[x,6+lift+(jumper?max(bounce,0)*.9:0),z+stride];
           const joint=[x,y-12+lift*.5,z+stride*.5+pair*(3+lift*.34)];
           link(patch,[x,y,z],joint,jumper&&pair<0?11:7.5);
           link(patch,joint,foot,5.8);
-          ball(is('cow horse goat sheep donkey deer')?espresso:patch,x,foot[1],foot[2]+2,7,5.5,8);
+          const hoof=is('cow horse goat sheep donkey deer camel');
+          ball(hoof?chestnut:is('dog wolf cat rabbit fox')?cream:patch,x,foot[1],foot[2]+2,7.3,5.5,8.3);
+          if(!hoof)for(const j of sides)ball('#9c5e48',x+j*2.35,foot[1]+.7,foot[2]+9.9,.56,1.65,.57);
         }
       }
     }
     if(winged&&!flying){
       for(const i of sides){
-        const q=i<0?p:p+PI;
-        const foot=[i*9,5+max(0,-sin(q))*v*11,cos(q)*v*13];
+        const [stride,lift]=IslandCast.paw(r,i,1);
+        const foot=[i*9,5+lift,stride];
         link(gold,[i*8,y,0],foot,3);ball(gold,foot[0],foot[1],foot[2]+3,7,4,10);
       }
     }
-    ball(color,0,y,0,20,19,swimmer?30:24);
-    ball(cream,0,y-5,7,16,15,18);
-    if(!multi&&!swimmer&&!bug&&!is('turtle frog')){
-      const tip=[11*wag,y+19+flap*5,-32];
-      if(is('rabbit sheep panda bear'))ball(cream,0,y+5,-23,9);
-      else if(winged)link(color,[0,y,-12],[0,y+10,-32],9);
-      else{
-        const size=is('fox wolf squirrel')?10:4;
-        link(color,[0,y,-16],[5*wag,y+4,-28],size);
-        link(color,[5*wag,y+4,-28],tip,size);
-        ball(k==='horse'?chestnut:cream,...tip,size*1.1);
+    if(k!=='snake'){
+      ball(color,0,y,0,20,19,swimmer?30:24);
+      ball(cream,0,y-5,7,16,15,18);
+      if(!multi&&!swimmer&&!bug&&!is('turtle frog')){
+        const tip=[16*wag,y+(k==='squirrel'?34:19)+flap*5,-32];
+        if(is('rabbit sheep panda bear'))ball(cream,0,y+5,-23,9);
+        else if(winged)link(color,[0,y,-12],[0,y+10,-32],9);
+        else{
+          const size=is('fox wolf squirrel')?10:k==='dog'?6:4;
+          const bend=[8*wag,y+5,-29];
+          link(color,[0,y,-16],bend,size);
+          link(color,bend,tip,size);
+          if(k==='tiger')for(const j of [0,.45])ball(espresso,8*wag*(1+j),y+6+j*14,-29-j*3,4.7);
+          ball(k==='horse'?chestnut:cream,...tip,size*1.1);
+        }
       }
+      if(k==='cow'||k==='bee')for(const i of sides)ball(espresso,i*14,y+9,-5,7,10,9);
+      if(k==='turtle'){
+        ball('#387747',0,y+10,-6,23,17,23);
+        for(let j=0;j<6;j++)ball('#96b744',sin(j*TAU/6)*13,y+23,cos(j*TAU/6)*13-6,6,3,6);
+        ball('#afcb51',0,y+26,-6,8,3,8);
+      }
+      if(k==='camel')ball(color,0,y+18,-15,14,22,14);
+      if(k==='kangaroo')ball('#ffde94',0,y-5,20,12,10,6);
+      if(k==='squirrel')ball('#d67a39',8*wag,y+18,-30,15,24,13,wag*.36,1,-.25);
+      if(k==='fish')for(const i of sides)ball(cream,i*17,y+8,-7,4,9,4);
+      if(k==='rooster')for(let j=-1;j<=1;j++)ball(j?'#197067':'#3eb5aa',j*7,y+12,-22,7,21,6,j*.33,1,-.48);
+      if(k==='insect')for(const i of sides)ball(espresso,i*12,y+14,-7,5);
+      if(k==='sheep')for(let j=0;j<9;j++)ball(cream,16*sin(j*TAU/9),y+9,17*cos(j*TAU/9),10);
     }
-    if(k==='cow'||k==='bee')for(const i of sides)ball(espresso,i*14,y+9,-5,7,10,9);
-    if(k==='turtle')ball('#387747',0,y+10,-6,23,17,23);
-    if(k==='sheep')for(let j=0;j<9;j++)ball(cream,16*sin(j*TAU/9),y+9,17*cos(j*TAU/9),10);
-    const h=y+(winged?21:swimmer?5:multi?7:23)+sin(p*2)*v*1.5;
+    const h=y+(is('goose swan')?35:winged?21:swimmer?5:multi?7:23)+nod;
     const z=winged?10:multi?5:18;
     const fur=k==='eagle'?'#fff7e4':color;
-    ball(fur,0,h,z,24,22,22);
+    petFace(k,fur,h,z,26,23.5,22.5,blink);
     for(const i of sides){
-      if(!winged&&!swimmer&&!bug&&!multi&&!is('turtle frog')){
+      if(!winged&&!swimmer&&!bug&&!multi&&!is('turtle frog snake hedgehog')){
         if(is('rabbit kangaroo donkey')){
-          const axis=[i*.34,1,-.12-.33*v];
+          const axis=[i*.34+twitch,1,-.12-.33*v];
           ball(color,i*12,h+22,z-4,7,17,6,...axis);
           ball('#ffa3a6',i*12,h+22,z,4,14,3,...axis);
-        }else if(k==='dog')ball('#97532d',i*21,h+3,z,9,16,9,i*.14,1,wag*.2);
-        else if(k==='elephant')ball(color,i*22,h+1,z-4,16,18,7);
+        }else if(k==='dog')ball('#97532d',i*21,h+3,z,9,16,9,i*.14+twitch,1,wag*.34);
+        else if(k==='elephant'){
+          ball(color,i*22,h+1,z-4,16,18,7);
+          ball('#e5a7b6',i*23,h+1,z+1,12,14,3.5);
+        }
         else if(is('mouse monkey panda pig bear')){
           ball(patch,i*18,h+16,z,10);
           ball('#ee978d',i*18,h+16,z+5,6);
@@ -509,35 +557,62 @@ const World3D=(()=>{
           if(k==='deer')link(cream,[i*18,h+21,z-4],[i*11,h+28,z-5],2.5);
         }
       }
-      if(is('panda owl monkey frog')||k==='dog'&&i<0)
-        ball(k==='panda'?espresso:k==='dog'?chestnut:cream,i*10,h+5,z+17,10,11,6);
-      eye(i*10,h+5,z+21.5,4.3,blink);
-      ball('#fe9483',i*15,h-1,z+16.7,4,2,2);
+      if(is('cat tiger rabbit mouse seal'))for(const j of sides)
+        link('#613332',[i*10,h-5,z+22],[i*22,h-6+j*3,z+20],.57);
+
       if(bug||k==='shrimp')link(espresso,[i*6,h+17,z],[i*13,h+29,z-2],1.6);
     }
     if(k==='cow'){
-      ball(espresso,-11,h+12,z+11,11,12,9);
+      ball(espresso,-17,h+13,z-6,9,10,8);
       ball(espresso,11,h+15,z+2,10,8,10);
     }
     if(k==='sheep')for(let j=-2;j<=2;j++)ball(cream,j*8,h+18-j*j,z+8,8);
     if(k==='horse'||k==='donkey'){
       for(let j=0;j<6;j++)ball(chestnut,0,h+20-j*2,z+10-j*6,7,8,8);
     }
+    if(k==='owl')for(const i of sides)cone(color,i*17,h+18,z,8,10,8,i*.47,1,-.2);
+    if(k==='chick')for(const i of sides)ball(color,i*4,h+23,z,3,7,3,i*.5,1,0);
+    if(k==='snake')for(const i of sides)link('#d82a45',[0,h-4,z+21],[i*3,h-10+flap*2,z+26],1);
+    if(k==='frog')for(const i of sides)ball(color,i*12,h+17,z+2,9.5);
+    if(k==='goose'||k==='swan')link(cream,[0,y+4,9],[0,h,z],11);
     if(k==='goat')cone(cream,0,h-16,z+16,8,12,8,0,-1,.25);
-    if(k==='chicken')for(let j=-1;j<=1;j++)ball('#ea3d22',0,h+21,z+j*6,4,7,5);
-    if(k==='hedgehog')for(let j=-2;j<=2;j++)cone(chestnut,j*8,h+17-j*j,z-4,7,11,7,j*.35,1,-.4);
-    if(k==='tiger'||k==='cat')for(let j=-1;j<=1;j++)ball(chestnut,j*7,h+17,z+12,2.2,6,3,0,1,-.8);
+    if(is('chicken rooster'))for(let j=-1;j<=1;j++)ball('#ea3d22',0,h+21,z+j*6,4,7,5);
+    if(k==='hedgehog'){
+      for(let j=-2;j<=2;j++)cone(chestnut,j*9,h+22-j*j,z+3,8,14,8,j*.36,1,-.14);
+      for(let j=-1;j<=1;j++)for(const i of sides)
+        cone(chestnut,i*13,y+15,-9+j*11,10,15,9,i*.46,1,-.55);
+    }
+
     if(k==='shark'||k==='dolphin')cone(color,0,y+20,-11,6,12,12,0,1,-.43);
+    if(k==='seal')for(const i of sides)ball('#fff5de',i*5,h-5,z+20,7,6,6);
     if(k==='whale')for(const i of sides)ball('#8cefff',i*6,h+28,z,3,10,4,i*.6,1,0);
-    if(winged)ball('#ff9920',0,h-2,z+22,k==='duck'?12:7,5,10);
-    else if(k==='elephant')link(color,[0,h,z+19],[wag*6,h-20,z+28],6);
+    if(winged){
+      ball('#e87115',0,h-4,z+22,k==='duck'?12:7,4,10);
+      ball('#ffbd36',0,h-1,z+22,k==='duck'?12:7,3.4,11);
+      if(k==='parrot')ball('#40bc61',0,h+17,z,13,8,16);
+    }
+    else if(k==='dolphin')ball('#8ec6e5',0,h-2,z+22,9,5,13);
+    else if(k==='shark'){
+      ball(espresso,0,h-5,z+22,9,4,2);
+      for(const i of [-1,0,1])cone(cream,i*4,h-4,z+24,1.7,2,1,0,-1,0);
+    }
+    else if(k==='elephant'){
+      link(color,[0,h,z+19],[wag*6,h-20,z+28],6);
+      ball(color,wag*6,h-20,z+28,6);
+    }
     else if(is('pig cow donkey horse')){
-      ball('#f59b88',0,h-4,z+20,13,9,8);
+      ball(k==='horse'?'#ffda9b':k==='donkey'?'#e1d0bd':'#f59b88',0,h-4,z+20,13,9,8);
       for(const i of sides)ball(chestnut,i*5,h-2,z+27,2,3,2);
     }else if(!multi&&!bug&&!is('turtle frog fish shark whale shrimp')){
       ball(cream,0,h-4,z+20,11,8,7);
-      ball(espresso,0,h-1,z+26,4.5,3.4,3);
-    }else ball(espresso,0,h-3,z+21,4,1.6,2);
+      ball(is('cat rabbit mouse')?'#f4807a':espresso,0,h-.5,z+26,4.2,3.1,3);
+      ball('#fff3c7',-1,h+.6,z+28.8,1,.6,.45);
+      for(const i of sides)link(espresso,[0,h-3,z+27],[i*3.5,h-5,z+27],.72);
+      if(k==='dog')ball('#ff8295',0,h-7,z+26,3.2,4.1,1.68);
+    }else{
+      ball(espresso,0,h-3,z+22,4,1.75,1.8);
+      ball('#ff9393',0,h-4,z+23.4,2.7,.88,.7);
+    }
   }
   // Place interactive props at the sprite's visual centre. The accessible
   // button and its label stay in the DOM for both modes.
@@ -603,131 +678,6 @@ const World3D=(()=>{
       ball('#50698b',-12,25,0,9);
     }
   }
-  const meadows=['#a6d64f','#96d762','#6bbc62','#ffdc91','#c8da75','#b2dcbd','#addef3','#42c5c2','#f0b850','#cda1d6','#e99364','#9abcdd'];
-  function grove(zone,field,w,h,t){
-    const [left,top,width,height]=field;
-    const unit=min(width/510,height/320);
-    function at(x,y,size=1,angle=0){
-      origin(left+width*x,0,(top+height*y)/sky,unit*size,angle);
-    }
-    const ocean=zone===7,beach=zone===3,cloud=zone===6;
-    const river=zone===0 ? .795 : beach ? .715 : ocean ? -1 : 2;
-    origin(w/2,-2,h/2/sky);
-    box([-1,0,0],0,0,0,w,2,h/sky);
-    let seed=2012+zone;
-    const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    const leaves=zone===9?['#c470b4','#fc97c2','#ffb5d4']:zone===10||zone===8?
-      ['#cc5e20','#ff9421','#ffd84c']:['#258556','#54b636','#9bd73a'];
-    const shadow=(x,z,rx,rz)=>ball(ocean?'#26868b':beach?'#dfa863':'#699834',x,.15,z,rx,.45,rz);
-    function tree(x,y,size,pine=false){
-      at(x,y,size);
-      shadow(2,0,17,11);
-      if(ocean){
-        for(const i of [-2,-1,0,1,2])link(i%2?'#fd8f8d':'#ff6773',[0,0,0],[i*11,42-i*i*4,0],6);return;
-      }
-      if(cloud){
-        for(let j=-2;j<=2;j++)ball('#fffdf8',j*16,24-j*j*3,0,22,23,26);return;
-      }
-      cone('#94522e',0,20,0,9,23);
-      if(pine){
-        for(let j=0;j<3;j++)cone(leaves[j],0,44+j*18,0,31-j*6,26);
-      }else{
-        for(const i of sides)link('#90502d',[0,15,0],[i*14,42,0],5);
-        ball(leaves[0],0,43,-3,36,32,31);
-        ball(leaves[1],-16,51,6,24,24,25);
-        ball(leaves[1],16,48,10,22,21,22);
-        ball(leaves[2],-4,66,0,27,24,27);
-        if(zone===0)for(let j=-2;j<=2;j++)ball('#f5481e',j*12,48+cos(j*4)*11,29-abs(j)*4,5);
-      }
-    }
-    function house(x,y,barn){
-      at(x,y,barn ? .80 : .91,-.19);
-      shadow(3,0,55,43);
-      box(barn?'#c44228':'#ffdf98',0,31,0,46,31,32);
-      for(const i of sides){
-        box(cream,i*42,30,33,3,30,3);
-        box('#994125',i*29,32,33,10,13,2);
-        box('#70cee1',i*29,32,36,8,10,1);
-        box(cream,i*29,32,38,1,10,1);box(cream,i*29,32,38,8,1,1);
-        box('#99502a',i*29,19,37,13,2.4,4);
-        for(let j=-1;j<=1;j++)ball(j?'#ec5c38':'#fff1a0',i*29+j*7,22,40,4);
-      }
-      box('#713820',0,21,33,15,22,4);
-      box(barn?'#a63824':'#277477',0,20,38,12,20,1.5);
-      if(barn)for(const i of sides)box(cream,0,20,40,1.6,22,1,i*.55,1,0);
-      ball(gold,8,19,41,2.3);
-      box('#8f3a1c',0,61,0,55,4,42);
-      for(let j=0;j<8;j++){
-        const color=(j%2?'#e65a21':'#f67928');
-        box(color,0,66+j*4,0,55-j*5,3,43-j*4);
-      }
-      box('#a44327',25,84,-9,7,20,7);box('#ffb66c',25,104,-9,9,3,9);
-      for(let j=0;j<3;j++)ball('#fff8e2',25+j*5,116+j*12+sin(t+j)*2,-9,5+j*2);
-    }
-    for(let j=0;j<23;j++){
-      const x=j/19-.08;
-      if(x<river||ocean)tree(x,.05+rand()*.1,.76+rand()*.67,j%3===1);
-    }
-    for(const i of sides)for(let j=0;j<7;j++){
-      const x=i<0?-left/width-.016:1+left/width+.016;
-      if(x<river||ocean)tree(x,.16+j*.14,.44+rand()*.38,j%2===0);
-    }
-    if(zone<3){
-      for(let j=0;j<14;j++){
-        const x=j*.073;
-        if(x>river-.05)break;
-        at(x,.235,.95);
-        box('#ffdd94',0,12,0,3.4,13,3);
-        box('#dc9149',15,15,0,17,3,2);
-        box('#e9a962',15,7,0,17,2,2);
-      }
-      if(zone!==2)house(zone===0?.585:.50,.23,zone===1);
-      if(zone===0)tree(.184,.285,1.12);
-    }
-    if(zone===0){
-      for(let j=0;j<3;j++){
-        at(.16+.23*j,.827);
-        box('#995329',0,1,0,41,3,30);
-        for(let n=-2;n<=2;n++)ball('#bc7439',n*16,4,0,9,4,30);
-      }
-    }
-    if(zone===0||beach){
-      const mid=(river+.99)/2;
-      for(let j=0;j<11;j++){
-        at(river-.05+j*.031,.535);
-        box(j%2?'#db954c':'#f3b863',0,3,0,width*.0149/unit,3,height*.051/sky/unit);
-      }
-      for(const j of sides){
-        at(mid,.535+j*.048);
-        box('#965324',0,16,0,(.99-river)*.52*width/unit,2.1,2.2);
-      }
-      for(const i of sides)for(const j of sides){
-        at(mid+i*(.99-river)*.52,.535+j*.048);
-        box(chestnut,0,10,0,4,13,4);box(gold,0,23,0,4.5,2,4.5);
-      }
-      if(beach){
-        at(.54,.26);
-        ball('#d2a269',0,2,0,32,5,24);
-        for(let j=0;j<5;j++)box(j%2?'#ee4e39':cream,0,10+16*j,0,17-j,8,17-j);
-        box('#448897',0,89,0,13,10,13);cone('#dd3423',0,105,0,24,13);
-      }
-    }
-    for(let j=0;j<170;j++){
-      const x=rand()*1.36-.18,y=.13+rand()*1.19;
-      if(zone===0&&y>.765&&y<.91&&x>0&&x<.73)continue;
-      if(abs(y-.53)<.09||x>river&&!ocean)continue;
-      at(x,y,.45+rand()*.65);
-      if(ocean||j%5===0)ball(ocean?'#51a0a6':'#b3b4a0',0,1,0,7,5,6);
-      else{
-        for(const i of sides)cone(beach?'#c6af4e':leaves[1],i*2,3,0,2,4,2,i*.5,1,0);
-        if(j%3===0){
-          for(let m=0;m<5;m++)ball(j%2?'#fff5e4':'#ff9078',3*cos(m*TAU/5),7,3*sin(m*TAU/5),2.7);
-          ball('#ffb428',0,8,0,2.6);
-        }
-      }
-    }
-    return river;
-  }
   let device,mini,enabled=false,failed=false,watch,previous;
   const options=el('graphics'),status=el('graphicsStatus');
   function unavailable(){
@@ -775,34 +725,58 @@ const World3D=(()=>{
       inking=true;
       try{explorer(r,t);}finally{inking=false;}
     }
-    else animal(r,t,palette[r.key]);
+    else{
+      inking='animal';
+      try{animal(r,t,palette[r.key]);}finally{inking=false;}
+    }
+  }
+  function sample(r,t,palette){
+    if(!enabled)return false;
+    try{
+      if(!mini){
+        const tile=document.createElement('canvas');tile.width=tile.height=320;
+        mini={tile,device:renderer(tile)};
+        tile.addEventListener('webglcontextlost',e=>{e.preventDefault();mini=null;});
+      }
+      batch=mini.device.groups;
+      origin(80,0,139/sky,1.34,r.angle);
+      model(r,t,palette);
+      mini.device.flush(160,160,t);
+      const ctx=r.ctx;
+      ctx.resetTransform();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      ctx.drawImage(mini.tile,0,0,ctx.canvas.width,ctx.canvas.height);
+      return true;
+    }catch(e){console.warn(e.message);return false;}
   }
   function draw(actors,t,palette){
     if(!enabled)return;
     try{
       const catchActor=Array.from(actors).find(r=>r.chase&&r.item.isConnected);
       if(catchActor&&el('card').open){
-        if(!mini){
-          const tile=document.createElement('canvas');tile.width=tile.height=160;
-          mini={tile,device:renderer(tile)};
-        }
-        batch=mini.device.groups;
-        origin(80,0,140/sky,1.18,catchActor.angle);
-        model(catchActor,t,palette);
-        mini.device.flush(160,160,[0,0,160,160],t,2,'#ffffff');
-        const ctx=catchActor.ctx;
-        ctx.resetTransform();ctx.clearRect(0,0,160,160);ctx.drawImage(mini.tile,0,0);return;
+        sample(catchActor,t,palette);
+        return;
       }
-      const view=canvas.getBoundingClientRect(),rect=terrain.getBoundingClientRect();
+      const view=canvas.getBoundingClientRect();
       const w=view.width,h=view.height;
+      if(map.dataset.zone==='0'){
+        const bounds=terrain.getBoundingClientRect();
+        const css=map.style;
+        const plots={'--plot-x':bounds.left-view.left+bounds.width*.39,
+          '--plot-right':bounds.left-view.left+bounds.width*.62,
+          '--plot-y':bounds.top-view.top+bounds.height*.79,'--plot-size':bounds.width*.15};
+        for(const [name,value] of Object.entries(plots)){
+          const px=value.toFixed(2)+'px';
+          if(css.getPropertyValue(name)!==px)css.setProperty(name,px);
+        }
+      }
       if(!w||!h)return;
       const density=min(max(devicePixelRatio||1,1.6),3,1800/max(w,h));
       const width=Math.round(w*density),height=Math.round(h*density);
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
       batch=device.groups;
-      const field=[rect.x-view.x,rect.y-view.y,rect.width,rect.height];
-      const zone=Number(map.dataset.zone)||0;
-      const river=grove(zone,field,w,h,t);
+      // The same hand-painted land, roof tiles and bridge are visible in both modes.
+      origin(w/2,-2,h/2/sky);
+      box([-1,0,0],0,0,0,w,2,h/sky);
       for(const item of map.querySelectorAll('.thing:not(.cleared) .meshProp')){
         const b=item.getBoundingClientRect();
         if(!b.width)continue;
@@ -814,14 +788,12 @@ const World3D=(()=>{
         const b=r.ctx.canvas.getBoundingClientRect();
         if(!b.width)continue;
         const x=b.x-view.x+b.width/2,z=(b.y-view.y+b.height*.89)/sky;
-        const size=b.width/(r.main?102:95);
-        origin(x,.65,z,size);
-        ball(zone===7?'#297f97':zone===3?'#d1a574':'#618435',1,0,0,22,.65,14);
+        const size=b.width/(r.main?102:91);
         origin(x,1,z,size,r.angle);
         model(r,t,palette);
       }
-      device.flush(w,h,field,t,river,meadows[zone]||meadows[0]);
+      device.flush(w,h,t);
     }catch(e){console.warn(e.message);unavailable();}
   }
-  return {init,draw,hasProp:key=>shapes.has(key),get active(){return enabled;}};
+  return {init,draw,sample,hasProp:key=>shapes.has(key),get active(){return enabled;}};
 })();

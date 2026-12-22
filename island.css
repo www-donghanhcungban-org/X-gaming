@@ -167,7 +167,7 @@ aside{display:flex;flex-direction:column;gap:17px}
 #avatar{position:relative;aspect-ratio:1;display:flex;align-items:flex-end}
 #hero #avatar .puppet,#hero #escort .puppet{display:block;width:100%;height:auto;aspect-ratio:1}
 #map .sprite.puppet{animation:none!important;pointer-events:none}
-#map .sprite.puppet::before,#catch .puppet::before{display:none}
+.sprite.puppet::before{display:none}
 .puppet canvas{display:block;width:100%;height:100%;pointer-events:none}
 #things .sprite.puppet canvas{scale:1.24;transform-origin:50% 90%}
 #hero #avatar .puppet{scale:1.15;transform-origin:50% 90%}
@@ -554,5 +554,20 @@ aside{display:flex;flex-direction:column;gap:17px}
   #graphics button{padding:4px 7px}
 }
 #map.depth[data-zone="0"] .thing:is([data-id="plot1"],[data-id="plot2"])::before{display:none}
+#map.depth[data-zone="0"]::before,#map.depth[data-zone="0"]::after{
+  content:"";position:absolute;left:var(--plot-x);top:var(--plot-y);width:var(--plot-size);aspect-ratio:1.43;
+  background:var(--atlas) 4.8% 38.25% / 1300% auto;border-radius:16% 13% 19% 12%;pointer-events:none;transform:translate(-50%,-50%)
+}
+#map.depth[data-zone="0"]::after{left:var(--plot-right)}
+#map.depth #world3d{z-index:1}
+#map.depth #terrain,#map.depth #magic{z-index:2}
 #map.depth .meshProp{opacity:0}
 #map:not(.depth) #hero:not(.animal) #avatar .puppet{scale:1.28}
+
+#field.animals #lanes button:has(canvas)::before{display:none}
+#field.animals #lanes canvas{position:absolute;bottom:23%;width:min(92%,112px);pointer-events:none;filter:drop-shadow(0 4px 2px #27492355)}
+#field.animals #target canvas{width:52px;vertical-align:middle}
+#items canvas{width:1.4em;vertical-align:middle}
+@media(prefers-reduced-motion:no-preference){
+  #field.animals #lanes canvas{animation:peek 1.8s ease-in-out infinite alternate}
+}

@@ -39,7 +39,7 @@ def check(browser, url):
     p.wait_for_timeout(320)
     assert p.evaluate("""()=>{
       const c=document.querySelector('#catch canvas')
-      return c.getContext('2d').getImageData(0,0,160,160).data.some(x=>x>50)
+      return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>50)
     }""")
     p.click('#dismiss')
     p.click('#tales')
