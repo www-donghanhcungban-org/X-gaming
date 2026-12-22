@@ -1,6 +1,26 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 Path("shots").mkdir(exist_ok=True)
+# Test the same browser fetch used by DHCB. A thrown CORS error and a
+# non-audio HTTP response are separate from MP3 decode/playback failures.
+import re
+media_base = re.search(r"const base = '([^']+)'",Path('sounds.js').read_text())[1]
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    page=browser.new_page()
+    page.goto('https://www-donghanhcungban-org.github.io/X-gaming/')
+    page.on('response',lambda r: print("Browser audio",r.url.split('/')[-1],r.status,r.headers.get('content-type'),flush=True) if r.url.startswith(media_base) else None)
+    for file in ['water-Kore.mp3','water-Kore-en-US.mp3','water-Studio-O.mp3','apple-Studio-O.mp3']:
+        print("Fetch",file,page.evaluate("""async url=>{
+          try{
+            let response=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(8000)});
+            let bytes=await response.arrayBuffer();
+            if(!response.ok) return [response.status,response.headers.get('Content-Type'),new TextDecoder().decode(bytes.slice(0,240)).match(/<title>[^<]+|error code: [0-9]+/i)?.[0]];
+            let sound=await new AudioContext().decodeAudioData(bytes);
+            return [response.status,bytes.byteLength,sound.duration];
+          }catch(e){return e.name+' '+e.message.slice(0,80)}
+        }""",media_base+file),flush=True)
+    browser.close()
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     for width,height in [(1280,800),(375,740)]:
