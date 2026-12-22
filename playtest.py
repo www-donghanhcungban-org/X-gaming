@@ -9,17 +9,21 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page()
     page.goto('https://www-donghanhcungban-org.github.io/X-gaming/')
-    page.on('response',lambda r: print("Browser audio",r.url.split('/')[-1],r.status,r.headers.get('content-type'),flush=True) if r.url.startswith(media_base) else None)
-    for file in ['water-Kore.mp3','water-Kore-en-US.mp3','water-Studio-O.mp3','apple-Studio-O.mp3']:
-        print("Fetch",file,page.evaluate("""async url=>{
-          try{
-            let response=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(8000)});
-            let bytes=await response.arrayBuffer();
-            if(!response.ok) return [response.status,response.headers.get('Content-Type'),new TextDecoder().decode(bytes.slice(0,240)).match(/<title>[^<]+|error code: [0-9]+/i)?.[0]];
-            let sound=await new AudioContext().decodeAudioData(bytes);
-            return [response.status,bytes.byteLength,sound.duration];
-          }catch(e){return e.name+' '+e.message.slice(0,80)}
-        }""",media_base+file),flush=True)
+    # Chromium hides non-media response details from cross-origin audio elements.
+    # Report just the HTTP status for our known public assets.
+    status = {}
+    session=page.context.new_cdp_session(page)
+    session.send('Network.enable')
+    session.on('Network.requestWillBeSent',lambda event: status.update({event['requestId']: event['request']['url'].split('/')[-1]}) if event['request']['url'].startswith(media_base) else None)
+    session.on('Network.responseReceivedExtraInfo',lambda event: print("Media status",status[event['requestId']],event['statusCode'],flush=True) if event['requestId'] in status else None)
+    for file in ['water-Kore.mp3','water-female.mp3','water-male.mp3','water-female2.mp3','water-male2.mp3','water-Studio-O.mp3','apple-Studio-O.mp3']:
+        print("Media test",file,page.evaluate("""async url=>new Promise(resolve=>{
+          const a=new Audio();
+          a.onerror=()=>resolve('media error '+a.error.code);
+          a.oncanplay=()=>resolve(['decoded',a.duration]);
+          a.src=url; a.load();
+          setTimeout(()=>resolve('timeout'),7000)
+        })""",media_base+file),flush=True)
     browser.close()
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
@@ -142,47 +146,3 @@ with sync_playwright() as pw:
     p.close()
     browser.close()
 
-# Exercise the four public DHCB voice choices with a local copy of the web client.
-# This check uses only the public static MP3s for "water" and "apple".
-if __name__ == '__main__':
-    import urllib.request, re
-    cdn = re.search(r"const base = '([^']+)'",Path('sounds.js').read_text())[1]
-    for sample in ['water-Kore.mp3']:
-        try:
-            with urllib.request.urlopen(cdn+sample,timeout=6) as res:
-                print('Public MP3 sample',sample,res.status,res.headers.get('Content-Type'),len(res.read(512)))
-        except urllib.error.HTTPError as e:
-            from html import unescape
-            page=e.read(30000).decode('utf-8',errors='replace')
-            page=re.sub(r'(?is)<(style|script).*?</\1>', ' ', page)
-            page=' '.join(unescape(re.sub(r'<[^>]+>', ' ', page)).split())
-            page=re.sub(r'[a-zA-Z0-9]{15,}|[0-9.:]{7,}', '...',page)
-            print('Public MP3 diagnostic',e.code,e.headers.get('Content-Type'),e.headers.get('Server'),page[:550])
-        except Exception as e:
-            print('Public MP3 sample',sample,str(e)[:130])
-    import threading
-    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-    with ThreadingHTTPServer(('127.0.0.1',0), SimpleHTTPRequestHandler) as server:
-        threading.Thread(target=server.serve_forever,daemon=True).start()
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            p = browser.new_page(reduced_motion='reduce')
-            p.set_default_timeout(12000)
-            p.on('requestfailed',lambda req: print('Playback error',req.url.split('/')[-1],req.failure) if '/pronunciations/' in req.url else None)
-            p.on('response', lambda res: print("DHCB MP3",res.url.split('/')[-1],res.status)
-                 if '/pronunciations/' in res.url else None)
-            p.goto(f'http://127.0.0.1:{server.server_port}/')
-            p.click('#journal')
-            p.click('#chooseVoice')
-            for voice in ['Puck','Charon','Aoede','Kore']:
-                p.locator('button',has_text=voice).click()
-                p.wait_for_function("() => /DHCB|dự phòng|trên máy|Chạm/.test(document.getElementById('voiceStatus').textContent)")
-                print('Voice water',voice,p.inner_text('#voiceStatus'))
-            p.click('#dismiss')
-            p.click('#go')
-            p.locator('#cardTitle',has_text='apple').wait_for()
-            p.wait_for_function("() => /DHCB|dự phòng|trên máy|Chạm/.test(document.getElementById('voiceStatus')?.textContent)")
-            print('Voice apple',p.inner_text('#voiceStatus'))
-            p.screenshot(path='shots/online.jpg',quality=85)
-            browser.close()
-        server.shutdown()
