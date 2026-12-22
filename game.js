@@ -3,12 +3,90 @@ const el = id => document.getElementById(id);
 const topic = el('topic'), mode = el('mode'), route = el('route');
 let deck, pool, index, points, streak, missed, locked, direction, record, key;
 
+// Each habitat earns a stamp. Review cards are local to this device.
+const places = {
+  animals: ['🌲','Rừng xanh','Bắt thú'],
+  'fruits-veggies': ['🍒','Vườn nắng','Hái quả'],
+  nature: ['🌙','Đồi trăng','Khám phá']
+};
+const read = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem('dhcb.'+key)) ?? fallback; }
+  catch { return fallback; }
+};
+const save = (key, value) => {
+  try { localStorage.setItem('dhcb.'+key,JSON.stringify(value)); } catch {}
+};
+let due = new Map(read('practice',[]));
+let stamps = new Set(), journeys = read('journeys',0);
+const friends = ['🐣','🐿️','🦊','🐼','🦉','🐲'];
+function companion() { return friends[Math.min(journeys,friends.length-1)]; }
+function mission() {
+  const complete = stamps.size === 3;
+  el('friend').textContent = companion();
+  el('quest').textContent = complete ? 'Đủ ba dấu rồi! Cùng tìm kho báu nhé!' :
+    'Ghé cả ba vùng để nhận huy hiệu cầu vồng!';
+  el('regions').replaceChildren(...Object.entries(places).map(([id,[icon,name]])=>{
+    const region = document.createElement('span');
+    region.textContent = (stamps.has(id) ? '✓ ' : icon+' ') + name;
+    region.className = stamps.has(id) ? 'earned' : '';
+    return region;
+  }));
+}
+function practice(row) {
+  const word = row[0];
+  if (missed.includes(row)) due.set(word,[0,0]);
+  else if (due.has(word)) {
+    const level = due.get(word)[1]+1;
+    if (level>=4) due.delete(word);
+    else due.set(word,[Date.now()+[0,1,3,7][level]*86400000,level]);
+  }
+  save('practice',[...due]);
+}
+function pending(row) {
+  return due.has(row[0]) && due.get(row[0])[0]<=Date.now();
+}
+let audio, sound = read('sound',false);
+function soundLabel() {
+  el('sound').textContent = sound ? '🔊' : '🔇';
+  el('sound').setAttribute('aria-label',sound?'Tắt âm thanh':'Bật âm thanh');
+}
+function bells(notes) {
+  if (!sound || typeof AudioContext==='undefined') return;
+  try {
+    audio ??= new AudioContext();
+    if(audio.state==='suspended') audio.resume();
+    notes.forEach((frequency,i)=>{
+      const osc=audio.createOscillator(), gain=audio.createGain();
+      const t=audio.currentTime+i*.11;
+      osc.frequency.value=frequency;
+      gain.gain.setValueAtTime(.001,t);
+      gain.gain.exponentialRampToValueAtTime(.07,t+.015);
+      gain.gain.exponentialRampToValueAtTime(.001,t+.36);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t); osc.stop(t+.38);
+    });
+  } catch {}
+}
+el('sound').onclick = () => {
+  sound=!sound; save('sound',sound); soundLabel(); bells([523,659,784]);
+};
+soundLabel();
+
 // Three lanes, no timer or lost lives. Only the current animation can finish a catch.
 let frame, stopHunt = () => {};
 function chase(row, finish) {
   stopHunt();
   const area = el('arena'), critter = el('target'), tool = el('tool');
   const {id,icon} = wildlife.get(row);
+  el('field').className=id;
+  const decor = id==='nature' ? ['✨','⭐','✨'] : id==='animals' ? ['🌿','🍄','🌼'] : ['🌸','🌻','🍃'];
+  el('scenery').replaceChildren(...Array.from({length:14},(_,i)=>{
+    const part=document.createElement('span');
+    part.textContent=decor[i%3];
+    part.style.cssText='left:'+((i*37)%97)+'%;top:'+(i%2?22+i%4:83+i%9)+'%;font-size:'+(12+i%5*3)+'px;animation-delay:-'+i/5+'s';
+    return part;
+  }));
+  bells([392,523]);
   const animal = id === 'animals';
   const fruit = id === 'fruits-veggies';
   let active = true, lane = -1, elapsed = 0, previous = 0;
@@ -18,7 +96,7 @@ function chase(row, finish) {
   const instructions = animal ? 'Đưa vợt đến chỗ bạn thú!' : fruit ? 'Đặt giỏ dưới quả rơi!' : 'Hứng hình bằng chiếc túi!';
   el('spots').hidden = true;
   area.hidden = false;
-  el('huntTitle').textContent = instructions;
+  el('huntTitle').textContent = places[id][1]+' · '+instructions;
   el('guide').textContent = 'Chạm một ô hoặc nhấn 1, 2, 3. Hụt rồi thì thử lại nhé!';
   critter.textContent = icon;
   tool.textContent = animal ? '🥅' : fruit ? '🧺' : '🎒';
@@ -101,7 +179,10 @@ function explore() {
   locked = true;
   el('hunt').hidden = el('field').hidden = false;
   el('ocean').style.display = 'none'; el('play').hidden = true;
+  el('field').className='';
+  el('scenery').replaceChildren();
   el('album').open = false;
+  mission();
   el('step').textContent = 'Lượt ' + (index+1) + '/5';
   el('travel').value = index;
   el('bag').textContent = 'Túi ' + collected + '/5';
@@ -110,10 +191,11 @@ function explore() {
   album();
   el('spots').replaceChildren(...habitats.map(([id]) => {
     const candidates = shuffle(courses[id][1].filter(row => !deck.includes(row)));
-    const row = candidates.find(r => !found.has(r[0])) || candidates[0];
+    const row = candidates.find(pending) || candidates.find(r => !found.has(r[0])) || candidates[0];
     const {action, icon} = wildlife.get(row);
     const button = document.createElement('button');
     const symbol = document.createElement('i'), label = document.createElement('b');
+    if(pending(row)) button.className='practice';
     symbol.textContent = icon;
     label.textContent = action;
     button.append(symbol,label);
@@ -165,12 +247,17 @@ function voyage(review) {
   stopHunt();
   excursion = topic.value === 'island';
   exploring = excursion && !review;
+  stamps.clear();
   collected = 0;
   el('hunt').hidden = el('field').hidden = true;
   el('ocean').style.display = '';
   pool = excursion ? [...wildlife.keys()] : courses[topic.value][1];
   direction = mode.selectedIndex;
   deck = exploring ? Array(5).fill(null) : shuffle(review || pool).slice(0, 5);
+  if (!excursion && !review) {
+    const revisit = shuffle(pool.filter(pending)).slice(0,2);
+    deck = shuffle([...revisit,...shuffle(pool.filter(r=>!revisit.includes(r))).slice(0,5-revisit.length)]);
+  }
   missed = [];
   index = points = streak = record = 0;
   key = 'dhcb.island.' + topic.value + '.' + direction;
@@ -245,7 +332,10 @@ function answer(button) {
   streak++;
   const gain = 1;
   points += gain;
+  practice(current);
+  bells([523,659,784]);
   if (excursion) {
+    stamps.add(wildlife.get(current).id);
     collected++;
     found.add(current[0]);
     try { localStorage.setItem('dhcb.album', JSON.stringify([...found])); } catch {}
@@ -268,6 +358,15 @@ el('next').onclick = () => {
   display(index);
   el('play').hidden = true;
   el('end').hidden = false;
+  el('reward').textContent = '';
+  if (exploring) {
+    const oldFriend = companion();
+    journeys++;
+    save('journeys',journeys);
+    const badge = stamps.size===3 ? '🌈 Huy hiệu cầu vồng' : '🏅 Huy hiệu thám hiểm';
+    el('reward').textContent = badge + (oldFriend!==companion() ? ' · Bạn mới '+companion() : ' · '+companion());
+    bells([523,659,784,1047]);
+  }
   el('summary').textContent = '🏆 Bé đã mở kho báu!';
   el('total').textContent = 'Nhận được ' + points + ' sao · ' + missed.length + ' từ cần ôn';
   el('retry').hidden = !missed.length;

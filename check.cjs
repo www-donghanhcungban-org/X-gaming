@@ -72,3 +72,18 @@ for (const id of run('Object.keys(courses)')) {
   }
 }
 console.log('OK: 20 expeditions, 56 collectibles, 88 topics in both directions');
+assert.equal(store.get('dhcb.journeys'),'20');
+assert.equal(run('companion()'),'🐲');
+run("stamps = new Set(Object.keys(places)); mission()");
+assert.match(nodes.quest.textContent,/Đủ ba dấu/);
+run("due.clear(); missed=[courses.animals[1][1]]; practice(missed[0]); missed=[]");
+assert(run("pending(courses.animals[1][1])"));
+for (const days of [1,3,7]) {
+  run('practice(courses.animals[1][1])');
+  const [time] = run("due.get('dog')");
+  assert(Math.abs(time-Date.now()-days*86400000)<1000);
+  assert(!run("pending(courses.animals[1][1])"));
+}
+run('practice(courses.animals[1][1])');
+assert.equal(run('due.size'),0);
+console.log('OK: companion progression, mission and review schedule');

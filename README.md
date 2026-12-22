@@ -22,3 +22,11 @@ Người chơi tự chọn mục tiêu, trả lời rồi mới xem cặp câu s
 - Chạy `node check.cjs` để mô phỏng các chuyến đi, ôn tập và kiểm tra cả hai chiều.
 - Với Python Playwright đã cài Chromium, chạy `python test.py` để kiểm tra trình duyệt.
 - Chạy `python bundle.py` để tạo lại bản HTML độc lập sau khi sửa mã hoặc dữ liệu.
+
+## Chơi trực tuyến
+
+[Chơi Đảo Từ Vựng trên GitHub Pages](https://www-donghanhcungban-org.github.io/X-gaming/)
+
+Ghé Rừng xanh, Vườn nắng và Đồi trăng trong cùng chuyến để nhận huy hiệu cầu vồng. Sau mỗi chuyến trọn vẹn, bé mở thêm một bạn đồng hành cho tới khi đủ sáu bạn. Bật loa nếu muốn nghe hiệu ứng khi bắt đồ vật và nhận sao.
+
+Dấu ↻ đánh dấu từ cần ôn. Từ cần gợi ý được ưu tiên ở lần chọn phù hợp tiếp theo. Sau khi tự trả lời đúng, từ đó được xếp lịch ôn sau 1, 3 rồi 7 ngày. Sau lần ôn đúng tiếp theo, từ rời danh sách. Từ vẫn có thể xuất hiện ngẫu nhiên. Lịch này là lựa chọn thiết kế, chưa đo hiệu quả trên người chơi. Tham khảo [nghiên cứu về học từ giãn cách ở trẻ](https://pubmed.ncbi.nlm.nih.gov/34753014/). Bộ nhớ trình duyệt lưu từ cần ôn, số chuyến đã hoàn thành và tùy chọn âm thanh.

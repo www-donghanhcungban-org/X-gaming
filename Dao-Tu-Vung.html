@@ -106,9 +106,41 @@ body{background:linear-gradient(#bdeefb,#f2faea);min-height:100vh}
 #end::before,#feedback strong,#prompt{animation:pop .4s ease-out}
 @keyframes pop{0%{transform:scale(.75);opacity:.2}70%{transform:scale(1.08)}}
 }
+#sound{padding:4px;border:0;min-width:38px;background:#ffffffb3}
+#mission{display:flex;gap:14px;align-items:center;text-align:left;margin:16px auto 4px;max-width:570px;padding:14px;border-radius:20px;background:#fff7da;border:2px solid #ffda80;box-shadow:0 4px #ffe9ab}
+#friend{font-size:44px}
+#quest{font-weight:800;color:#744318}
+#regions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#regions span{background:white;padding:5px 9px;font-size:13px;border-radius:20px;font-weight:700}
+#regions .earned{background:#136956;color:white}
+#field svg{transition:filter .5s}
+#field.fruits-veggies svg{filter:sepia(.38) saturate(1.65) hue-rotate(-23deg)}
+#field.nature svg{filter:hue-rotate(102deg) brightness(.69) saturate(1.25)}
+#scenery{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#scenery span{position:absolute;filter:drop-shadow(0 3px 3px #0002)}
+#reward{font-size:20px;font-weight:800;color:#176848;margin:10px}
+#spots b{padding:8px 16px}
+#spots button:nth-child(2) b{background:#a84319}
+#spots button:nth-child(3) b{background:#53318a}
+#spots i{position:relative}
+#spots .practice b::after{content:' ↻'}
+#spots i::before{content:'';position:absolute;inset:10% -10%;background:#fffbc659;border-radius:50%;z-index:-1;box-shadow:0 0 28px #fffbc6}
+#arena{background:linear-gradient(transparent,#164b4566)}
+#target{filter:drop-shadow(0 0 10px #fff)}
+#lanes button.chosen{box-shadow:inset 0 0 20px #ffdc58}
+@media(prefers-reduced-motion:no-preference){
+#scenery span{animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.55;transform:translateY(-6px)}}
+#reward{animation:pop .5s}
+#friend{animation:float 3s infinite}
+}
+@media(max-width:620px){
+#mission{gap:6px;padding:10px}#friend{font-size:30px}#quest{font-size:14px}#regions span{font-size:11px;padding:4px}
+#spots b{padding:7px 9px}#best{display:none}
+}
 </style>
 <main>
-<header><div class="logo"><b>DHCB</b>Đảo Từ Vựng</div><div class="stats"><span class="gold" id="score"></span><span id="best"></span></div></header>
+<header><div class="logo"><b>DHCB</b>Đảo Từ Vựng</div><div class="stats"><span class="gold" id="score"></span><span id="best"></span><button id="sound" aria-label="Bật âm thanh"></button></div></header>
 <article>
 <div class="sea">
 <div id="field" hidden>
@@ -130,7 +162,7 @@ body{background:linear-gradient(#bdeefb,#f2faea);min-height:100vh}
 <use href="#bush" x="99" y="297"/><use href="#bush" x="778" y="290"/>
 <use href="#bush" x="237" y="362"/><use href="#bush" x="647" y="366"/>
 </svg>
-<div id="spots"></div>
+<div id="scenery" aria-hidden="true"></div><div id="spots"></div>
 <div id="arena" hidden><div id="lanes"><button aria-label="Trái"><b>1</b></button><button aria-label="Giữa"><b>2</b></button><button aria-label="Phải"><b>3</b></button></div><span id="target"></span><span id="tool"></span></div>
 </div>
 <svg id="ocean" viewBox="0 0 900 254" aria-hidden="true">
@@ -175,6 +207,7 @@ body{background:linear-gradient(#bdeefb,#f2faea);min-height:100vh}
 <div class="line"><span id="step"></span><progress id="travel" max="5"></progress><span id="bag"></span></div>
 <h1 id="huntTitle">Mình đi đâu hôm nay?</h1>
 <small id="guide">Bắt thú, hái rau quả hoặc tìm dấu vết. Trả lời đúng để thêm vào sổ tay.</small>
+<div id="mission"><span id="friend"></span><div><div id="quest"></div><div id="regions"></div></div></div>
 <details id="album"><summary id="collection"></summary><div id="items"></div><div id="detail" aria-live="polite"></div></details>
 </section>
 <section id="play">
@@ -182,7 +215,7 @@ body{background:linear-gradient(#bdeefb,#f2faea);min-height:100vh}
 <h1 id="prompt"></h1><small id="clue"></small><div id="answers"></div><div id="hint" aria-live="polite"></div>
 <div id="feedback" hidden><div aria-live="polite"><strong id="result"></strong><div id="example"></div><small id="translation"></small><button id="listen" hidden>🔊 Nghe từ và câu</button></div><button class="primary" id="next">Tiếp tục →</button></div>
 </section>
-<section id="end" hidden><h1 id="summary"></h1><p id="total"></p><button class="primary" id="again">Chơi tiếp</button><button id="retry">Cùng ôn lại</button><div id="review"></div></section>
+<section id="end" hidden><h1 id="summary"></h1><div id="reward"></div><p id="total"></p><button class="primary" id="again">Chơi tiếp</button><button id="retry">Cùng ôn lại</button><div id="review"></div></section>
 </article>
 <details id="grown"><summary>Chọn bài cùng bố mẹ</summary><select id="library" aria-label="Tất cả chủ đề"></select></details><footer>Chọn đáp án bằng phím 1–3 hoặc chạm màn hình. Đổi chủ đề hoặc chiều học sẽ bắt đầu lại.</footer>
 </main>
@@ -280,12 +313,90 @@ const el = id => document.getElementById(id);
 const topic = el('topic'), mode = el('mode'), route = el('route');
 let deck, pool, index, points, streak, missed, locked, direction, record, key;
 
+// Each habitat earns a stamp. Review cards are local to this device.
+const places = {
+  animals: ['🌲','Rừng xanh','Bắt thú'],
+  'fruits-veggies': ['🍒','Vườn nắng','Hái quả'],
+  nature: ['🌙','Đồi trăng','Khám phá']
+};
+const read = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem('dhcb.'+key)) ?? fallback; }
+  catch { return fallback; }
+};
+const save = (key, value) => {
+  try { localStorage.setItem('dhcb.'+key,JSON.stringify(value)); } catch {}
+};
+let due = new Map(read('practice',[]));
+let stamps = new Set(), journeys = read('journeys',0);
+const friends = ['🐣','🐿️','🦊','🐼','🦉','🐲'];
+function companion() { return friends[Math.min(journeys,friends.length-1)]; }
+function mission() {
+  const complete = stamps.size === 3;
+  el('friend').textContent = companion();
+  el('quest').textContent = complete ? 'Đủ ba dấu rồi! Cùng tìm kho báu nhé!' :
+    'Ghé cả ba vùng để nhận huy hiệu cầu vồng!';
+  el('regions').replaceChildren(...Object.entries(places).map(([id,[icon,name]])=>{
+    const region = document.createElement('span');
+    region.textContent = (stamps.has(id) ? '✓ ' : icon+' ') + name;
+    region.className = stamps.has(id) ? 'earned' : '';
+    return region;
+  }));
+}
+function practice(row) {
+  const word = row[0];
+  if (missed.includes(row)) due.set(word,[0,0]);
+  else if (due.has(word)) {
+    const level = due.get(word)[1]+1;
+    if (level>=4) due.delete(word);
+    else due.set(word,[Date.now()+[0,1,3,7][level]*86400000,level]);
+  }
+  save('practice',[...due]);
+}
+function pending(row) {
+  return due.has(row[0]) && due.get(row[0])[0]<=Date.now();
+}
+let audio, sound = read('sound',false);
+function soundLabel() {
+  el('sound').textContent = sound ? '🔊' : '🔇';
+  el('sound').setAttribute('aria-label',sound?'Tắt âm thanh':'Bật âm thanh');
+}
+function bells(notes) {
+  if (!sound || typeof AudioContext==='undefined') return;
+  try {
+    audio ??= new AudioContext();
+    if(audio.state==='suspended') audio.resume();
+    notes.forEach((frequency,i)=>{
+      const osc=audio.createOscillator(), gain=audio.createGain();
+      const t=audio.currentTime+i*.11;
+      osc.frequency.value=frequency;
+      gain.gain.setValueAtTime(.001,t);
+      gain.gain.exponentialRampToValueAtTime(.07,t+.015);
+      gain.gain.exponentialRampToValueAtTime(.001,t+.36);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t); osc.stop(t+.38);
+    });
+  } catch {}
+}
+el('sound').onclick = () => {
+  sound=!sound; save('sound',sound); soundLabel(); bells([523,659,784]);
+};
+soundLabel();
+
 // Three lanes, no timer or lost lives. Only the current animation can finish a catch.
 let frame, stopHunt = () => {};
 function chase(row, finish) {
   stopHunt();
   const area = el('arena'), critter = el('target'), tool = el('tool');
   const {id,icon} = wildlife.get(row);
+  el('field').className=id;
+  const decor = id==='nature' ? ['✨','⭐','✨'] : id==='animals' ? ['🌿','🍄','🌼'] : ['🌸','🌻','🍃'];
+  el('scenery').replaceChildren(...Array.from({length:14},(_,i)=>{
+    const part=document.createElement('span');
+    part.textContent=decor[i%3];
+    part.style.cssText='left:'+((i*37)%97)+'%;top:'+(i%2?22+i%4:83+i%9)+'%;font-size:'+(12+i%5*3)+'px;animation-delay:-'+i/5+'s';
+    return part;
+  }));
+  bells([392,523]);
   const animal = id === 'animals';
   const fruit = id === 'fruits-veggies';
   let active = true, lane = -1, elapsed = 0, previous = 0;
@@ -295,7 +406,7 @@ function chase(row, finish) {
   const instructions = animal ? 'Đưa vợt đến chỗ bạn thú!' : fruit ? 'Đặt giỏ dưới quả rơi!' : 'Hứng hình bằng chiếc túi!';
   el('spots').hidden = true;
   area.hidden = false;
-  el('huntTitle').textContent = instructions;
+  el('huntTitle').textContent = places[id][1]+' · '+instructions;
   el('guide').textContent = 'Chạm một ô hoặc nhấn 1, 2, 3. Hụt rồi thì thử lại nhé!';
   critter.textContent = icon;
   tool.textContent = animal ? '🥅' : fruit ? '🧺' : '🎒';
@@ -378,7 +489,10 @@ function explore() {
   locked = true;
   el('hunt').hidden = el('field').hidden = false;
   el('ocean').style.display = 'none'; el('play').hidden = true;
+  el('field').className='';
+  el('scenery').replaceChildren();
   el('album').open = false;
+  mission();
   el('step').textContent = 'Lượt ' + (index+1) + '/5';
   el('travel').value = index;
   el('bag').textContent = 'Túi ' + collected + '/5';
@@ -387,10 +501,11 @@ function explore() {
   album();
   el('spots').replaceChildren(...habitats.map(([id]) => {
     const candidates = shuffle(courses[id][1].filter(row => !deck.includes(row)));
-    const row = candidates.find(r => !found.has(r[0])) || candidates[0];
+    const row = candidates.find(pending) || candidates.find(r => !found.has(r[0])) || candidates[0];
     const {action, icon} = wildlife.get(row);
     const button = document.createElement('button');
     const symbol = document.createElement('i'), label = document.createElement('b');
+    if(pending(row)) button.className='practice';
     symbol.textContent = icon;
     label.textContent = action;
     button.append(symbol,label);
@@ -442,12 +557,17 @@ function voyage(review) {
   stopHunt();
   excursion = topic.value === 'island';
   exploring = excursion && !review;
+  stamps.clear();
   collected = 0;
   el('hunt').hidden = el('field').hidden = true;
   el('ocean').style.display = '';
   pool = excursion ? [...wildlife.keys()] : courses[topic.value][1];
   direction = mode.selectedIndex;
   deck = exploring ? Array(5).fill(null) : shuffle(review || pool).slice(0, 5);
+  if (!excursion && !review) {
+    const revisit = shuffle(pool.filter(pending)).slice(0,2);
+    deck = shuffle([...revisit,...shuffle(pool.filter(r=>!revisit.includes(r))).slice(0,5-revisit.length)]);
+  }
   missed = [];
   index = points = streak = record = 0;
   key = 'dhcb.island.' + topic.value + '.' + direction;
@@ -522,7 +642,10 @@ function answer(button) {
   streak++;
   const gain = 1;
   points += gain;
+  practice(current);
+  bells([523,659,784]);
   if (excursion) {
+    stamps.add(wildlife.get(current).id);
     collected++;
     found.add(current[0]);
     try { localStorage.setItem('dhcb.album', JSON.stringify([...found])); } catch {}
@@ -545,6 +668,15 @@ el('next').onclick = () => {
   display(index);
   el('play').hidden = true;
   el('end').hidden = false;
+  el('reward').textContent = '';
+  if (exploring) {
+    const oldFriend = companion();
+    journeys++;
+    save('journeys',journeys);
+    const badge = stamps.size===3 ? '🌈 Huy hiệu cầu vồng' : '🏅 Huy hiệu thám hiểm';
+    el('reward').textContent = badge + (oldFriend!==companion() ? ' · Bạn mới '+companion() : ' · '+companion());
+    bells([523,659,784,1047]);
+  }
   el('summary').textContent = '🏆 Bé đã mở kho báu!';
   el('total').textContent = 'Nhận được ' + points + ' sao · ' + missed.length + ' từ cần ôn';
   el('retry').hidden = !missed.length;
