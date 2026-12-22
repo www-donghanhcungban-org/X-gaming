@@ -1,0 +1,86 @@
+// Headless logic and data checks for the RPG, including old saves and all sound packs.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const readFile=p=>fs.readFileSync(p,'utf8');
+class Node {
+  children=[];style={setProperty(){}};dataset={};textContent='';className='';isConnected=true;
+  classList={add:name=>this.className+=' '+name,toggle(){}};
+  get firstChild(){return this.children[0];}
+  set id(value){nodes[value]=this;}
+  append(...items){this.children.push(...items);}
+  add(n){this.append(n);}
+  replaceChildren(...items){this.children=items;}
+  setAttribute(k,v){this[k]=v;}
+  showModal(){this.open=true;}
+  close(){this.open=false;}
+  focus(){} remove(){} animate(){}
+}
+const nodes=Object.fromEntries(Array.from(readFile('index.html').matchAll(/ id="([^"]+)"/g),m=>[m[1],new Node()]));
+let storage={},later;
+const ctx=vm.createContext({document:{createElement:()=>new Node(),getElementById:key=>nodes[key],
+  querySelectorAll:()=>[],addEventListener(){}},Option:class{},window:{},location:{protocol:'file:'},
+  localStorage:{getItem:key=>storage[key],setItem:(key,value)=>storage[key]=value},setTimeout:f=>later=f,clearTimeout:()=>{},
+  read:(k,def)=>storage[k]??def,save:(k,v)=>storage[k]=v,el:k=>nodes[k],bells(){},
+  shuffle:arr=>[...arr],wildlife:new Map(),matchMedia:()=>({matches:true}),
+  requestAnimationFrame:fn=>fn(0),cancelAnimationFrame(){}});
+const run=src=>vm.runInContext(src,ctx);
+for(const f of ['words.js','lexicon.js','sounds.js','family.js'])run(readFile(f));
+const voices=run('DHCBVoice');
+voices.say=()=>{};
+const start=()=>{
+  const entry=readFile('island.js').replace('render();place();\n})();','render();place();\nreturn {crops,regional,recipes,produce,s,change,animal,plant,render,water,pick,care:animal,lesson,home,goals};\n})();');
+  return run(entry);
+};
+const {crops,regional,recipes,produce,s,change,plant,water,render,goals}=start();
+for(const w of [...new Set([...regional.flat(),...crops,...recipes.flatMap(([meal,items])=>[meal,...items.split(' ')]),
+  ...Object.values(produce).flatMap(([menu,result])=>[...menu.split(' '),result])])]){
+  assert(voices.row(w),'Missing island word '+w);
+}
+assert.equal(crops.length,new Set(crops).size);
+function tap(id){nodes[id].onclick({stopPropagation(){}});}
+const choose=(field,value)=>nodes.info.children.flatMap(e=>[e,...e.children]).find(b=>b.dataset[field]===value).onclick();
+const go=()=>tap('go'),ok=()=>tap('continue');
+go();ok();
+go();choose('word','carrot');ok();
+go();ok();go();ok();go();ok();
+assert.equal(s.bag.carrot,2);
+go();later();tap('pull');ok();
+go();choose('word','fish');ok();go();tap('groom');ok();
+go();tap('catch');ok();go();ok();go();
+for(let i=0;i<3;i++){
+  const box=nodes.info.children.find(n=>n.className==='tileSet');
+  if(i===0)box.children[1].onclick();
+  box.children[0].onclick();
+  if(i<2)tap('back');else ok();
+}
+go();choose('meal','juice');ok();
+assert.equal(s.done.length,goals.length);assert.equal(s.stars.length,1);
+go();tap('tomorrow');
+assert.equal(s.day,2);assert(!s.done.length);assert.equal(s.bag.juice,1);
+for(const w of crops){
+ plant(1);choose('word',w);ok();water();ok();plant(1);ok();plant(1);ok();assert(s.bag[w]);
+}
+change(1);
+for(const [w,[menu]] of Object.entries(produce)){
+  const food=menu.split(' ')[0];s.bag[food]=1;
+  const action=()=>nodes.things.children.find(b=>b.dataset.id===w).onclick({stopPropagation(){}});
+  action();choose('word',food);ok();action();tap('groom');ok();
+}
+assert.equal(s.groomed.length,10);
+storage.farm2={day:2,stage:1,done:['pick','plot','water'],xp:15,food:1,book:['apple']};
+const old=start().s;
+assert.equal(old.plots[0].word,'corn');assert(old.watering);assert(old.done.includes('plant'));assert.equal(old.xp,15);
+console.log('Passed full day, saved inventory, '+crops.length+' crops, 10 pets, legacy progress');
+(async()=>{
+  await voices.family();
+  assert.equal(voices.rows.length,12301);
+  assert.equal(new Set(voices.rows.map(r=>r[0].toLowerCase())).size,voices.rows.length);
+  for(const f of fs.readdirSync('voice').filter(f=>f.endsWith('.js')))run(readFile('voice/'+f));
+  for(const [prefix,n,k] of [['w',voices.rows.length,144],['s',voices.core,48]]){
+    for(let i=0;i<n;i++){
+      const b=Buffer.from(voices.packs[prefix+Math.floor(i/k)][i%k],'base64');
+      assert(b.length>300 && (b[0]===255||b.toString('ascii',0,3)==='ID3'));
+    }
+  }
+  assert.match(voices.urls('Water','Kore')[0],/\/pronunciations\/water-Kore.mp3$/);
+  console.log('Checked 12,301 word clips and 1,558 example clips.');
+})()
