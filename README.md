@@ -8,7 +8,7 @@
 
 Chọn **2D** hoặc **3D** ở đầu màn hình. Game ghi nhớ lựa chọn trên trình duyệt này. Đổi chế độ khi đang chơi vẫn giữ vị trí, vật phẩm, tiến độ và vai đang nhập. Liên kết có `view` mở thẳng chế độ đã chỉ định.
 
-Trên thiết bị hỗ trợ WebGL 2, mặc định là 3D. Nhân vật và động vật là mô hình 3D có bóng đổ, xoay theo hướng di chuyển. Cả hai chế độ dùng chung tranh nền gốc để giữ nguyên mái ngói, cầu gỗ và phong cảnh làng quê. Một số biểu tượng học từ, vật phẩm và hình minh họa truyện vẫn là 2D. Khi WebGL 2 không khả dụng hoặc mất ngữ cảnh đồ họa, game chuyển về 2D. Cả hai chế độ đều có trong bản HTML ngoại tuyến.
+Trên thiết bị hỗ trợ WebGL 2, mặc định là 3D. Bản 3D dựng 12 khung cảnh bằng WebGL, từ vườn nhà, nhà ngói, cây ăn quả và cầu gỗ đến làng cổ, chợ và vùng tuyết. Địa hình, mặt nước, công trình, nhân vật và thú cùng nằm trong không gian 3D với góc nhìn cố định từ trên cao. Bản 2D giữ tranh nền gốc. Một số biểu tượng học từ, vật phẩm và hình minh họa truyện vẫn là 2D. Khi WebGL 2 không khả dụng hoặc mất ngữ cảnh đồ họa, game chuyển về 2D. Cả hai chế độ đều có trong bản HTML ngoại tuyến.
 
 ## [Nhập vai trong truyện DHCB](https://www-donghanhcungban-org.github.io/X-gaming/#truyen)
 

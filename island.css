@@ -554,11 +554,7 @@ aside{display:flex;flex-direction:column;gap:17px}
   #graphics button{padding:4px 7px}
 }
 #map.depth[data-zone="0"] .thing:is([data-id="plot1"],[data-id="plot2"])::before{display:none}
-#map.depth[data-zone="0"]::before,#map.depth[data-zone="0"]::after{
-  content:"";position:absolute;left:var(--plot-x);top:var(--plot-y);width:var(--plot-size);aspect-ratio:1.43;
-  background:var(--atlas) 4.8% 38.25% / 1300% auto;border-radius:16% 13% 19% 12%;pointer-events:none;transform:translate(-50%,-50%)
-}
-#map.depth[data-zone="0"]::after{left:var(--plot-right)}
+#map.depth{background:#8db75a}
 #map.depth #world3d{z-index:1}
 #map.depth #terrain,#map.depth #magic{z-index:2}
 #map.depth .meshProp{opacity:0}

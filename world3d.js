@@ -17,6 +17,8 @@ const World3D=(()=>{
     flat out vec2 maskInfo;
     uniform vec2 extent;
     uniform bool lightPass;
+    uniform bool landscape;
+    uniform float time;
     uniform highp int style;
     out vec3 localPoint;
     out vec3 N;
@@ -25,9 +27,24 @@ const World3D=(()=>{
     void main(){
       mat3 m=mat3(axisX,axisY,axisZ);
       world=center+m*position;
+      if(markings.x<0.){
+        vec2 uv=.5+position.xz*1.5;
+        if(markings.x< -1.5){
+          world.y+=.66*sin(world.z*.11+time*2.)+.42*sin(world.x*.08+time);
+        }else if(markings.y==0.||markings.y==3.){
+          float bend=sin(uv.y*18.)*.012+sin(uv.y*38.+1.)*.008;
+          float river=markings.y==0.?max(.803+bend-uv.x,uv.x-.966-bend):.728+bend-uv.x;
+          world.y-=9.*(1.-smoothstep(-.01,.018,river));
+        }
+      }
+      if(landscape&&color.g>color.r*1.13&&color.g>color.b*1.36){
+        float wind=sin(time*1.43+center.z*.033+center.x*.009);
+        world.x+=wind*clamp(center.y*.019,.15,2.6);
+      }
       vec3 view=vec3(0,.53,.84799764);
       vec2 screen=vec2(world.x,world.z*view.y-world.y*view.z);
       gl_Position=vec4((screen/extent*2.-1.)*vec2(1,-1),-dot(view,world)/4096.,1.);
+      if(lightPass&&markings.x<0.){gl_Position=vec4(2.,2.,2.,1.);return;}
       if(lightPass){
         vec2 ground=vec2(world.x+.6044*world.y,(world.z-.6154*world.y)*.53);
         gl_Position=vec4((ground/extent*2.-1.)*vec2(1,-1),-world.y/640.,1.);
@@ -54,6 +71,7 @@ const World3D=(()=>{
     uniform float time;
     uniform vec2 extent;
     uniform highp sampler2DShadow sun;
+    uniform bool landscape;
     float occlusion(vec3 p){
       vec2 uv=vec2(p.x+.6044*p.y,(p.z-.6154*p.y)*.53)/extent;
       uv.y=1.-uv.y;
@@ -134,7 +152,11 @@ const World3D=(()=>{
       mouth=mix(mouth,vec3(1.,.98,.9),spot(m-vec2(0.,2.7),vec2(4.4,.68)));
       return mix(skin,mouth,smile);
     }
+    ${IslandLandscape.material}
     void main(){
+      if(maskInfo.x<0.){
+        result=vec4(landMaterial(),1.);return;
+      }
       if(style==3){result=vec4(.205,.089,.086,1.);return;}
       if(albedo.r<0.){
         float opacity=.31*(1.-occlusion(world));
@@ -154,6 +176,14 @@ const World3D=(()=>{
       }
       vec3 base=albedo*(vec3(.59,.56,.63)+vec3(.48,.46,.39)*smoothstep(-.45,.85,d)+.08*n.y);
       base+=vec3(1.,.88,.66)*(.15*shine+.13*rim*max(0.,n.y));
+      if(landscape){
+        float grain=noise2(world.xz*.36+world.y*.29);
+        base*=.93+.088*grain+.033*hash(floor(world.xz*1.6));
+        if(albedo.g>albedo.r*1.13&&albedo.g>albedo.b*1.36){
+          base+=vec3(.046,.057,.014)*smoothstep(.46,.81,grain)*max(n.y,0.);
+          base*=.88+.15*smoothstep(0.,16.,world.y);
+        }
+      }
       base*=mix(vec3(.74,.77,.85),vec3(1.),occlusion(world));
       result=vec4(base*(1.-.16*rim),1.);
     }`;
@@ -167,7 +197,14 @@ const World3D=(()=>{
   }
   function geometry(kind){
     const v=[],idx=[];
-    if(kind==='box'){
+    if(kind==='ground'){
+      const n=168;
+      for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+        v.push(2*i/n-1,1,2*j/n-1,0,1,0);
+        const a=j*(n+1)+i;
+        if(i&&j)idx.push(a-n-2,a-1,a,a-n-2,a,a-n-1);
+      }
+    }else if(kind==='box'){
       for(let i=0;i<3;i++)for(const s of sides){
         const start=v.length/6,n=[0,0,0];n[i]=s;
         for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
@@ -176,11 +213,17 @@ const World3D=(()=>{
         for(const k of [0,1,2,0,2,3])idx.push(start+k);
       }
     }else{
-      const count=kind==='face'?48:kind==='ink'?28:kind==='fur'?20:kind==='accent'?12:kind==='ball'?16:kind==='detail'?8:12,rows=kind==='face'?32:kind==='ink'?18:kind==='fur'?14:kind==='accent'?8:kind==='ball'?10:kind==='detail'?6:2;
+      const count=kind==='leaf'?10:kind==='face'?48:kind==='ink'?28:kind==='fur'?20:kind==='accent'?12:kind==='ball'?16:kind==='detail'?8:12,rows=kind==='leaf'?7:kind==='post'?5:kind==='face'?32:kind==='ink'?18:kind==='fur'?14:kind==='accent'?8:kind==='ball'?10:kind==='detail'?6:2;
       for(let j=0;j<=rows;j++)for(let i=0;i<count;i++){
         const a=i*TAU/count,b=PI*(j/rows-.5);
         const x=cos(a),z=sin(a);
-        if(kind!=='cone'){
+        if(kind==='post'){
+          const end=j<3?-1:1;
+          if(j===0)v.push(0,-1,0,0,-1,0);
+          else if(j===5)v.push(0,1,0,0,1,0);
+          else if(j===1||j===4)v.push(x,end,z,0,end,0);
+          else v.push(x,end,z,x,0,z);
+        }else if(kind!=='cone'){
           const p=[x*cos(b),sin(b),z*cos(b)];v.push(...p,...p);
         }else if(!j)v.push(0,-1,0,0,-1,0);
         else v.push(j===1?x:0,j===1?-1:1,j===1?z:0,x,.5,z);
@@ -210,6 +253,8 @@ const World3D=(()=>{
     const shadow=createProgram('#version 300 es\nprecision highp float; void main(){}');
     const light=gl.getUniformLocation(shadow,'lightPass');
     const lightExtent=gl.getUniformLocation(shadow,'extent');
+    const lightScene=gl.getUniformLocation(shadow,'landscape');
+    const lightTime=gl.getUniformLocation(shadow,'time');
     const size=target===canvas?1024:256;
     const texture=gl.createTexture(),depth=gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D,texture);
@@ -226,43 +271,65 @@ const World3D=(()=>{
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
     const loc=name=>gl.getUniformLocation(prog,name);
-    const uniforms=Object.fromEntries(['extent','time','style'].map(n=>[n,loc(n)]));
+    const uniforms=Object.fromEntries(['extent','time','style','landscape'].map(n=>[n,loc(n)]));
     const groups={};
-    for(const kind of ['box','cone','ball','detail','ink','face','fur','accent','pet']){
-      const {v,idx}=geometry(kind==='pet'?'face':kind);
-      const vao=gl.createVertexArray();gl.bindVertexArray(vao);
-      function buffer(type,data,usage){
-        const b=gl.createBuffer();gl.bindBuffer(type,b);gl.bufferData(type,data,usage);return b;
+    const scenery={};
+    const kinds=['box','cone','ball','detail','post','ink','face','fur','accent','pet'];
+    for(const table of target===canvas?[groups,scenery]:[groups]){
+      for(const kind of table===groups?kinds:['ground',...kinds.slice(0,5)]){
+        const {v,idx}=geometry(table===scenery&&kind==='ball'?'leaf':kind==='pet'?'face':kind);
+        const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+        function buffer(type,data,usage){
+          const b=gl.createBuffer();gl.bindBuffer(type,b);gl.bufferData(type,data,usage);return b;
+        }
+        buffer(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+        buffer(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
+        const attr=(i,stride,offset)=>{
+          gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,stride,offset);
+        };
+        attr(0,24,0);attr(1,24,12);
+        const data=new Float32Array(17*(kind==='ground'?2:kind==='face'?4:kind==='ink'?384:4096));
+        const instance=buffer(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
+        for(let i=0;i<5;i++){attr(i+2,68,i*12);gl.vertexAttribDivisor(i+2,1);}
+        gl.enableVertexAttribArray(7);
+        gl.vertexAttribPointer(7,2,gl.FLOAT,false,68,60);gl.vertexAttribDivisor(7,1);
+        table[kind]={fixed:table===scenery,data,instance,vao,indices:idx.length,size:0,style:kind==='pet'?4:kind==='face'?2:kind==='ink'||kind==='fur'||kind==='accent'?1:0};
       }
-      buffer(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
-      buffer(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
-      const attr=(i,stride,offset)=>{
-        gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,stride,offset);
-      };
-      attr(0,24,0);attr(1,24,12);
-      const data=new Float32Array(17*(kind==='face'?4:kind==='ink'?384:4096));
-      const instance=buffer(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
-      for(let i=0;i<5;i++){attr(i+2,68,i*12);gl.vertexAttribDivisor(i+2,1);}
-      gl.enableVertexAttribArray(7);
-      gl.vertexAttribPointer(7,2,gl.FLOAT,false,68,60);gl.vertexAttribDivisor(7,1);
-      groups[kind]={data,instance,vao,indices:idx.length,size:0,style:kind==='pet'?4:kind==='face'?2:kind==='ink'||kind==='fur'||kind==='accent'?1:0};
+    }
+    const passes=[...Object.values(scenery),...Object.values(groups)];
+    let bounds='';
+    function rebuild(key,build){
+      if(key===bounds)return;
+      for(const g of Object.values(scenery))g.size=0;
+      batch=scenery;
+      build();
+      for(const g of Object.values(scenery)){
+        if(g.size>g.data.length)throw Error('Landscape instance limit');
+        if(!g.size)continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER,g.instance);
+        gl.bufferSubData(gl.ARRAY_BUFFER,0,g.data,0,g.size);
+      }
+      bounds=key;
     }
     function flush(w,h,t){
       gl.bindFramebuffer(gl.FRAMEBUFFER,depth);
       gl.viewport(0,0,size,size);gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(shadow);gl.uniform1i(light,1);gl.uniform2f(lightExtent,w,h);
-      for(const g of Object.values(groups)){
+      gl.useProgram(shadow);gl.uniform1f(lightTime,t);gl.uniform1i(light,1);gl.uniform2f(lightExtent,w,h);
+      for(const g of passes){
         if(!g.size)continue;
-        gl.bindVertexArray(g.vao);gl.bindBuffer(gl.ARRAY_BUFFER,g.instance);
-        gl.bufferSubData(gl.ARRAY_BUFFER,0,g.data,0,g.size);
+        gl.bindVertexArray(g.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER,g.instance);
+        gl.uniform1i(lightScene,g.fixed);
+        if(!g.fixed)gl.bufferSubData(gl.ARRAY_BUFFER,0,g.data,0,g.size);
         gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(prog);
       gl.viewport(0,0,target.width,target.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(uniforms.extent,w,h);gl.uniform1f(uniforms.time,t);
-      for(const g of Object.values(groups)){
+      for(const g of passes){
         if(!g.size)continue;
         gl.bindVertexArray(g.vao);
+        gl.uniform1i(uniforms.landscape,g.fixed);
         gl.uniform1i(uniforms.style,g.style);
         gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
         if(g.style){
@@ -271,10 +338,10 @@ const World3D=(()=>{
           gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
           gl.cullFace(gl.BACK);
         }
-        g.size=0;
+        if(!g.fixed)g.size=0;
       }
     }
-    return {groups,flush};
+    return {groups,flush,rebuild};
   }
   let batch,ox,oy,oz,scale,c,s,inking=false;
   function origin(x,y,z,size=1,yaw=0){
@@ -616,9 +683,47 @@ const World3D=(()=>{
   }
   // Place interactive props at the sprite's visual centre. The accessible
   // button and its label stay in the DOM for both modes.
-  const shapes=new Set(['basket','water','seed','seedling','fishing','treasure','boat','flower']);
+  const shapes=new Set(['basket','water','seed','seedling','fishing','treasure','boat','flower','house','tree','book','tome','shell','mushroom','bamboo','coral','pearl','leaf']);
   function prop(key,time){
-    if(key==='basket'||key==='water'){
+    if(key==='house'){
+      box('#f7c482',0,20,0,34,20,22);
+      box(chestnut,0,17,23,10,17,2);
+      for(const i of sides)box('#34848c',i*22,22,23,6,7,2);
+      for(let i=0;i<5;i++){
+        box('#b84723',0,43+i*6,0,43-i*6,4,30-i*5);
+        for(let j=i-6;j<=6-i;j++)ball('#ee6b28',j*7,45+i*6,30-i*5,5,4,5);
+      }
+    }else if(key==='tree'||key==='bamboo'){
+      if(key==='tree'){
+        part('post',chestnut,0,26,0,8,26,8);
+        for(let i=0;i<9;i++)ball(i%2?'#66ad25':'#8cce36',sin(i*2.4)*i*3,72-i*3,cos(i*2.4)*i*3,21);
+      }else for(let j=-1;j<=1;j++){
+        for(let i=0;i<4;i++)part('post',i%2?'#469421':'#73a62c',j*16,i*19+10-j*j*7,0,6,9,6);
+        ball('#9cde35',j*19,59-j*j*7,3,6,21,5,j*.73,1,.32);
+      }
+    }else if(key==='shell'||key==='pearl'){
+      for(let j=-3;j<=3;j++)ball('#ff9688',j*8,28-j*j,0,8,31,12,j*.25,1,-.55);
+      ball(cream,0,11,13,28,10,19);
+      if(key==='pearl')ball('#ffedfc',0,26,16,16);
+    }else if(key==='leaf'){
+      ball('#77b423',0,33,0,23,37,6,.74,1,-.4);
+      link('#cced75',[-26,0,10],[20,60,-8],2);
+    }else if(key==='coral'){
+      for(let j=-2;j<=2;j++){
+        link('#f15a70',[0,0,0],[j*16,61-j*j*6,0],6);
+        link('#ff8265',[j*9,24,0],[j*10+12,39,10],4);
+      }
+    }else if(key==='mushroom'){
+      ball(cream,0,20,0,15,21,15);
+      ball('#ec352a',0,45,0,33,19,33);
+      for(let j=0;j<7;j++)ball(cream,23*sin(j),58,23*cos(j),5);
+    }else if(key==='book'||key==='tome'){
+      for(const i of sides){
+        box('#276499',i*20,20,0,21,4,27,0,1,.72);
+        box(cream,i*19,26,5,18,4,25,0,1,.72);
+        for(let j=-2;j<=2;j++)box('#bc8959',i*19,30-j*4,8+j*5.55,12,.65,1,0,1,.72);
+      }
+    }else if(key==='basket'||key==='water'){
       for(let j=0;j<14;j++){
         const a=j*TAU/14;
         link('#b8662f',[24*sin(a),4,24*cos(a)],[31*sin(a),42,31*cos(a)],6.1);
@@ -694,7 +799,7 @@ const World3D=(()=>{
   function select(mode){
     if(mode==='3d'&&!failed){
       try{device??=renderer(canvas);enabled=true;}
-      catch(e){console.warn(e.message);unavailable();return;}
+      catch(e){console.warn(e.stack);unavailable();return;}
     }else enabled=false;
     map.classList.toggle('depth',enabled);
     buttons();if(previous)previous();
@@ -746,7 +851,7 @@ const World3D=(()=>{
       ctx.resetTransform();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
       ctx.drawImage(mini.tile,0,0,ctx.canvas.width,ctx.canvas.height);
       return true;
-    }catch(e){console.warn(e.message);return false;}
+    }catch(e){console.warn(e.stack);return false;}
   }
   function draw(actors,t,palette){
     if(!enabled)return;
@@ -758,25 +863,18 @@ const World3D=(()=>{
       }
       const view=canvas.getBoundingClientRect();
       const w=view.width,h=view.height;
-      if(map.dataset.zone==='0'){
-        const bounds=terrain.getBoundingClientRect();
-        const css=map.style;
-        const plots={'--plot-x':bounds.left-view.left+bounds.width*.39,
-          '--plot-right':bounds.left-view.left+bounds.width*.62,
-          '--plot-y':bounds.top-view.top+bounds.height*.79,'--plot-size':bounds.width*.15};
-        for(const [name,value] of Object.entries(plots)){
-          const px=value.toFixed(2)+'px';
-          if(css.getPropertyValue(name)!==px)css.setProperty(name,px);
-        }
-      }
       if(!w||!h)return;
       const density=min(max(devicePixelRatio||1,1.6),3,1800/max(w,h));
       const width=Math.round(w*density),height=Math.round(h*density);
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+      const zone=Number(map.dataset.zone||0),rect=terrain.getBoundingClientRect();
+      const layout=[zone,w,h,rect.x-view.x,rect.y-view.y,rect.width,rect.height];
+      device.rebuild(layout.join('/'),()=>IslandLandscape.build({
+        origin,box,ball,cone,link,part,material(id,param){
+          const g=batch.ground;g.data[g.size-2]=-id;g.data[g.size-1]=param;
+        }
+      },...layout));
       batch=device.groups;
-      // The same hand-painted land, roof tiles and bridge are visible in both modes.
-      origin(w/2,-2,h/2/sky);
-      box([-1,0,0],0,0,0,w,2,h/sky);
       for(const item of map.querySelectorAll('.thing:not(.cleared) .meshProp')){
         const b=item.getBoundingClientRect();
         if(!b.width)continue;
@@ -789,11 +887,13 @@ const World3D=(()=>{
         if(!b.width)continue;
         const x=b.x-view.x+b.width/2,z=(b.y-view.y+b.height*.89)/sky;
         const size=b.width/(r.main?102:91);
-        origin(x,1,z,size,r.angle);
+        const deck=(zone===0||zone===3)&&x>rect.x-view.x+rect.width*(zone===0?.76:.69)
+          &&abs(z*sky-(rect.y-view.y+rect.height*.525))<rect.height*.064;
+        origin(x,deck?rect.height*.019:1,z,size,r.angle);
         model(r,t,palette);
       }
       device.flush(w,h,t);
-    }catch(e){console.warn(e.message);unavailable();}
+    }catch(e){console.warn(e.stack);unavailable();}
   }
   return {init,draw,sample,hasProp:key=>shapes.has(key),get active(){return enabled;}};
 })();

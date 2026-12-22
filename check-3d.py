@@ -29,6 +29,27 @@ def check(browser, url):
     p.click('#graphics [value="3d"]')
     p.reload()
     assert gpu.is_visible()
+    # Check each setting independently of the current story, including
+    # depth-buffer coverage when the illustrated background is disabled.
+    assert p.evaluate("""async()=>{
+      const map=document.querySelector('#map'),canvas=document.querySelector('#world3d');
+      const original=map.dataset.zone,gl=canvas.getContext('webgl2');
+      const tile=document.createElement('canvas');tile.width=48;tile.height=52;
+      const ctx=tile.getContext('2d'),snapshots=new Set();
+      try{
+        for(let i=0;i<12;i++){
+          map.dataset.zone=i;
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+          if(!World3D.active || getComputedStyle(map).backgroundImage!=='none')return false;
+          ctx.clearRect(0,0,48,52);ctx.drawImage(canvas,0,0,48,52);
+          if(!ctx.getImageData(0,0,48,52).data.every((v,j)=>j%4!==3||v>230))return false;
+          if(gl.getError()!==0)return false;
+          snapshots.add(tile.toDataURL());
+        }
+        return snapshots.size===12;
+      }finally{map.dataset.zone=original;}
+    }""")
     for zone in '1234':
         p.keyboard.press(zone)
         p.wait_for_timeout(350)
