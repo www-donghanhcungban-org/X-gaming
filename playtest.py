@@ -121,6 +121,14 @@ with sync_playwright() as pw:
 # Exercise the four public DHCB voice choices with a local copy of the web client.
 # This check uses only the public static MP3s for "water" and "apple".
 if __name__ == '__main__':
+    import urllib.request, re
+    cdn = re.search(r"const base = '([^']+)'",Path('sounds.js').read_text())[1]
+    for sample in ['water-Kore.mp3','water-Studio-O.mp3','apple-Kore.mp3']:
+        try:
+            with urllib.request.urlopen(cdn+sample,timeout=6) as res:
+                print('Public MP3 sample',sample,res.status,res.headers.get('Content-Type'),len(res.read(512)))
+        except Exception as e:
+            print('Public MP3 sample',sample,str(e)[:130])
     import threading
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
     with ThreadingHTTPServer(('127.0.0.1',0), SimpleHTTPRequestHandler) as server:
@@ -129,6 +137,7 @@ if __name__ == '__main__':
             browser = pw.chromium.launch()
             p = browser.new_page(reduced_motion='reduce')
             p.set_default_timeout(12000)
+            p.on('requestfailed',lambda req: print('Playback error',req.url.split('/')[-1],req.failure) if '/pronunciations/' in req.url else None)
             p.on('response', lambda res: print("DHCB MP3",res.url.split('/')[-1],res.status)
                  if '/pronunciations/' in res.url else None)
             p.goto(f'http://127.0.0.1:{server.server_port}/')
