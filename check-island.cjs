@@ -82,17 +82,26 @@ console.log('Passed full day, saved inventory, '+crops.length+' crops, 10 pets, 
       assert(b.length>300 && (b[0]===255||b.toString('ascii',0,3)==='ID3'));
     }
   }
-  assert.match(voices.urls('Water','Kore')[0],/\/pronunciations\/water-Kore.mp3$/);
+  const aliases={Kore:'female',Aoede:'female2',Puck:'male',Charon:'male2'};
+  assert.deepEqual(Object.keys(voices.voices),Object.keys(aliases));
+  assert.equal(voices.urls('water','invalid').length,0);
+  for(const [voice,alias] of Object.entries(aliases)){
+    const urls=voices.urls(' Water ',voice);
+    assert.deepEqual(Array.from(urls,u=>u.split('/').pop()),
+      ['water-'+alias+'.mp3','water-'+voice+'.mp3','water-'+voice+'-en-US.mp3']);
+  }
+  assert(voices.urls('Ice cream','Kore')[0].endsWith('/ice%2520cream-female.mp3'));
+  assert(voices.urls('Ice cream','Kore').some(u=>u.endsWith('/ice%20cream-Kore.mp3')));
   console.log('Checked 12,301 word clips and 1,558 example clips.');
   // The player must distinguish a real stream from its local fallback in the UI.
   ctx.navigator={onLine:true};
   const requests=[];
-  let blocked=false;
+  let blocked=()=>false;
   ctx.Audio=class {
     pause(){} removeAttribute(){} load(){}
     play(){
       requests.push(this.src.slice(0,120));
-      if(blocked&&this.src.startsWith('https:'))return Promise.reject(new Error('403'));
+      if(this.src.startsWith('https:')&&blocked(this.src))return Promise.reject(new Error('403'));
       this.onplaying();
       this.onended();
       return Promise.resolve();
@@ -104,12 +113,35 @@ console.log('Passed full day, saved inventory, '+crops.length+' crops, 10 pets, 
     voices.choose(voice);
     await originalSay('water','word',msg);
     assert.equal(msg.textContent,'DHCB · '+voice);
-    assert(requests.at(-1).endsWith('/water-'+voice+'.mp3'));
+    assert(requests.at(-1).endsWith('/water-'+aliases[voice]+'.mp3'));
   }
-  blocked=true;
+  assert.equal(requests.length,4);
+  voices.choose('Kore');
+  blocked=url=>!url.endsWith('/cat-Kore.mp3');
+  await originalSay('cat','word',msg);
+  assert.equal(msg.textContent,'DHCB · Kore');
+  assert.equal(requests.length,6);
+  assert(requests.at(-1).endsWith('/cat-Kore.mp3'));
+  voices.online(true);
+  await originalSay('cat','word',msg);
+  assert.equal(requests.length,7);
+  voices.choose('Puck');
+  blocked=url=>!url.endsWith('/cat-Puck-en-US.mp3');
+  await originalSay('cat','word',msg);
+  assert.equal(msg.textContent,'DHCB · Puck');
+  assert.equal(requests.length,10);
+  blocked=()=>true;
   await originalSay('apple','word',msg);
   assert.equal(msg.textContent,'Giọng dự phòng · CMU');
   assert(requests.at(-1).startsWith('data:audio/'));
+  const afterError=requests.length;
+  await originalSay('apple','word',msg);
+  assert.equal(requests.length,afterError+1);
+  assert(requests.at(-1).startsWith('data:audio/'));
+  voices.online(true);
+  blocked=()=>false;
+  await originalSay('apple','word',msg);
+  assert.equal(msg.textContent,'DHCB · Puck');
   voices.online(false);
   const before=requests.length;
   await originalSay('apple','both',msg);

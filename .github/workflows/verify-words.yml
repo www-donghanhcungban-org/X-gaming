@@ -12,5 +12,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: node check.cjs && node check-island.cjs
+      - run: python bundle.py && git hash-object Dao-Tu-Vung.html
       - run: pip install playwright && python -m playwright install chromium
       - run: python check-dhcb.py
+      - run: python playtest.py
+      - run: python verify-public.py
