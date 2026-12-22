@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đảo Từ Vựng · DHCB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#133550;font:16px system-ui,sans-serif;background:#edf6f6}
+main{max-width:940px;margin:auto;padding:0 20px 24px}
+header,nav,.line,button,.stats{display:flex;align-items:center;gap:10px}
+header,nav,.line{justify-content:space-between}
+header{height:80px;font-weight:850;font-size:21px;letter-spacing:-.6px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font-size:13px;color:white;background:#104465;padding:8px;border-radius:10px;letter-spacing:1px}
+.stats{font-size:15px;letter-spacing:0}
+.stats span{padding:7px 12px;border-radius:30px;background:white}
+.gold{color:#945200}
+button,select{font:inherit;color:inherit;cursor:pointer;font-weight:700;border:1px solid #c6dcdf;background:white;padding:10px 14px;border-radius:13px;min-height:44px}
+button{justify-content:center}
+button:hover:enabled,select:hover{border-color:#018789;background:#f2fffb}
+:focus-visible{outline:3px solid #e88714;outline-offset:2px}
+article{border-radius:26px;background:white;box-shadow:0 14px 36px #1a526714;overflow:hidden}
+.sea{position:relative;background:#8fdfef}
+svg{display:block;width:100%}
+#boat{transition:transform .7s ease}
+#bob{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(3deg)}}
+nav{position:absolute;inset:16px 18px auto;gap:6px}
+select{min-width:0;max-width:55%;border:0;background:#fffffff2;font-size:14px}
+section{padding:22px 6% 26px}
+.line{font-size:14px;font-weight:700;color:#466579}
+progress{flex:1;min-width:20px;height:10px;appearance:none;border:none;border-radius:8px;background:#e8efef}
+progress::-webkit-progress-bar{background:#e8efef;border-radius:8px}
+progress::-webkit-progress-value{background:#06a98f;border-radius:8px}
+progress::-moz-progress-bar{background:#06a98f}
+h1{text-align:center;font-size:clamp(26px,4vw,42px);margin:12px 0 22px;letter-spacing:-1px;overflow-wrap:anywhere}
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#answers button{justify-content:flex-start;text-align:left;font-size:18px;padding:14px;border-width:2px;box-shadow:0 4px #d6e6e8;overflow-wrap:anywhere}
+kbd{background:#eef5f6;font:700 14px system-ui;border-radius:8px;padding:6px 10px;color:#527285}
+#answers .right{background:#dcf9e9;color:#086250;border-color:#11aa89;box-shadow:0 4px #0d9476}
+#answers .wrong{background:#fff0ec;border-color:#ec7859;color:#943c2b;box-shadow:0 4px #d5644c}
+button:disabled{cursor:default;opacity:1}
+#feedback{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;line-height:1.5}
+small{display:block;font-size:14px;color:#527285}
+.primary,.primary:hover:enabled{background:#104465;color:white;border:0;padding:13px 22px;white-space:nowrap}
+footer{text-align:center;font-size:14px;color:#527285;padding:16px}
+[hidden]{display:none!important}
+#end{text-align:center}
+#end button{display:inline-flex;margin:6px}
+#review{text-align:left;max-width:560px;margin:auto}
+#review p{border-bottom:1px solid #dde9ef;padding-bottom:12px}
+@media(max-width:620px){
+main{padding:0 10px}header{font-size:17px;height:64px}.logo{gap:5px}.logo b{font-size:10px;padding:6px}.stats{font-size:12px;gap:4px}.stats span{padding:6px}
+nav{inset:9px 9px auto}select{padding:6px;font-size:12px}
+.sea{padding-top:42px}section{padding:16px 12px 20px}
+#answers{grid-template-columns:1fr;gap:10px}#answers button{font-size:16px;padding:9px}
+#feedback{flex-direction:column;align-items:stretch;font-size:15px}h1{margin:10px 0 14px}footer{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#bob{animation:none}#boat{transition:none}}
+#field{position:relative;height:clamp(265px,38vw,350px)}
+#field svg{height:100%}
+#spots{position:absolute;inset:65px 5% 12px;display:flex;align-items:center;justify-content:space-around}
+#spots button{color:#fff;border:0;background:none;flex-direction:column;padding:0;min-width:28%;gap:4px}
+#spots button:nth-child(2){align-self:flex-end}
+#spots button:nth-child(3) i{animation-delay:-1s}
+#spots i{font:normal clamp(52px,8vw,84px) system-ui;filter:drop-shadow(0 5px 3px #10362366);animation:float 2.6s infinite ease-in-out}
+#spots b{font-size:14px;background:#114337;border:2px solid #fff8cd;border-radius:30px;padding:7px 13px;box-shadow:0 3px #163d33}
+#spots button:hover b{background:#a54b16}
+@keyframes float{50%{transform:translateY(-9px) rotate(5deg)}}
+#hunt{text-align:center;padding:20px 6%}
+#hunt h1{font-size:25px;margin:10px 0}
+#album{margin:16px auto 0;max-width:580px}
+summary{cursor:pointer;font-weight:bold;padding:10px}
+#items{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#items button{font-size:22px;padding:6px}
+#items button:disabled{filter:grayscale(1);opacity:.45}
+#detail{margin:10px 0;line-height:1.5}
+#prompt.sentence{font-size:clamp(21px,3vw,30px)}
+#clue{text-align:center;margin:-10px 0 16px}
+@media(max-width:620px){.sea:has(#field:not([hidden])){padding-top:0}#spots b{font-size:12px;padding:6px 9px}#spots{inset:62px 1% 16px}}
+@media(prefers-reduced-motion:reduce){#spots i{animation:none}}
+#arena,#lanes{position:absolute;inset:0}
+#arena{top:62px;overflow:hidden}
+#lanes{display:flex;padding:0 2%}
+#lanes button{flex:1;background:#fff1;border:2px dashed #ffffff70;color:#123e52;align-items:flex-end;padding:5px;touch-action:manipulation}
+#lanes button.chosen{background:#ffec6550;border:3px solid #ffdf49}
+#lanes b{background:#fff;border-radius:50%;width:28px;line-height:28px}
+#target,#tool{position:absolute;pointer-events:none;transform:translate(-50%,-50%);font-size:clamp(44px,7vw,70px);filter:drop-shadow(0 5px 3px #163d3366)}
+#tool{top:74%;transition:left .15s}
+#target{z-index:1}
+#answers{grid-template-columns:repeat(3,1fr)}
+#answers button{justify-content:center;min-height:68px;background:#fff9e9;border-color:#f6d58e;box-shadow:0 5px #e9ba63}
+#answers button:nth-child(2):enabled{background:#e8f8ff;border-color:#9edbf9;box-shadow:0 5px #76c0e7}
+#answers button:nth-child(3):enabled{background:#f4edff;border-color:#d6bcfe;box-shadow:0 5px #c4a3f0}
+#hint{text-align:center;font-weight:700;font-size:18px;color:#67509a;margin-top:14px}
+#grown{margin:auto;text-align:center;font-size:14px}
+#grown select{border:1px solid #bed9e1}
+body{background:linear-gradient(#bdeefb,#f2faea);min-height:100vh}
+#hunt h1{color:#096958}
+#play h1{margin:10px 0 20px}
+#play .line{gap:6px}
+@media(max-width:620px){#answers{grid-template-columns:1fr}#answers button{min-height:48px}#hunt h1{font-size:20px}#hunt{padding:14px}#grown select{max-width:95%}}
+@media(prefers-reduced-motion:reduce){#tool{transition:none}}
+#listen{margin-top:8px;font-size:14px}
+#end::before{content:'⭐  🌟  ⭐';display:block;font-size:36px}
+@media(prefers-reduced-motion:no-preference){
+#end::before,#feedback strong,#prompt{animation:pop .4s ease-out}
+@keyframes pop{0%{transform:scale(.75);opacity:.2}70%{transform:scale(1.08)}}
+}
+</style>
+<main>
+<header><div class="logo"><b>DHCB</b>Đảo Từ Vựng</div><div class="stats"><span class="gold" id="score"></span><span id="best"></span></div></header>
+<article>
+<div class="sea">
+<div id="field" hidden>
+<svg viewBox="0 0 900 350" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#5acbcc"/><stop offset="1" stop-color="#ffec9b"/></linearGradient>
+<g id="pine"><path d="M-9 0V-90H9V0" fill="#794638"/><path d="M0-186L-63-42H63Z" fill="#085c51"/><path d="M0-186L-52-83H52Z" fill="#14865b"/><path d="M0-186L-37-124H37Z" fill="#32a861"/></g>
+<g id="bush"><path d="M-80 0q10-60 47-35 27-88 70-20 55-17 57 55" fill="#087957"/><path d="M-66 0q24-53 50-15 42-65 87 15" fill="#39a652"/></g>
+</defs>
+<path fill="url(#dawn)" d="M0 0H900V350H0Z"/>
+<circle cx="450" cy="94" r="54" fill="#ffefa6"/>
+<path fill="#5db39b" d="M0 180L242 52l196 132L636 66l264 99V350H0Z"/>
+<path fill="#218e77" d="M0 107q200-60 456 87 307-153 444-97v253H0Z"/>
+<path fill="#8aca59" d="M0 220Q270 131 900 218V350H0Z"/>
+<path fill="#f8d585" d="M437 182q210 27 32 67T642 350H276q-61-83 110-106t51-62"/>
+<use href="#pine" transform="translate(219 185) scale(.85)"/><use href="#pine" transform="translate(694 186) scale(.78)"/>
+<use href="#pine" transform="translate(116 234) scale(1.35)"/><use href="#pine" transform="translate(798 235) scale(1.55)"/>
+<use href="#pine" transform="translate(26 262) scale(1.8)"/><use href="#pine" transform="translate(890 266) scale(1.7)"/>
+<use href="#bush" x="99" y="297"/><use href="#bush" x="778" y="290"/>
+<use href="#bush" x="237" y="362"/><use href="#bush" x="647" y="366"/>
+</svg>
+<div id="spots"></div>
+<div id="arena" hidden><div id="lanes"><button aria-label="Trái"><b>1</b></button><button aria-label="Giữa"><b>2</b></button><button aria-label="Phải"><b>3</b></button></div><span id="target"></span><span id="tool"></span></div>
+</div>
+<svg id="ocean" viewBox="0 0 900 254" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#79d9f6"/><stop offset="1" stop-color="#fff4ca"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#44dbcf"/><stop offset="1" stop-color="#088bb4"/></linearGradient>
+<g id="cloud" fill="#fff" opacity=".83"><path d="M0 0q1-18 23-15a23 23 0 0 1 44 2q20-4 23 13Z"/></g>
+<g id="palm">
+<path d="M0 0Q12-32 0-65" stroke="#884625" fill="none" stroke-width="9"/>
+<path fill="#09685c" d="M0-65q-35-27-49 9l25-7-3 6 27-8q-30 7-24 37L0-61q18 3 29 23 5-21-29-27"/>
+<path fill="#129d62" d="M0-64q-8-38-40-32l18 13-7 1 29 18q7-39 44-25L19-76l7 2-26 10q35-14 47 12Z"/>
+</g>
+<g id="wave" stroke="#baf8f3" stroke-linecap="round" stroke-width="3" opacity=".7"><path d="M0 0h20m7 0h5"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H900V145H0Z"/>
+<circle cx="573" cy="84" r="47" fill="#fff4b3" opacity=".45"/><circle cx="573" cy="84" r="36" fill="#fff7bc"/>
+<use href="#cloud" x="270" y="83"/><use href="#cloud" x="639" y="99"/><use href="#cloud" transform="translate(124 111) scale(1.35)"/>
+<path d="M405 68q8-4 14 5 6-10 15-7m12-12q6-3 11 4 4-7 10-6" stroke="#30647a" fill="none" stroke-width="3"/>
+<path fill="#66b8bd" d="M0 144V92l55 18 53-30 80 64 90-35 46 23 37-14 56 26h142l73-31 35 14 44-39 65 54 124-51v53Z"/>
+<path fill="url(#water)" d="M0 143H900V254H0Z"/>
+<path fill="#aefff1" opacity=".6" d="M516 145h110l-42 5 25 5h-90l46-6Z"/>
+<use href="#wave" x="300" y="158"/><use href="#wave" x="194" y="228"/><use href="#wave" x="440" y="235"/><use href="#wave" x="662" y="213"/><use href="#wave" x="855" y="227"/>
+<ellipse cx="24" cy="197" rx="124" ry="22" fill="#69f6e4"/>
+<path fill="#ffda85" d="M0 151q98 4 141 46Q85 218 0 209Z"/>
+<use href="#palm" transform="translate(61 180) rotate(14)"/><use href="#palm" transform="translate(20 171) scale(.7)"/>
+<ellipse cx="839" cy="184" rx="110" ry="19" fill="#82f8e1"/>
+<ellipse cx="842" cy="180" rx="103" ry="16" fill="#ffda85"/>
+<use href="#palm" transform="translate(854 176) rotate(-12) scale(1.06)"/>
+<g stroke="#783925" stroke-width="4" fill="#bb582b"><rect x="772" y="143" width="52" height="39" rx="7"/><path d="M773 159h50M783 144v37m30-37v37" stroke="#ffcb48"/><rect x="792" y="154" width="12" height="13" rx="2" fill="#ffed7b"/></g>
+<path id="route" d="M157 192 Q283 244 440 187 T750 182" fill="none" stroke="white" stroke-width="4" stroke-dasharray="4 12" stroke-linecap="round"/>
+<g id="boat"><g id="bob" stroke-linejoin="round">
+<path d="M-38 0H40L24 16H-22Z" fill="#98402b" stroke="#613529" stroke-width="3"/>
+<path d="M-39 0H40" stroke="#ffb544" stroke-width="6"/>
+<path d="M0-2V-81" stroke="#573e34" stroke-width="4"/>
+<path d="M-4-68L-32-9H-4Z" fill="#ff654a"/><path d="M4-68Q34-43 34-10H4Z" fill="#fffef2"/>
+<path d="M2-83l25 7-25 7Z" fill="#f24837"/><path d="M-40 16q10 6 20 0t20 0 20 0 20 0" stroke="white" fill="none" stroke-width="4"/>
+</g></g>
+</svg>
+<nav><select id="topic" aria-label="Chọn chủ đề, bắt đầu lại"></select><select id="mode" aria-label="Chọn chiều học, bắt đầu lại"><option>Anh → Việt</option><option>Việt → Anh</option></select></nav>
+</div>
+<section id="hunt">
+<div class="line"><span id="step"></span><progress id="travel" max="5"></progress><span id="bag"></span></div>
+<h1 id="huntTitle">Mình đi đâu hôm nay?</h1>
+<small id="guide">Bắt thú, hái rau quả hoặc tìm dấu vết. Trả lời đúng để thêm vào sổ tay.</small>
+<details id="album"><summary id="collection"></summary><div id="items"></div><div id="detail" aria-live="polite"></div></details>
+</section>
+<section id="play">
+<div class="line"><span id="count"></span><progress id="bar"></progress><span id="combo"></span></div>
+<h1 id="prompt"></h1><small id="clue"></small><div id="answers"></div><div id="hint" aria-live="polite"></div>
+<div id="feedback" hidden><div aria-live="polite"><strong id="result"></strong><div id="example"></div><small id="translation"></small><button id="listen" hidden>🔊 Nghe từ và câu</button></div><button class="primary" id="next">Tiếp tục →</button></div>
+</section>
+<section id="end" hidden><h1 id="summary"></h1><p id="total"></p><button class="primary" id="again">Chơi tiếp</button><button id="retry">Cùng ôn lại</button><div id="review"></div></section>
+</article>
+<details id="grown"><summary>Chọn bài cùng bố mẹ</summary><select id="library" aria-label="Tất cả chủ đề"></select></details><footer>Chọn đáp án bằng phím 1–3 hoặc chạm màn hình. Đổi chủ đề hoặc chiều học sẽ bắt đầu lại.</footer>
+</main>
+<script src="words.js"></script>
+<script src="game.js"></script>
+</html>

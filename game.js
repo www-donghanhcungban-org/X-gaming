@@ -1,0 +1,310 @@
+'use strict';
+const el = id => document.getElementById(id);
+const topic = el('topic'), mode = el('mode'), route = el('route');
+let deck, pool, index, points, streak, missed, locked, direction, record, key;
+
+// Three lanes, no timer or lost lives. Only the current animation can finish a catch.
+let frame, stopHunt = () => {};
+function chase(row, finish) {
+  stopHunt();
+  const area = el('arena'), critter = el('target'), tool = el('tool');
+  const {id,icon} = wildlife.get(row);
+  const animal = id === 'animals';
+  const fruit = id === 'fruits-veggies';
+  let active = true, lane = -1, elapsed = 0, previous = 0;
+  let goal = Math.floor(Math.random()*3);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const place = n => (18 + n*32) + '%';
+  const instructions = animal ? 'Đưa vợt đến chỗ bạn thú!' : fruit ? 'Đặt giỏ dưới quả rơi!' : 'Hứng hình bằng chiếc túi!';
+  el('spots').hidden = true;
+  area.hidden = false;
+  el('huntTitle').textContent = instructions;
+  el('guide').textContent = 'Chạm một ô hoặc nhấn 1, 2, 3. Hụt rồi thì thử lại nhé!';
+  critter.textContent = icon;
+  tool.textContent = animal ? '🥅' : fruit ? '🧺' : '🎒';
+  tool.style.left = '50%';
+  critter.style.left = place(goal);
+  critter.style.top = '16%';
+  const lanes = [...el('lanes').children];
+  function move(i) {
+    if (!active) return;
+    lane = i;
+    tool.style.left = place(i);
+    lanes.forEach((b,n) => b.className = n===i ? 'chosen' : '');
+  }
+  function keydown(e) {
+    if (e.target.tagName === 'SELECT') return;
+    if (/^[123]$/.test(e.key)) move(+e.key-1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      move(Math.max(0, Math.min(2,(lane<0?1:lane)+(e.key==='ArrowLeft'?-1:1))));
+  }
+  lanes.forEach((b,i) => { b.className=''; b.onclick = () => move(i); });
+  lanes[1].focus({preventScroll:true});
+  document.addEventListener('keydown',keydown);
+  stopHunt = () => {
+    active = false;
+    cancelAnimationFrame(frame);
+    document.removeEventListener('keydown',keydown);
+    area.hidden = true;
+    el('spots').hidden = false;
+  };
+  function tick(t) {
+    if (!active) return;
+    elapsed += previous ? Math.min(60,t-previous) : 0;
+    previous = t;
+    const progress = Math.min(1,elapsed/2600);
+    critter.style.top = (reduced ? 44 : 16+progress*54-(animal?10*Math.abs(Math.sin(progress*9)):0))+'%';
+    if (lane===goal && (reduced || progress>=0.88)) {
+      stopHunt();
+      finish();
+      return;
+    }
+    if (progress===1 && !reduced) {
+      elapsed=0;
+      goal = (goal + 1 + Math.floor(Math.random()*2))%3;
+      critter.style.left=place(goal);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  frame=requestAnimationFrame(tick);
+}
+
+const habitats = [
+  ['animals', 'Bắt thú', '🐾🐕🐈🐦🐓🐖🐄🐎🐇🐁🐘🐅🐒🐍🐞🪽'],
+  ['fruits-veggies', 'Hái quả', '🍎🍌🥭🍇🍓🍉🍍🍅🥔🥕🧅🧄🥒🥬🌽🎃🍄🥑🍋🍈'],
+  ['nature', 'Khám phá', '🏞🌳🌼⛰🌊🐚🌲🌤🌙⭐🪨🏖🌱🍃🪴💨🔥🧊🌊🌎']
+];
+const wildlife = new Map();
+for (const [id, action, symbols] of habitats) {
+  courses[id][1].forEach((row, i) => wildlife.set(row, {action, icon:Array.from(symbols)[i], id}));
+}
+let found = new Set(), exploring, excursion, collected, optionsPool;
+try {
+  const saved = JSON.parse(localStorage.getItem('dhcb.album'));
+  if (Array.isArray(saved)) found = new Set(saved.filter(w => [...wildlife.keys()].some(r => r[0] === w)));
+} catch {}
+
+function album() {
+  el('collection').textContent = 'Sổ tay khám phá · ' + found.size + '/' + wildlife.size;
+  el('detail').textContent = '';
+  el('items').replaceChildren(...Array.from(wildlife, ([row, info]) => {
+    const b = document.createElement('button');
+    b.disabled = !found.has(row[0]);
+    b.textContent = b.disabled ? '?' : info.icon;
+    b.setAttribute('aria-label', b.disabled ? 'Chưa tìm thấy' : row[0]);
+    b.onclick = () => { el('detail').textContent = row.join(' · '); };
+    return b;
+  }));
+}
+
+function explore() {
+  locked = true;
+  el('hunt').hidden = el('field').hidden = false;
+  el('ocean').style.display = 'none'; el('play').hidden = true;
+  el('album').open = false;
+  el('step').textContent = 'Lượt ' + (index+1) + '/5';
+  el('travel').value = index;
+  el('bag').textContent = 'Túi ' + collected + '/5';
+  el('huntTitle').textContent = 'Mình đi đâu hôm nay?';
+  el('guide').textContent = 'Chọn một bạn thú, một món ngon hoặc một điều kỳ thú!';
+  album();
+  el('spots').replaceChildren(...habitats.map(([id]) => {
+    const candidates = shuffle(courses[id][1].filter(row => !deck.includes(row)));
+    const row = candidates.find(r => !found.has(r[0])) || candidates[0];
+    const {action, icon} = wildlife.get(row);
+    const button = document.createElement('button');
+    const symbol = document.createElement('i'), label = document.createElement('b');
+    symbol.textContent = icon;
+    label.textContent = action;
+    button.append(symbol,label);
+    button.onclick = () => chase(row, () => {
+      deck[index] = row;
+      el('hunt').hidden = el('field').hidden = true;
+      el('ocean').style.display = ''; el('play').hidden = false;
+      question();
+    });
+    return button;
+  }));
+  el('spots').firstChild.focus({preventScroll:true});
+}
+
+// Only expose pronunciation when the device has a local English voice.
+if (typeof speechSynthesis !== 'undefined') {
+  const localVoice = () => speechSynthesis.getVoices().find(v => v.localService && /^en(-|_)/i.test(v.lang));
+  const voicesChanged = () => { el('listen').hidden = !localVoice(); };
+  speechSynthesis.addEventListener('voiceschanged', voicesChanged);
+  voicesChanged();
+  el('listen').onclick = () => {
+    const voice = localVoice();
+    if (!voice || !deck[index]) return;
+    speechSynthesis.cancel();
+    const clip = new SpeechSynthesisUtterance(deck[index][0] + '. ' + deck[index][2]);
+    clip.voice = voice;
+    clip.lang = voice.lang;
+    clip.rate = 0.82;
+    speechSynthesis.speak(clip);
+  };
+}
+
+function advance() {
+  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  if (exploring) explore();
+  else question();
+}
+
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function voyage(review) {
+  stopHunt();
+  excursion = topic.value === 'island';
+  exploring = excursion && !review;
+  collected = 0;
+  el('hunt').hidden = el('field').hidden = true;
+  el('ocean').style.display = '';
+  pool = excursion ? [...wildlife.keys()] : courses[topic.value][1];
+  direction = mode.selectedIndex;
+  deck = exploring ? Array(5).fill(null) : shuffle(review || pool).slice(0, 5);
+  missed = [];
+  index = points = streak = record = 0;
+  key = 'dhcb.island.' + topic.value + '.' + direction;
+  try { record = Number(localStorage.getItem(key)) || 0; } catch {}
+  el('end').hidden = true;
+  el('play').hidden = false;
+  el('bar').max = deck.length;
+  display(0);
+  advance();
+}
+
+function display(done) {
+  const p = route.getPointAtLength(route.getTotalLength() * done / deck.length);
+  el('boat').setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
+  el('score').textContent = '★ ' + points;
+  el('best').textContent = 'Kỷ lục ' + record;
+  el('combo').textContent = '★'.repeat(streak);
+  el('bar').value = done;
+}
+
+function question() {
+  locked = false;
+  el('hint').textContent = '';
+  el('feedback').hidden = true;
+  el('count').textContent = 'Câu ' + (index + 1) + ' / ' + deck.length;
+  const current = deck[index];
+  const info = wildlife.get(current);
+  optionsPool = excursion ? courses[info.id][1] : pool;
+  const gap = excursion && index % 2 === 1
+    ? current[2].replace(new RegExp('\\b' + current[0] + 's?\\b', 'gi'),
+        match => '____' + match.slice(current[0].length)) : current[2];
+  const sentence = gap !== current[2];
+  const side = sentence ? 1 : direction;
+  el('prompt').className = sentence ? 'sentence' : '';
+  el('prompt').textContent = (excursion ? info.icon + ' ' : '') + (sentence ? gap : current[side]);
+  el('clue').textContent = sentence ? 'Điền từ · ' + current[3] : '';
+  const correct = current[1 - side];
+  const others = new Set(optionsPool.filter(w => w[side] !== current[side])
+    .map(w => w[1 - side]));
+  others.delete(correct);
+  const choices = shuffle([correct, ...shuffle(others).slice(0, 2)]);
+  el('answers').replaceChildren(...choices.map((value, i) => {
+    const button = document.createElement('button');
+    const hint = document.createElement('kbd');
+    hint.textContent = i + 1;
+    button.append(hint, value);
+    button.dataset.correct = String(value === correct);
+    button.onclick = () => answer(button);
+    return button;
+  }));
+  if (index) el('answers').firstChild.focus({preventScroll:true});
+}
+
+function answer(button) {
+  if (locked) return;
+  if (button.disabled) return;
+  const current = deck[index];
+  const good = button.dataset.correct === 'true';
+  if (!good) {
+    if (!missed.includes(current)) missed.push(current);
+    button.disabled = true;
+    button.className = 'wrong';
+    el('hint').textContent = 'Thử lại nhé! ' + current[0] + ' · ' + current[1];
+    return;
+  }
+  locked = true;
+  for (const option of el('answers').children) {
+    option.disabled = true;
+    if (option.dataset.correct === 'true') option.className = 'right';
+  }
+  el('hint').textContent = '';
+  streak++;
+  const gain = 1;
+  points += gain;
+  if (excursion) {
+    collected++;
+    found.add(current[0]);
+    try { localStorage.setItem('dhcb.album', JSON.stringify([...found])); } catch {}
+  }
+  display(index + 1);
+  el('result').textContent = (excursion ? wildlife.get(current).icon + ' ' : '') + 'Giỏi lắm! +1 ★' +
+    ' · ' + current[0] + ' — ' + current[1];
+  el('example').textContent = current[2];
+  el('translation').textContent = current[3];
+  el('feedback').hidden = false;
+  el('next').textContent = index + 1 === deck.length ? 'Xem kết quả' : 'Tiếp tục →';
+  el('next').focus();
+}
+
+el('next').onclick = () => {
+  if (!locked || index >= deck.length) return;
+  if (++index < deck.length) return advance();
+  record = Math.max(points, record);
+  try { localStorage.setItem(key, String(record)); } catch {}
+  display(index);
+  el('play').hidden = true;
+  el('end').hidden = false;
+  el('summary').textContent = '🏆 Bé đã mở kho báu!';
+  el('total').textContent = 'Nhận được ' + points + ' sao · ' + missed.length + ' từ cần ôn';
+  el('retry').hidden = !missed.length;
+  el('review').replaceChildren(...missed.map(([word, meaning, en, vi]) => {
+    const p = document.createElement('p'), note = document.createElement('small');
+    note.textContent = en + ' — ' + vi;
+    p.append(word + ' · ' + meaning, note);
+    return p;
+  }));
+  el('again').focus();
+};
+topic.add(new Option('🏝 Thám hiểm đảo', 'island'));
+const library = el('library');
+library.add(new Option('Chọn chủ đề', ''));
+for (const [id,[title]] of Object.entries(courses)) {
+  library.add(new Option(title,id));
+  if (['animals','numbers','colors','family','fruits-veggies','school'].includes(id))
+    topic.add(new Option(title,id));
+}
+library.onchange = () => {
+  const id = library.value;
+  if (!id) return;
+  topic.value = id;
+  if (!topic.value) {
+    topic.add(new Option(courses[id][0],id));
+    topic.value = id;
+  }
+  library.value = '';
+  el('grown').open = false;
+  voyage();
+};
+topic.value = 'island';
+topic.onchange = mode.onchange = el('again').onclick = () => voyage();
+el('retry').onclick = () => voyage(missed);
+document.addEventListener('keydown', event => {
+  if (event.repeat || event.target.tagName === 'SELECT' || event.altKey ||
+      event.ctrlKey || event.metaKey || el('play').hidden || locked) return;
+  if (/^[1-3]$/.test(event.key)) el('answers').children[Number(event.key) - 1].click();
+});
+voyage();
