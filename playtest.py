@@ -117,3 +117,31 @@ with sync_playwright() as pw:
     assert p.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.startsWith('http'))")
     p.close()
     browser.close()
+
+# Exercise the four public DHCB voice choices with a local copy of the web client.
+# This check uses only the public static MP3s for "water" and "apple".
+if __name__ == '__main__':
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    with ThreadingHTTPServer(('127.0.0.1',0), SimpleHTTPRequestHandler) as server:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            p = browser.new_page(reduced_motion='reduce')
+            p.set_default_timeout(12000)
+            p.on('response', lambda res: print("DHCB MP3",res.url.split('/')[-1],res.status)
+                 if '/pronunciations/' in res.url else None)
+            p.goto(f'http://127.0.0.1:{server.server_port}/')
+            p.click('#journal')
+            p.click('#chooseVoice')
+            for voice in ['Puck','Charon','Aoede','Kore']:
+                p.locator('button',has_text=voice).click()
+                p.wait_for_function("() => /DHCB|dự phòng|trên máy|Chạm/.test(document.getElementById('voiceStatus').textContent)")
+                print('Voice water',voice,p.inner_text('#voiceStatus'))
+            p.click('#dismiss')
+            p.click('#go')
+            p.wait_for_function("() => /DHCB|dự phòng|trên máy|Chạm/.test(document.getElementById('voiceStatus')?.textContent)")
+            print('Voice apple',p.inner_text('#voiceStatus'))
+            p.screenshot(path='shots/online.jpg',quality=85)
+            browser.close()
+        server.shutdown()
