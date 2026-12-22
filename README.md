@@ -2,6 +2,14 @@
 
 [Chơi trên GitHub Pages](https://www-donghanhcungban-org.github.io/X-gaming/) · [Tải phiên bản gọn ngoại tuyến](https://github.com/www-donghanhcungban-org/X-gaming/raw/refs/heads/main/Dao-Tu-Vung.html)
 
+## Chọn 2D hoặc 3D
+
+[Chơi bản 3D](https://www-donghanhcungban-org.github.io/X-gaming/?view=3d) · [Chơi bản 2D](https://www-donghanhcungban-org.github.io/X-gaming/?view=2d)
+
+Chọn **2D** hoặc **3D** ở đầu màn hình. Game ghi nhớ lựa chọn trên trình duyệt này. Đổi chế độ khi đang chơi vẫn giữ vị trí, vật phẩm, tiến độ và vai đang nhập. Liên kết có `view` mở thẳng chế độ đã chỉ định.
+
+Trên thiết bị hỗ trợ WebGL 2, mặc định là 3D. Bản đồ dùng góc nhìn từ trên cao, có bóng đổ, mô hình nhân vật và thú chuyển động theo hướng chạy. Một số biểu tượng học từ, vật phẩm và hình minh họa truyện vẫn là 2D. Khi WebGL 2 không khả dụng hoặc mất ngữ cảnh đồ họa, game chuyển về 2D. Cả hai chế độ đều có trong bản HTML ngoại tuyến.
+
 ## [Nhập vai trong truyện DHCB](https://www-donghanhcungban-org.github.io/X-gaming/#truyen)
 
 Chọn **Nhập vai** để tìm trong 129 truyện Việt Nam, ngụ ngôn, cổ tích, thần thoại, thiếu nhi và truyện cười. Có thể tìm không dấu, lọc theo tiến độ hoặc tiếp tục từ điểm đã lưu trên máy. Mỗi truyện có một chuỗi màn riêng và một lựa chọn đổi đường, với 581 màn chính, 129 lối rẽ và 25 kiểu chơi dùng chung. Qua màn lần đầu được 3 sao, tối đa 1.743 sao. Đổi lối chỉ làm lại màn tại ngã rẽ.
@@ -75,6 +83,7 @@ Trong **Phân vai**, chọn giọng tiếng Việt và tiếng Anh cho từng va
 
 - [Kho truyện DHCB](https://github.com/www-donghanhcungban-org/dhcb/tree/f0a6c6da5ced89146e3a6dad9c2c56578b6b0552/apps/dhcb/public/data/stories) cung cấp 5.881 dòng song ngữ. Chạy `python sync-stories.py ../dhcb/apps/dhcb/public/data/stories` để dựng `excerpts.js`, `library-text.js` và `actors.js` từ `story-data.js`, `journeys.txt`, `sidepaths.txt` và `cast.txt`. Mỗi dòng phân vai dùng mã truyện, tên vai với giới tính m/f/n, rồi các chỉ số dòng tính từ 0. Vai đầu tiên lấy tên từ nhân vật người chơi. Chạy `python bundle.py` để cập nhật bản gọn.
 - Chạy `node check-paths.cjs` để kiểm tra lời giải. Chạy `python check-cast.py` để thử cả 28 mã và quyền rút gọn với máy chủ giả lập, không gọi TTS thật.
+- Chạy `python check-3d.py` trên Chromium có WebGL 2 để thử chuyển chế độ, lưu lựa chọn, cảnh 3D và khôi phục về 2D.
 - Chạy `python check-creatures.py` để kiểm tra khung hình nhân vật, thú đồng hành, đồng cỏ và trò bắt thú trên bản HTML ngoại tuyến.
 - Chạy `python check-pad.py --offline` để thử cần điều khiển và thao tác hai ngón trên Chromium với màn hình dọc và ngang.
 - Chạy `python check-stories.py` để chơi đủ 581 màn và 129 lối rẽ, thử đáp án sai, lưu giữa màn, chơi lại, kiểm tra sao và báu vật. Thêm `--offline` để kiểm tra bản HTML gọn. Chạy `python check-motion.py` để thử bàn phím, chạm, kéo, qua cầu và đua ở tốc độ bình thường. Cả hai lệnh hỗ trợ `--pages` và `--chromium`.

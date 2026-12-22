@@ -91,6 +91,9 @@
     const id=sprites.indexOf(key), item=node(parent,'i','', 'sprite '+cls);
     item.setAttribute('aria-hidden','true');
     if(IslandCast.attach(item,key,parent))return item;
+    if(parent.classList.contains('thing')&&World3D.hasProp(key)){
+      item.classList.add('meshProp');item.dataset.mesh=key;
+    }
     const prop=props.includes(key)?props.indexOf(key):relics.indexOf(key);
     if(props.includes(key))item.classList.add('newProp');
     if(prop!==-1){

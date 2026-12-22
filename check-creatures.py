@@ -9,6 +9,7 @@ def check(page,url):
     page.set_default_timeout(5000)
     page.add_init_script("""localStorage.setItem('dhcb.farm2',JSON.stringify({auto:false,friend:'dog'}))""")
     page.goto(url)
+    page.click('#graphics [value="2d"]')
     def samples(selector):
         return page.evaluate("""async selector=>{
           const c=document.querySelector(selector+' canvas');

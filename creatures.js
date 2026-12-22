@@ -15,6 +15,7 @@ const IslandCast=(()=>{
   };
   const ink='#482a25',milk='#fff3cc',sides=[-1,1];
   function paint(r,t){
+    if(World3D.active)return;
     const {ctx:c,key:k,angle:a,phase:p,power:v,run}=r;
     const front=cos(a),side=sin(a),near=side>0?-1:1;
     const eyeOpen=(t+r.seed)%4.2>.12;
@@ -399,7 +400,9 @@ const IslandCast=(()=>{
       }else{
         const active=r.speed>.001||r.power>.01||abs(turn(r.angle,r.target))>.01;
         if(!active&&now-r.last<80)continue;
-        r.angle+=turn(r.angle,r.target)*(1-Math.exp(-dt*(r.follows?13:26)));
+        const steer=turn(r.angle,r.target);
+        r.bank=(r.bank||0)*Math.exp(-dt*10)+clamp(steer,-1,1)*(1-Math.exp(-dt*10));
+        r.angle+=steer*(1-Math.exp(-dt*(r.follows?13:26)));
         r.power+=(min(1,r.speed*5)-r.power)*(1-Math.exp(-dt*22));
         if(r.follows){
           const fade=Math.exp(-dt*8);
@@ -409,8 +412,13 @@ const IslandCast=(()=>{
       }
       r.last=now;paint(r,t);
     }
+    World3D.draw(actors,reduce.matches?1:t,palette);
     if(!reduce.matches&&(!paused||chasing)&&actors.size)schedule();
   }
   reduce.addEventListener('change',schedule);
+  World3D.init(()=>{
+    if(!World3D.active)for(const r of actors)if(r.item.isConnected)paint(r,1);
+    schedule();
+  });
   return {attach,travel,rest,schedule};
 })();
