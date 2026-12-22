@@ -223,7 +223,7 @@ header{height:86px;gap:6px;color:#125452}
 #magic span{width:6px;height:6px;background:#fffee3;position:absolute;border-radius:50%;box-shadow:0 0 8px 3px #ffffa0;opacity:0;animation:mote 4s ease-in-out infinite}
 @keyframes mote{0%{transform:translate(0,0) scale(.4)}45%{opacity:.9}100%{transform:translate(14px,-62px) scale(.6);opacity:0}}
 #hero,.thing{position:absolute;transform:translate(-50%,-80%)}
-#hero{z-index:4;pointer-events:none;transform:translate(-50%,-91%);width:clamp(54px,11cqw,103px)}
+#hero{z-index:1;pointer-events:none;transform:translate(-50%,-91%);width:clamp(54px,11cqw,103px)}
 #avatar{scale:var(--face,1) 1}
 #hero .sprite{width:100%;height:auto}
 #escort{width:56%;position:absolute;left:-52%;bottom:0}
@@ -346,6 +346,14 @@ aside{display:flex;flex-direction:column;gap:17px}
   #zones button{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#magic,#hero.walk .sprite,.thing .sprite,.thing.focus::after,#catch{animation:none!important;transition:none}#catch{left:40%}}
+
+#map[data-zone="0"] .thing:is([data-id="plot1"],[data-id="plot2"])::before{
+  content:"";position:absolute;bottom:12%;width:15cqw;height:10.5cqw;
+  background:var(--atlas) 4.8% 38.25% / 1300% auto;
+  border-radius:16% 13% 19% 12%;box-shadow:0 2px 1px #8250218a;z-index:-1
+}
+#map .thing[data-id="visitor"] .sprite{font-size:clamp(32px,6.7cqw,62px)}
+#map .thing[data-id="visitor"] b{font-size:0;padding:0;border:none}
 </style>
 <main>
 <header>
@@ -1623,6 +1631,8 @@ voyage();
         const label=!p?'Trồng cây':p.ready?'Thu hoạch':'Tưới cây';
         put('plot'+i,16+i*23,84,!p?'seed':p.ready?p.word:'seedling',label,()=>plant(i),aim===action);
       });
+      const visitor=cycle(['dog','rabbit','duck','cat']);
+      if(visitor!==s.friend)put('visitor',68,56,visitor,'Bạn nhỏ',()=>animal(visitor),false,true);
       put('fishLocal',86,83,'fishing','Câu cá',fishing,false);
     }else if(s.zone===1){
       pets.forEach((pet,i)=>{
@@ -1658,12 +1668,16 @@ voyage();
     close();s.zone=area;x=45;y=55;saveIt();render();place();
     if(!reduced)map.animate([{opacity:.55,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:300});
   }
-  function place(){hero.style.left=x+'%';hero.style.top=y+'%';}
+  function place(){
+    hero.style.left=x+'%';hero.style.top=y+'%';
+    $('escort').style.left=x<19?'92%':'-52%';
+  }
   function stopWalk(){cancelAnimationFrame(walking);hero.className='';}
   function approach(o){
-    let a=o.a,b=o.b>60?o.b-13:o.b+12;
-    if(s.zone===0&&a>74){a=76;b=o.b>60?66:42;}
-    if(s.zone===3&&a>72){a=72;b=o.b>65?76:55;}
+    let a=o.a,b=o.b>60?o.b-13:Math.max(54,o.b+21);
+    if(o.id==='visitor'){a=53;b=58;}
+    if(s.zone===0&&a>74){a=75;b=o.b>60?68:44;}
+    if(s.zone===3&&a>72){a=71;b=o.b>65?76:55;}
     walk(a,b,o.fn);
   }
   function walk(a,b,after){
