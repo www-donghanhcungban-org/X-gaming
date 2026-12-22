@@ -3,6 +3,9 @@
 const DHCBVoice = (() => {
   const base = 'https://pub-8fa372ee9e1a4e31b3ec9f943c116c6e.r2.dev/pronunciations/';
   const voices = {Kore:'Kore · Nữ', Aoede:'Aoede · Nữ', Puck:'Puck · Nam', Charon:'Charon · Nam'};
+  // DHCB scripts/seed-all.ts, OLD_VOICE_ALIAS. Renaming the DB entry kept
+  // its original MP3 URL. New seed and API files use the canonical voice.
+  const legacy = {Kore:'female', Aoede:'female2', Puck:'male', Charon:'male2'};
   let voice = 'Kore', turn=0, cancelMedia, speaker, offline=location.protocol==='file:';
   try {
     const choice=localStorage.getItem('dhcb.islandVoice');
@@ -12,7 +15,7 @@ const DHCBVoice = (() => {
   rows.forEach((r,i)=>r.push(...phonetics[i]));
   rows.push(...bonusWords);
   const core=rows.length, ids = new Map();
-  const packs = Object.create(null), loading=new Map(), unavailable=new Map();
+  const packs = Object.create(null), loading=new Map(), unavailable=new Map(), resolved=new Map();
   function indexRows(from) {
     for(let i=from;i<rows.length;i++) ids.set(rows[i][0].toLowerCase(),i);
   }
@@ -54,15 +57,18 @@ const DHCBVoice = (() => {
     try{localStorage.setItem('dhcb.islandVoice',name);}catch{}
   }
   function urls(word, name){
-    const file=base+encodeURIComponent(word.trim().toLowerCase())+'-'+name;
-    // seed-pronunciations.ts uses the first form; pronunciation.ts includes lang.
-    return [file+'.mp3',file+'-en-US.mp3'];
+    if(!Object.hasOwn(voices,name))return [];
+    const key=encodeURIComponent(word.trim().toLowerCase());
+    // R2 stores the percent escapes literally when the seed script encodes
+    // the word before upload. Also support older keys containing raw spaces.
+    const keys=[...new Set([encodeURIComponent(key),key])];
+    return keys.flatMap(k=>[legacy[name],name,name+'-en-US'].map(v=>base+k+'-'+v+'.mp3'));
   }
-  function play(url,rate,onStart){
+  function play(url,rate,onStart,wait=3200){
     return new Promise(resolve=>{
       speaker??=new Audio();
       const audio=speaker;
-      let ended=false;
+      let ended=false,started=false;
       const done=ok=>{
         if(ended)return;
         ended=true;clearTimeout(timeout);
@@ -70,10 +76,10 @@ const DHCBVoice = (() => {
         if(!ok)audio.pause();
         resolve(ok);
       };
-      const timeout=setTimeout(()=>done(false),3200);
+      const timeout=setTimeout(()=>done(false),wait);
       cancelMedia=()=>done(false);
-      audio.onplaying=()=>{clearTimeout(timeout);onStart();};
-      audio.onended=()=>done(true);
+      audio.onplaying=()=>{started=true;clearTimeout(timeout);onStart();};
+      audio.onended=()=>done(started);
       audio.onerror=()=>done(false);
       audio.src=url;
       audio.playbackRate=rate;
@@ -99,7 +105,7 @@ const DHCBVoice = (() => {
   }
   async function say(word,kind='word',target=null,rate=1){
     stop();
-    const serial=turn, id=ids.get(word.toLowerCase()), item=rows[id];
+    const serial=turn, id=ids.get(word.trim().toLowerCase()), item=rows[id];
     if(!item)return;
     const active=()=>serial===turn;
     const announce=text=>{if(active()&&target)target.textContent=text;};
@@ -108,11 +114,23 @@ const DHCBVoice = (() => {
     if(kind!=='sentence'){
       announce('Đang tải giọng đọc…');
       if(!offline&&navigator.onLine!==false){
-        for(const url of urls(word,name)){
+        const key=id+':'+name, preferred=resolved.get(key);
+        const candidates=urls(item[0],name);
+        const deadline=Date.now()+4500;
+        for(const url of new Set(preferred?[preferred,...candidates]:candidates)){
           if((unavailable.get(url)||0)>Date.now())continue;
+          const left=deadline-Date.now();
+          if(left<=0)break;
           const label='DHCB · '+name;
-          if(await play(url,rate,()=>announce(label))){source=label;break;}
+          const played=await play(url,rate,()=>announce(label),Math.min(3200,left));
           if(!active())return;
+          if(played){
+            resolved.set(key,url);
+            unavailable.delete(url);
+            source=label;
+            break;
+          }
+          if(url===preferred)resolved.delete(key);
           unavailable.set(url,Date.now()+60000);
         }
       }

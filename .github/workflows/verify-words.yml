@@ -1,0 +1,16 @@
+name: Verify DHCB pronunciation
+on:
+  push:
+    branches: [playtest/dhcb-word-audio]
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright && python -m playwright install chromium
+      - run: python check-dhcb.py
