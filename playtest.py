@@ -127,10 +127,17 @@ with sync_playwright() as pw:
 if __name__ == '__main__':
     import urllib.request, re
     cdn = re.search(r"const base = '([^']+)'",Path('sounds.js').read_text())[1]
-    for sample in ['water-Kore.mp3','water-Studio-O.mp3','apple-Kore.mp3']:
+    for sample in ['water-Kore.mp3']:
         try:
             with urllib.request.urlopen(cdn+sample,timeout=6) as res:
                 print('Public MP3 sample',sample,res.status,res.headers.get('Content-Type'),len(res.read(512)))
+        except urllib.error.HTTPError as e:
+            from html import unescape
+            page=e.read(30000).decode('utf-8',errors='replace')
+            page=re.sub(r'(?is)<(style|script).*?</\1>', ' ', page)
+            page=' '.join(unescape(re.sub(r'<[^>]+>', ' ', page)).split())
+            page=re.sub(r'[a-zA-Z0-9]{15,}|[0-9.:]{7,}', '...',page)
+            print('Public MP3 diagnostic',e.code,e.headers.get('Content-Type'),e.headers.get('Server'),page[:550])
         except Exception as e:
             print('Public MP3 sample',sample,str(e)[:130])
     import threading
