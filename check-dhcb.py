@@ -57,7 +57,7 @@ def check(page, url):
     page.goto(url)
     print('Game', url, 'player', page.locator('script[src*="sounds.js"]').get_attribute('src'), flush=True)
 
-    def verify(word, voice, click, rate=1):
+    def verify(word, voice, click, rate=1, selector='#voiceStatus'):
         page.evaluate('clips.length=0')
         before = len(calls)
         click()
@@ -65,11 +65,11 @@ def check(page, url):
         clip = page.evaluate('clips[0]')
         src = clip['src']
         status = responses.get(src)
-        label = page.inner_text('#voiceStatus')
+        label = page.inner_text(selector)
         print('Playback', word, voice, urlsplit(src).path.rsplit('/', 1)[-1] or 'fallback',
               status, clip['time'], clip['rate'], label, flush=True)
         assert label.split(' · ')[:2] == ['DHCB', voice], label
-        mirrored = word in ('water', 'apple')
+        mirrored = word in ('water', 'apple', 'tree')
         prefix = local if mirrored else BASE
         key = word.replace(' ', '%2520')
         assert src in {prefix + key + '-' + suffix + '.mp3'
@@ -98,12 +98,22 @@ def check(page, url):
             if word == 'apple':
                 verify(word, name, page.locator('#slow').click, .75)
             page.click('#dismiss')
-    assert len(files) == 4 and all(len(group) == 4 for group in files.values()), files
+        page.click('#tales')
+        page.click('[data-book=vn-cay-khe]')
+        page.click('#startStory')
+        page.click('#pages')
+        verify('tree', name, page.locator('.storyWord').click, selector='.pronounced')
+        page.click('#backPage')
+        page.click('#libraryBtn')
+        page.click('[data-book=vn-su-tich-dua-hau]')
+        verify('water', name, page.locator('#startStory').click, selector='#soundLabel')
+        page.click('#leave')
+    assert len(files) == 5 and all(len(group) == 4 for group in files.values()), files
     assert not any('/api/' in x or '/tts-cache/' in x for x in calls)
     assert 403 not in responses.values(), responses
     assert all(code in (200, 206) for url, code in responses.items() if url.endswith('.mp3')), responses
     assert not errors, errors
-    print('OK: 4 DHCB voices, 16 distinct sources, 4 slow replays, no 403 or TTS API call.')
+    print('OK: 4 DHCB voices, 20 distinct sources, 4 slow replays, 8 story playbacks, no 403 or TTS API call.')
 
 
 if __name__ == '__main__':

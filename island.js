@@ -18,7 +18,11 @@
     owl:'🦉',squirrel:'🐿️',panda:'🐼',hedgehog:'🦔',parrot:'🦜',swan:'🦢',wolf:'🐺',goose:'🪿',rooster:'🐓',
     lighthouse:'🗼',boat:'⛵',island:'🏝️',net:'🥅',barn:'🏠',home:'🏡',farm:'🏡',gift:'🎁',flower:'🌸',garden:'🪴',
     rain:'🌧️',rainbow:'🌈',feed:'🥣',brush:'🪮','water plants':'🚿',clean:'🫧',listen:'🎧',book:'📖',seedling:'🌿',bucket:'🪣'});
+  const relics='starfruit sack bamboo drum watermelon cakeleaf sword boat drop coins scroll feather sage king eagle wolf swan fish rice bean house leaf star tome'.split(' ');
+  Object.assign(icons,{rock:'🪨',brick:'🧱',tree:'🌳',sky:'🌤️',moon:'🌙',elephant:'🐘',crab:'🦀'});
   const paths={
+    tales:'M12 2l2.6 6.4 7 .6-5.3 4.6 1.6 7-5.9-3.8-5.9 3.8 1.6-7L2.4 9l7-.6Z',
+    hint:'M9 18h6m-5 4h4m-5-7C2 9 7 2 12 2s10 7 3 13',
     book:'M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1z M12 5v15',
     phones:'M3 17v-5a9 9 0 1 1 18 0v5 M3 13h4v7H5q-2 0-2-2z M21 13h-4v7h2q2 0 2-2z',
     bag:'M5 9h14q1 0 2 11H3Q4 9 5 9z M8 11V7a4 4 0 0 1 8 0v4 M9 15h6',
@@ -71,7 +75,7 @@
     if(s.fish)add('fish',s.fish);
     s.version=4;saveIt();
   }
-  let x=45,y=55,objects=[],walking=0,actionTimer;
+  let objects=[],actionTimer;
   const clean=()=>{clearTimeout(actionTimer); V.stop();};
   function node(parent,tag,text='',cls=''){
     const n=document.createElement(tag); n.className=cls;n.textContent=text;parent.append(n);return n;
@@ -83,6 +87,12 @@
   function picture(parent,key,cls=''){
     const id=sprites.indexOf(key), item=node(parent,'i','', 'sprite '+cls);
     item.setAttribute('aria-hidden','true');
+    const prop=relics.indexOf(key);
+    if(prop!==-1){
+      item.classList.add('relic');
+      item.style.setProperty('--pos',(prop%6)*20+'% '+Math.floor(prop/6)*100/3+'%');
+      return item;
+    }
     if(id<0){item.classList.add('emoji');item.textContent=icons[key]||'📖';return item;}
     const a=id%6,b=Math.floor(id/6),left=edges[b][a],top=heights[b];
     const w=edges[b][a+1]-left,h=heights[b+1]-top,d=Math.max(w,h);
@@ -102,6 +112,11 @@
   function tile(box,w,label,fn){
     const b=button('',fn,'','',box);picture(b,w);node(b,'span',label);b.dataset.word=w;return b;
   }
+  const motion=islandMotion({map,hero,reduced,nearby,change,
+    blocked:()=>card.open||$('island').hidden,
+    onTravel:(x,y)=>storyMode.touch(x,y)
+  });
+  const stopWalk=motion.stop,place=motion.place;
   function close(){clean();card.close();}
   $('dismiss').onclick=close;card.oncancel=clean;
   function open(title,image,wide=false){
@@ -412,6 +427,14 @@
     filter.onchange=()=>{view=filter.value;if(view==='all')familyOpen=false;query=input.value='';offset=0;select();};
     select();
   }
+  const storyMode=createStories({map,hero,motion,reduced,open,close,clean,node,button,picture,info,
+    V,setObjects:list=>{objects=list;},render,approach,
+    reward:n=>{s.xp+=n;saveIt();$('score').textContent='★ '+s.xp;}});
+  $('tales').onclick=storyMode.library;
+  if(location.hash?.startsWith('#truyen')){
+    const entry=()=>storyMode.launch(location.hash);
+    window.addEventListener('load',entry,{once:true});
+  }
   function render(){
     const goal=next();
     $('score').textContent='★ '+s.xp;
@@ -487,64 +510,36 @@
     return target;
   }
   function change(area){
-    close();s.zone=area;x=45;y=55;saveIt();render();place();
+    if(storyMode.active())return;
+    close();s.zone=area;motion.reset();saveIt();render();place();
     if(!reduced)map.animate([{opacity:.55,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:300});
   }
-  function place(){
-    hero.style.left=x+'%';hero.style.top=y+'%';
-    $('escort').style.left=x<19?'92%':'-52%';
-  }
-  function stopWalk(){cancelAnimationFrame(walking);hero.className='';}
   function approach(o){
+    if(storyMode.active()){
+      const beside=['ally','beat','talk','pairs','listen','order'].includes(map.dataset.action);
+      const a=beside?o.a+(o.a<46?12:-12):o.a;
+      const b=beside?Math.min(90,o.b+12):o.b;
+      motion.walk(a,b,()=>{if(objects.includes(o))o.fn();});
+      return;
+    }
     let a=o.a,b=o.b>60?o.b-13:Math.max(54,o.b+21);
     if(o.id==='visitor'){a=53;b=58;}
     if(s.zone===0&&a>74){a=75;b=o.b>60?68:44;}
     if(s.zone===3&&a>72){a=71;b=o.b>65?76:55;}
-    walk(a,b,o.fn);
+    motion.walk(a,b,()=>{if(objects.includes(o))o.fn();});
   }
-  function walk(a,b,after){
-    stopWalk();
-    const edge=s.zone===0?77:s.zone===3?70:94;
-    a=Math.max(6,Math.min(a,b>=49&&b<=56?94:edge));
-    b=Math.max(30,Math.min(93,b));
-    const route=[];
-    if(x>edge&&(b<49||b>56))route.push([edge,53]);
-    if(a>edge&&(y<49||y>56))route.push([edge,53]);
-    route.push([a,b]);hero.className='walk';
-    let last;
-    function step(now){
-      const [toX,toY]=route[0],dx=toX-x,dy=toY-y,d=Math.hypot(dx,dy);
-      const speed=Math.min(55,now-(last??now))*.115;last=now;
-      if(dx)hero.style.setProperty('--face',dx>0?-1:1);
-      if(reduced||d<1||speed>=d){x=toX;y=toY;route.shift();}
-      else{x+=dx*speed/d;y+=dy*speed/d;}
-      place();
-      if(route.length)walking=requestAnimationFrame(step);
-      else{hero.className='';after?.();}
-    }
-    walking=requestAnimationFrame(step);
-  }
-  map.onclick=e=>{
-    const box=map.getBoundingClientRect();
-    walk(100*(e.clientX-box.left)/box.width,100*(e.clientY-box.top)/box.height);
-  };
   function nearby(){
-    const dist=o=>Math.hypot(o.a-x,o.b-y);
-    approach([...objects].sort((a,b)=>dist(a)-dist(b))[0]);
+    const dist=o=>motion.dist(o.a,o.b);
+    const closest=objects.filter(o=>!o.disabled).sort((a,b)=>dist(a)-dist(b))[0];
+    if(closest)approach(closest);
   }
   $('near').onclick=nearby;
   $('go').onclick=()=>{
+    stopWalk();
     const area=next()?.[1]??0;
     if(area!==s.zone)change(area);
     const target=render();if(target)approach(target);
   };
-  document.addEventListener('keydown',e=>{
-    if($('island').hidden||card.open||e.altKey||e.ctrlKey||e.metaKey)return;
-    const d={ArrowLeft:[-7,0],ArrowRight:[7,0],ArrowUp:[0,-7],ArrowDown:[0,7]}[e.key];
-    if(d){e.preventDefault();walk(x+d[0],y+d[1]);}
-    if(e.key.toLowerCase()==='e')nearby();
-    if(/^[1-4]$/.test(e.key))change(+e.key-1);
-  });
   $('journal').onclick=()=>journal(true);$('ear').onclick=listening;$('stock').onclick=inventory;
   $('quests').onclick=()=>{
     stopWalk();clean();$('island').hidden=true;$('arcade').hidden=false;$('best').hidden=false;

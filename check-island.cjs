@@ -3,7 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const readFile=p=>fs.readFileSync(p,'utf8');
 class Node {
   children=[];style={setProperty(){}};dataset={};textContent='';className='';isConnected=true;
-  classList={add:name=>this.className+=' '+name,toggle(){}};
+  classList={add:name=>this.className+=" "+name,toggle(){},remove(){}};
+  addEventListener(){}
   get firstChild(){return this.children[0];}
   set id(value){nodes[value]=this;}
   append(...items){this.children.push(...items);}
@@ -17,7 +18,7 @@ class Node {
 const nodes=Object.fromEntries(Array.from(readFile('index.html').matchAll(/ id="([^"]+)"/g),m=>[m[1],new Node()]));
 let storage={},later;
 const ctx=vm.createContext({document:{createElement:()=>new Node(),getElementById:key=>nodes[key],
-  querySelectorAll:()=>[],addEventListener(){}},Option:class{},window:{},location:{protocol:'file:'},
+  querySelectorAll:()=>[],addEventListener(){}},Option:class{},window:{addEventListener(){}},location:{protocol:'file:'},
   localStorage:{getItem:key=>storage[key],setItem:(key,value)=>storage[key]=value},setTimeout:f=>later=f,clearTimeout:()=>{},
   read:(k,def)=>storage[k]??def,save:(k,v)=>storage[k]=v,el:k=>nodes[k],bells(){},
   shuffle:arr=>[...arr],wildlife:new Map(),matchMedia:()=>({matches:true}),
@@ -27,6 +28,7 @@ for(const f of ['words.js','lexicon.js','sounds.js','family.js'])run(readFile(f)
 const voices=run('DHCBVoice');
 const originalSay=voices.say;
 voices.say=()=>{};
+for(const f of ["motion.js","story-data.js","excerpts.js","stories.js"])run(readFile(f));
 const start=()=>{
   const entry=readFile('island.js').replace('render();place();\n})();','render();place();\nreturn {crops,regional,recipes,produce,s,change,animal,plant,render,water,pick,care:animal,lesson,home,goals};\n})();');
   return run(entry);

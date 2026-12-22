@@ -2,9 +2,21 @@
 
 [Chơi trên GitHub Pages](https://www-donghanhcungban-org.github.io/X-gaming/) · [Tải phiên bản gọn ngoại tuyến](https://github.com/www-donghanhcungban-org/X-gaming/raw/refs/heads/main/Dao-Tu-Vung.html)
 
+## [Nhập vai trong truyện DHCB](https://www-donghanhcungban-org.github.io/X-gaming/#truyen)
+
+Chọn **Nhập vai** trên đảo rồi chọn một trong 16 truyện. Mỗi truyện có bốn màn liên tiếp và một báu vật. Bé có thể bắt đầu bất kỳ truyện nào, đọc lại các đoạn đã mở hoặc đổi truyện giữa chừng. Nút **Tiếp tục** trong kho truyện đưa bé về truyện gần nhất đang chơi. Mỗi màn tặng ba sao khi vượt qua lần đầu. Chơi lại không cộng sao trùng.
+
+- **Truyện Việt Nam** có [Ăn khế trả vàng](https://www-donghanhcungban-org.github.io/X-gaming/#truyen/vn-cay-khe), [Cóc kiện Trời](https://www-donghanhcungban-org.github.io/X-gaming/#truyen/vn-coc-kien-troi), Chú Cuội cung trăng, Sự tích quả dưa hấu, Cây tre trăm đốt, Bánh chưng bánh giầy, Sự tích Hồ Gươm và Sơn Tinh — Thủy Tinh.
+- **Ngụ ngôn** có Rùa và Thỏ, Chim gõ kiến, Rùa và Hươu, Chú Thỏ nhút nhát dại dột và Ếch ngồi đáy giếng.
+- **Cổ tích và thần thoại** có Jack và cây đậu thần, Ba chú lợn con, Chú vịt con xấu xí và Vua Midas và bàn tay vàng.
+
+Trong vai người em, bé hái khế, chọn lời đáp cho chim thần, bay theo năm mốc rồi mang chiếc túi ba gang về nhà. Trong vai Cóc, bé rủ bạn cùng đi, sắp xếp đội hình, gõ trống đúng nhịp và gom giọt mưa. Các truyện khác còn có trò lật cặp và nghe tiếng Anh tìm hình. Có thể xin **Gợi ý** hoặc thử lại. Màn vượt chặng tính kỷ lục cá nhân từ mốc đầu tới mốc cuối khi chơi liền mạch, không giới hạn thời gian. Chế độ giảm chuyển động bỏ đồng hồ, giữ vạch bắt nhịp ở giữa và đưa nhân vật đến ngay điểm chạm.
+
+Sau mỗi màn, bé mở một đoạn trích Việt–Anh và có thể nghe từ khóa. Nút **Đọc truyện** mở các đoạn trích tới màn hiện tại. Lời dẫn, lựa chọn, nhiệm vụ và kết thúc là phần chuyển thể cho trò chơi. Ví dụ, Ếch có thể học cách nhìn đường để về nhà an toàn. Truyện lưu tiến độ riêng trên trình duyệt ở `dhcb.stories.v1`. Đảo vẫn giữ khu vực, vật phẩm, sao và bạn thú khi bé quay về.
+
 ## Đảo Mầm Xanh
 
-Chạm vào đồ vật để nhân vật đến gần và tương tác. Nhấn **Đi ngay** để tới nhiệm vụ gợi ý. Có thể dùng phím mũi tên để di chuyển, E để tương tác, 1–4 để đổi vùng. Bé tự do chọn thứ tự và không bị giới hạn thời gian.
+Chạm vào một điểm để đi, chạm đồ vật để tới gần và tương tác, hoặc nhấn giữ rồi kéo trên bản đồ để lái. Đổi giữa **Đi bộ**, **Chạy** và **Lướt** bằng nút ở góc trái bản đồ. Trên máy tính, dùng WASD hoặc phím mũi tên để đi, giữ Shift để tăng tốc, nhấn E để tương tác, nhấn 1–4 để đổi vùng trên đảo. Nhấn **Đi ngay** để tới nhiệm vụ gợi ý. Bé tự do chọn thứ tự và không bị giới hạn thời gian.
 
 - **Vườn nhà** có 3 luống, 37 giống cây, suối và bếp. Chọn hạt, múc nước, tưới rồi thu hoạch. Mỗi bình đủ tưới 3 lần. Chạm vào nhà hoặc mở giỏ để làm 8 món. Hái táo rồi làm nước ép là cách nhanh nhất cho ngày đầu.
 - **Đồng cỏ** có mèo, chó, thỏ, vịt, cừu, bò, ngựa, dê, gà và lợn. Chọn thức ăn, chải lông và rủ một bạn đi theo. Một số bạn tặng trứng, sữa hoặc len. Số tim thể hiện số ngày đã chăm sóc.
@@ -18,7 +30,7 @@ Hoàn tất 12 nhiệm vụ và về nhà mở quà để sang ngày tiếp theo
 - **Nghe** mở bài 3 từ theo vùng. Bé được nghe lại, nhờ gợi ý và thử lại. Từ chọn sai được đánh dấu cần ôn. Tự trả lời đúng vào lần sau để xóa dấu. Tối đa 5 lượt luyện đầu mỗi ngày được cộng 3 sao mỗi lượt.
 - **Sổ tay** có thẻ từ, nghĩa, câu mẫu song ngữ, IPA và mức CEFR khi có. Có thể tìm không dấu, nghe riêng từ, nghe chậm 0,75× hoặc nghe riêng câu. **Giọng đọc** cho chọn Kore, Aoede, Puck hoặc Charon và bật tắt tự đọc thẻ. Nút loa ở đầu trang chỉ điều khiển hiệu ứng.
 - Chọn **Cùng bố mẹ · Tất cả** để tải từ điển mở rộng và tạo bài nghe từ kết quả lọc. Chủ đề nâng cao có thể chứa từ dành cho người lớn. Đây là lời nhắc cùng học, không có khóa phụ huynh.
-- Bản web ưu tiên 508 MP3 của DHCB trong [pronunciations](pronunciations) cho 127 từ trên đảo và trong ba trò thử thách. Mỗi từ có bốn bản thu. Tệp giữ nguyên tên và nội dung từ kho phát âm công khai. Trình duyệt chỉ tải bản được chọn từ GitHub Pages.
+- Bản web ưu tiên 508 MP3 của DHCB trong [pronunciations](pronunciations) cho 127 từ, gồm toàn bộ từ khóa và từ nghe tìm hình trong 16 truyện. Mỗi từ có bốn bản thu. Tệp giữ nguyên tên và nội dung từ kho phát âm công khai. Trình duyệt chỉ tải bản được chọn từ GitHub Pages.
 - Với từ ngoài bộ này hoặc khi tệp trên Pages không tải được, game dùng kho phát âm công khai của DHCB. [Mã đồng bộ của DHCB](https://github.com/www-donghanhcungban-org/dhcb/blob/f0a6c6da5ced89146e3a6dad9c2c56578b6b0552/scripts/seed-all.ts#L490-L500) giữ lại các tên cũ gồm `female` (Kore), `female2` (Aoede), `male` (Puck) và `male2` (Charon). Những bản thu mới có thể dùng tên giọng kèm hoặc không kèm `-en-US`. Game thử các tên của cùng giọng và nhớ tệp đã phát được cho từng cặp từ và giọng trong phiên. Với cụm từ, dấu phần trăm trong tên tệp như `ice%20cream` được mã hóa thành `%25` khi tạo URL.
 - [Kho phát âm từ](https://github.com/www-donghanhcungban-org/dhcb/blob/f0a6c6da5ced89146e3a6dad9c2c56578b6b0552/packages/core-ai/fileStorage.ts#L9-L14) chứa MP3 công khai. Kho đọc câu của DHCB có mã hóa và yêu cầu xác thực. Game không gọi dịch vụ tạo giọng tính lượt, không lưu khóa hay mã đăng nhập, không ghi âm và không gửi nội dung tìm kiếm tự do hoặc kết quả học. Máy chủ phục vụ tệp nhận địa chỉ mạng và tên tệp được yêu cầu.
 - Khi tắt kho, mất mạng hoặc thiếu bản thu, game dùng gói dự phòng nếu có. Có 12.301 từ và 1.558 câu mẫu đọc bằng CMU US SLT. Các câu ngoài bộ này cần giọng Anh ngữ cục bộ. Dòng dưới thẻ cho biết nguồn phát thực tế của từ và câu.
@@ -46,11 +58,13 @@ Người chơi tự chọn mục tiêu, trả lời rồi mới xem cặp câu s
 
 1.498 mục ở phần FOUNDATION_BASE thủ công trong [curriculum.ts](https://github.com/www-donghanhcungban-org/dhcb/blob/main/apps/dhcb/src/data/curriculum.ts), blob d6f6d3ccec958f10444dcce0d407ba52b7f52a90. Xem DHCB-LICENSE.txt. Bỏ phần bảng chữ cái và các bộ CEFR sinh tự động. Bổ sung 10 tệp [từ điển DHCB](https://github.com/www-donghanhcungban-org/dhcb/tree/main/apps/dhcb/public/data/dictionary), gồm 12.153 mục. Khi trùng từ tiếng Anh, dùng nghĩa và câu của giáo trình. Sau khi gộp còn 12.301 từ/cụm từ riêng biệt. Dữ liệu là bản trích tĩnh.
 
+- [Kho truyện DHCB](https://github.com/www-donghanhcungban-org/dhcb/tree/f0a6c6da5ced89146e3a6dad9c2c56578b6b0552/apps/dhcb/public/data/stories) cung cấp 64 đoạn song ngữ. Chạy `python sync-stories.py ../dhcb/apps/dhcb/public/data/stories` để dựng lại `excerpts.js` từ các chỉ số dòng trong `story-data.js` bằng Python và Node.js. Thông tin tác giả từng truyện nằm trong mục **Đọc truyện**.
+- Chạy `python check-stories.py` để chơi đủ 64 màn, thử đáp án sai, lưu giữa màn, chơi lại, kiểm tra sao và báu vật. Thêm `--offline` để kiểm tra bản HTML gọn. Chạy `python check-motion.py` để thử bàn phím, chạm, kéo, qua cầu và đua ở tốc độ bình thường. Cả hai lệnh hỗ trợ `--pages` và `--chromium`.
 - Chạy `python sync.py ../dhcb/apps/dhcb/src/data/curriculum.ts` để cập nhật words.js. Khi thứ tự từ thay đổi, đối chiếu lại biểu tượng trong game.js.
 - Chạy `python voices.py ../dhcb/apps/dhcb/public/data/dictionary` sau khi cập nhật từ. Cần Python 3.10+, libflite 2.x và libmp3lame. Tùy chọn `--cache` nhận JSON ánh xạ văn bản sang đường dẫn MP3 cục bộ được phép phân phối. Các gói w chứa tối đa 144 từ và các gói s tối đa 48 câu.
 - Chạy `node check-island.cjs` để kiểm tra nhiệm vụ, chuyển đổi bản lưu và các gói giọng. Chạy `node check.cjs` để mô phỏng các chuyến đi, ôn tập và kiểm tra cả hai chiều.
 - Với Python Playwright đã cài Chromium, chạy `python test.py` và `python playtest.py` để kiểm tra trình duyệt.
-- Chạy `python check-dhcb.py` để thử kho thật từ bản web cục bộ hoặc `python check-dhcb.py --pages` để thử trên trang đã phát hành. Cần Chromium và Internet. Có thể thêm `--chromium /usr/bin/chromium` để dùng Chromium hệ thống và `--mobile` để mô phỏng điện thoại. Bài kiểm tra dùng nút chọn giọng và thẻ từ, kiểm tra địa chỉ, mã HTTP, sự kiện phát hết và nhãn nguồn của cả 4 giọng với `water`, `apple`, `ice cream` và `zucchini`, kể cả nghe chậm từ `apple`. Giọng dự phòng không được tính là đạt.
+- Chạy `python check-dhcb.py` để thử kho thật từ bản web cục bộ hoặc `python check-dhcb.py --pages` để thử trên trang đã phát hành. Cần Chromium và Internet. Có thể thêm `--chromium /usr/bin/chromium` để dùng Chromium hệ thống và `--mobile` để mô phỏng điện thoại. Bài kiểm tra dùng nút chọn giọng và thẻ từ, kiểm tra địa chỉ, mã HTTP, sự kiện phát hết và nhãn nguồn của cả 4 giọng với `water`, `apple`, `ice cream` và `zucchini`, kể cả nghe chậm từ `apple`. Bài kiểm tra cũng phát `tree` từ đoạn trích và `water` trong màn nghe tìm hình của truyện. Giọng dự phòng không được tính là đạt.
 - Chạy `python bundle.py` để lập lại danh mục từ thư mục `pronunciations` và tạo bản HTML độc lập sau khi sửa mã hoặc dữ liệu. Khi thêm từ trên đảo, lưu đủ bốn MP3 công khai cùng tên gốc trước khi chạy. Dùng `python bundle.py --full` để nhúng tất cả gói âm thanh (tệp lớn).
 
 ## Chơi trực tuyến

@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2248%22%20height%3D%2248%22%20fill%3D%22%23ffe6a0%22%20rx%3D%2213%22/%3E%3Cpath%20fill%3D%22%23285e55%22%20d%3D%22M6%2034q14-13%2036%200l-1%204H7z%22/%3E%3Cpath%20fill%3D%22%2390cf4f%22%20d%3D%22M22%2027Q6%2027%206%2010q17-1%2016%2017%22/%3E%3Cpath%20fill%3D%22%23178558%22%20d%3D%22M24%2034Q18%207%2042%205q1%2018-14%2018l-1%2011Z%22/%3E%3C/svg%3E">
 <title>Đảo Từ Vựng · DHCB</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#133550;font:16px system-ui,sans-serif;background:#edf6f6}
@@ -198,7 +199,7 @@ nav{z-index:2}
 
 #field.nature #lanes b{visibility:hidden}
 </style>
-<link rel="stylesheet" href="island.css?v=4">
+<link rel="stylesheet" href="island.css?v=7">
 <main>
 <header>
   <div class="logo"><span class="brand" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#285e55" d="M6 34q14-13 36 0l-1 4H7z"/><path fill="#90cf4f" d="M22 27Q6 27 6 10q17-1 16 17"/><path fill="#178558" d="M24 34Q18 7 42 5q1 18-14 18l-1 11Z"/></svg></span><div>Đảo Từ Vựng<small>ĐỒNG HÀNH CÙNG BẠN</small></div></div>
@@ -206,31 +207,59 @@ nav{z-index:2}
 </header>
 <div id="island">
   <div class="worldBox">
+    <div class="stageBox">
+    <button id="pace" type="button" title="Đổi tốc độ di chuyển"></button>
     <div id="map" class="land" role="group" aria-label="Vườn nhà" tabindex="0">
-      <div id="magic" aria-hidden="true"></div><div id="things"></div>
+      <div id="magic" aria-hidden="true"></div><div id="trail" aria-hidden="true"></div><div id="things"></div>
+      <span id="raceClock" hidden></span>
+      <div id="waypoint" aria-hidden="true" hidden></div>
+      <div id="stick" aria-hidden="true" hidden><i></i></div>
+      <div id="toast" role="status"></div>
       <div id="hero" aria-label="Nhà thám hiểm"><div id="escort"></div><div id="avatar"></div></div>
     </div>
+    </div>
     <div id="tools">
+      <button id="tales"><i data-symbol="tales"></i>Nhập vai</button>
       <button id="stock" aria-label="Giỏ đồ"></button>
       <button id="journal"><i data-symbol="book"></i>Sổ tay</button>
       <button id="ear"><i data-symbol="phones"></i>Nghe</button>
       <button id="quests"><i data-symbol="trophy"></i>Thử thách</button>
     </div>
+    <div id="taleNav" hidden>
+      <button id="storyHint"><i data-symbol="hint"></i>Gợi ý</button>
+      <button id="pages"><i data-symbol="book"></i>Đọc truyện</button>
+      <button id="libraryBtn"><i data-symbol="tales"></i>Đổi truyện</button>
+      <button id="leave"><i data-symbol="map"></i>Về đảo</button>
+    </div>
   </div>
   <aside>
+    <div id="storyMission" hidden>
+      <div class="degree"><b id="chapter"></b><span id="stageNo"></span></div>
+      <div id="steps"></div>
+      <h2 id="missionTitle"></h2>
+      <div id="directive" aria-live="polite"></div>
+      <div id="milestones"></div>
+    </div>
+    <div id="narrator" hidden>
+      <div id="role"></div>
+      <p id="speech"></p>
+      <button id="listenAgain" hidden>▶ Nghe lại</button>
+      <small id="soundLabel"></small>
+      <div id="storyPrize"></div>
+    </div>
     <div id="task">
       <div class="degree"><b id="rank"></b><span id="story"></span></div>
       <progress id="daybar" aria-label="Tiến độ hôm nay"></progress>
       <div id="goalText" aria-live="polite"></div>
       <button id="go">Đi làm nhiệm vụ <span>➜</span></button>
     </div>
-    <div class="compass">
+    <div class="compass" id="compass">
       <h2><i data-symbol="map"></i>Bản đồ đảo</h2>
       <div id="zones"></div>
     </div>
     <button id="near">Tương tác <kbd>E</kbd></button>
   </aside>
-  <small id="help">Chạm vào đồ vật để khám phá. Dùng phím mũi tên để đi, phím E để tương tác và 1–4 để đổi vùng.</small>
+  <small id="help">Chạm để đi hoặc kéo để lái · WASD / ↑ ↓ ← → di chuyển · Giữ Shift để chạy nhanh · E tương tác</small>
   <dialog id="card" aria-labelledby="cardTitle"><button id="dismiss" aria-label="Đóng">×</button><div id="info"></div><div id="actions"></div></dialog>
 </div>
 <div id="arcade" hidden><button id="home">🏡 Về đảo</button><article>
@@ -346,5 +375,9 @@ nav{z-index:2}
 <script src="pronunciations/index.js?v=1"></script>
 <script src="sounds.js?v=6"></script>
 <script src="game.js?v=4"></script>
-<script src="island.js?v=5"></script>
+<script src="motion.js?v=1"></script>
+<script src="excerpts.js?v=1"></script>
+<script src="story-data.js?v=1"></script>
+<script src="stories.js?v=1"></script>
+<script src="island.js?v=7"></script>
 </html>
