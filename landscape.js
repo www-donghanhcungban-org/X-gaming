@@ -197,16 +197,18 @@ const IslandLandscape=(()=>{
       for(let j=0;j<rows;j++){
         const u=j/rows,a=w*(1-u*(barn?.05:.67)),b=d*(1-u),v=y+tall*(u*.72+.28*u*u);
         const n=Math.ceil(a/4.4);
-        box(j?colors[0]:dark,0,v-2,back+b*.5,a,3,b*.5);
-        if(!j)box(oak,0,v-5,back+b*.5,a-3,1.6,b*.5);
+        box(j?colors[0]:dark,0,v-2,back,a,3,b);
+        if(!j)box(oak,0,v-5,back,a-3,1.6,b);
         for(let i=-n;i<=n;i++){
           const x=i*a/n,curve=shrine?Math.pow(i/n,6)*11:1.25*Math.pow(i/n,4);
           const col=pick(colors);
           ball(col,x,v+curve,back+b,5.45,3.6,d/rows+2,0,1,.46);
           post(col,x,v+curve+1,back+b,2.3,5.2,2.3,0,.79,-1);
+          ball(col,x,v+curve,back-b,5.45,3.6,d/rows+2,0,1,-.46);
+          post(col,x,v+curve+1,back-b,2.3,5.2,2.3,0,.79,1);
           if(!j)ball(shrine?gold:'#ffac5c',x,v+curve-1,back+b+5,3.8,2.3,2.5);
         }
-        if(!barn)for(const s of [-1,1])for(let i=0;i<6;i++)
+        if(!barn)for(const s of [-1,1])for(let i=-5;i<6;i++)
           ball(colors[1],s*a,v+1,back+i*b/6,6,3.3,6);
       }
       const ridge=w*(barn?.95:.37);
@@ -226,6 +228,13 @@ const IslandLandscape=(()=>{
           lantern(s*71,29,14);
           box(gold,s*27,7,9,5,2,5);
         }
+      }
+      for(const sign of [-1,1]){
+        box(timber,sign*(w-2),22,-47,3,21,3);
+        box(timber,sign*24,21,-49,11,11,1);
+        box('#478f94',sign*24,21,-50,9,9,1);
+        box(oak,sign*24,21,-52,1,10,1);
+        box(oak,sign*24,21,-52,10,1,1);
       }
       if(barn){
         for(let i=-7;i<=7;i++)box('#d65329',i*7,21,1,3.1,18,1);

@@ -32,7 +32,7 @@ for(const f of ['words.js','lexicon.js','sounds.js','family.js'])run(readFile(f)
 const voices=run('DHCBVoice');
 const originalSay=voices.say;
 voices.say=()=>{};
-for(const f of ["landscape.js","world3d.js","creatures.js","motion.js","story-data.js","excerpts.js","trials.js","actors.js","cast.js","stories.js"])run(readFile(f));
+for(const f of ["landscape.js","camera.js","world3d.js","creatures.js","motion.js","story-data.js","excerpts.js","trials.js","actors.js","cast.js","stories.js"])run(readFile(f));
 const start=()=>{
   const entry=readFile('island.js').replace('render();place();\n})();','render();place();\nreturn {crops,regional,recipes,produce,s,change,animal,plant,render,water,pick,care:animal,lesson,home,goals};\n})();');
   return run(entry);

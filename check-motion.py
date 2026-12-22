@@ -15,7 +15,8 @@ def exercise(page, url, mobile):
     page.set_default_timeout(6500)
     errors = []
     page.on('pageerror', lambda e: errors.append(e))
-    page.goto(url)
+    # Free dragging steers only in 2D. The orbit controls are covered in check-camera.py.
+    page.goto(url+"?view=2d")
     pos = lambda: page.evaluate(MEASURE)
     rest = lambda: page.wait_for_function("!document.getElementById('hero').classList.contains('walk') && document.getElementById('waypoint').hidden")
     key = page.keyboard

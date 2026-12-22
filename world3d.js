@@ -5,6 +5,7 @@ const World3D=(()=>{
   const {sin,cos,abs,sqrt,min,max,PI,hypot}=Math,TAU=PI*2;
   const sides=[-1,1],sky=.53,up=sqrt(1-sky*sky);
   const canvas=el('world3d'),map=el('map'),terrain=el('terrain');
+  const camera=islandCamera(map,terrain,sky,()=>previous?.());
   const vertex=`#version 300 es
     layout(location=0) in vec3 position;
     layout(location=1) in vec3 normal;
@@ -16,6 +17,8 @@ const World3D=(()=>{
     layout(location=7) in vec2 markings;
     flat out vec2 maskInfo;
     uniform vec2 extent;
+    uniform vec4 orbit;
+    uniform vec4 pivot;
     uniform bool lightPass;
     uniform bool landscape;
     uniform float time;
@@ -27,8 +30,12 @@ const World3D=(()=>{
     void main(){
       mat3 m=mat3(axisX,axisY,axisZ);
       world=center+m*position;
+      vec3 local=position;
       if(markings.x<0.){
-        vec2 uv=.5+position.xz*1.5;
+        // Extend the outer ring beyond the view even in landscape at 90 degrees.
+        local.xz+=sign(position.xz)*max(abs(position.xz)-.96,vec2(0.))*95.;
+        world=center+m*local;
+        vec2 uv=.5+local.xz*1.5;
         if(markings.x< -1.5){
           world.y+=.66*sin(world.z*.11+time*2.)+.42*sin(world.x*.08+time);
         }else if(markings.y==0.||markings.y==3.){
@@ -41,19 +48,29 @@ const World3D=(()=>{
         float wind=sin(time*1.43+center.z*.033+center.x*.009);
         world.x+=wind*clamp(center.y*.019,.15,2.6);
       }
-      vec3 view=vec3(0,.53,.84799764);
-      vec2 screen=vec2(world.x,world.z*view.y-world.y*view.z);
-      gl_Position=vec4((screen/extent*2.-1.)*vec2(1,-1),-dot(view,world)/4096.,1.);
+      vec3 right=vec3(orbit.x,0.,orbit.y);
+      vec3 forward=vec3(-orbit.y,0.,orbit.x);
+      float lift=sqrt(1.-orbit.z*orbit.z);
+      vec3 view=forward*lift+vec3(0.,orbit.z,0.);
+      vec3 delta=world-vec3(pivot.x,0.,pivot.y);
+      vec2 screen=pivot.zw+orbit.w*vec2(dot(delta,right),dot(delta,forward)*orbit.z-world.y*lift);
+      gl_Position=vec4((screen/extent*2.-1.)*vec2(1,-1),-dot(view,delta)/8192.,1.);
       if(lightPass&&markings.x<0.){gl_Position=vec4(2.,2.,2.,1.);return;}
       if(lightPass){
         vec2 ground=vec2(world.x+.6044*world.y,(world.z-.6154*world.y)*.53);
         gl_Position=vec4((ground/extent*2.-1.)*vec2(1,-1),-world.y/640.,1.);
       }
       N=m*(normal/vec3(dot(axisX,axisX),dot(axisY,axisY),dot(axisZ,axisZ)));
-      localPoint=position;maskInfo=markings;
+      localPoint=local;maskInfo=markings;
+      // Reserve the foreground for the controlled character so a roof or
+      // trunk cannot hide them when the player looks back towards the camera.
+      if(markings.x>=0.&&markings.y>=2.){
+        maskInfo.y-=2.;
+        if(!lightPass)gl_Position.z-=.10;
+      }
       if(style==3){
         vec3 n=normalize(N);
-        vec2 edge=vec2(n.x,n.y*view.z-n.z*view.y);
+        vec2 edge=vec2(dot(n,right),n.y*lift-dot(n,forward)*orbit.z);
         float width=clamp(length(axisX)*.135,.38,1.55);
         gl_Position.xy+=edge*width*2./extent;
       }
@@ -70,6 +87,8 @@ const World3D=(()=>{
     out vec4 result;
     uniform float time;
     uniform vec2 extent;
+    uniform vec4 orbit;
+    uniform vec4 pivot;
     uniform highp sampler2DShadow sun;
     uniform bool landscape;
     float occlusion(vec3 p){
@@ -162,7 +181,7 @@ const World3D=(()=>{
         float opacity=.31*(1.-occlusion(world));
         result=vec4(vec3(.12,.06,.14)*opacity,opacity);return;
       }
-      vec3 n=normalize(N),light=normalize(vec3(-.55,.91,.56)),view=vec3(0,.53,.848);
+      vec3 n=normalize(N),light=normalize(vec3(-.55,.91,.56)),view=vec3(-orbit.y,0.,orbit.x)*sqrt(1.-orbit.z*orbit.z)+vec3(0.,orbit.z,0.);
       float d=dot(n,light);
       float rim=pow(1.-clamp(dot(n,view),0.,1.),3.);
       float shine=pow(max(0.,dot(n,normalize(light+view))),27.);
@@ -271,7 +290,7 @@ const World3D=(()=>{
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
     const loc=name=>gl.getUniformLocation(prog,name);
-    const uniforms=Object.fromEntries(['extent','time','style','landscape'].map(n=>[n,loc(n)]));
+    const uniforms=Object.fromEntries(['extent','time','style','landscape','orbit','pivot'].map(n=>[n,loc(n)]));
     const groups={};
     const scenery={};
     const kinds=['box','cone','ball','detail','post','ink','face','fur','accent','pet'];
@@ -311,7 +330,7 @@ const World3D=(()=>{
       }
       bounds=key;
     }
-    function flush(w,h,t){
+    function flush(w,h,t,cam){
       gl.bindFramebuffer(gl.FRAMEBUFFER,depth);
       gl.viewport(0,0,size,size);gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.useProgram(shadow);gl.uniform1f(lightTime,t);gl.uniform1i(light,1);gl.uniform2f(lightExtent,w,h);
@@ -325,6 +344,8 @@ const World3D=(()=>{
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(prog);
       gl.viewport(0,0,target.width,target.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniform4fv(uniforms.orbit,cam?.orbit||[1,0,sky,1]);
+      gl.uniform4fv(uniforms.pivot,cam?.pivot||[0,0,0,0]);
       gl.uniform2f(uniforms.extent,w,h);gl.uniform1f(uniforms.time,t);
       for(const g of passes){
         if(!g.size)continue;
@@ -343,6 +364,7 @@ const World3D=(()=>{
     }
     return {groups,flush,rebuild};
   }
+  let foreground=0;
   let batch,ox,oy,oz,scale,c,s,inking=false;
   function origin(x,y,z,size=1,yaw=0){
     ox=x;oy=y;oz=z;scale=size;c=cos(yaw);s=sin(yaw);
@@ -365,7 +387,7 @@ const World3D=(()=>{
     m[i++]=(c*vx+s*vz)*d;m[i++]=vy*d;m[i++]=(c*vz-s*vx)*d;
     const color=typeof col==='string'?rgb(col):col;
     m[i++]=color[0];m[i++]=color[1];m[i++]=color[2];
-    m[i++]=0;m[i++]=1;g.size=i;
+    m[i++]=0;m[i++]=1+foreground;g.size=i;
   }
   const ball=(col,x,y,z,w,h=w,d=w,...axis)=>part('ball',col,x,y,z,w,h,d,...axis);
   const box=(col,x,y,z,w,h,d,...axis)=>part('box',col,x,y,z,w,h,d,...axis);
@@ -382,7 +404,7 @@ const World3D=(()=>{
   function petFace(key,coat,y,z,w,h,d,closed){
     part('pet',coat,0,y,z,w,h,d);
     const g=batch.pet;
-    g.data[g.size-2]=masks[key]||0;g.data[g.size-1]=closed?0:1;
+    g.data[g.size-2]=masks[key]||0;g.data[g.size-1]=foreground+(closed?0:1);
   }
   function explorer(r,t){
     const {phase:p,power:v,run,seed}=r,king=r.key==='king';
@@ -787,7 +809,7 @@ const World3D=(()=>{
   const options=el('graphics'),status=el('graphicsStatus');
   function unavailable(){
     failed=true;enabled=false;
-    map.classList.remove('depth');
+    camera.enable(false);map.classList.remove('depth');
     options.querySelector('[value="3d"]').disabled=true;
     status.textContent='Thiết bị không chạy được WebGL 2. Game đã chuyển sang 2D.';
     status.hidden=false;
@@ -801,7 +823,7 @@ const World3D=(()=>{
       try{device??=renderer(canvas);enabled=true;}
       catch(e){console.warn(e.stack);unavailable();return;}
     }else enabled=false;
-    map.classList.toggle('depth',enabled);
+    camera.enable(enabled);map.classList.toggle('depth',enabled);
     buttons();if(previous)previous();
   }
   function init(redraw){
@@ -874,26 +896,30 @@ const World3D=(()=>{
           const g=batch.ground;g.data[g.size-2]=-id;g.data[g.size-1]=param;
         }
       },...layout));
+      const cam=camera.pan(rect,view);
       batch=device.groups;
       for(const item of map.querySelectorAll('.thing:not(.cleared) .meshProp')){
-        const b=item.getBoundingClientRect();
+        const b=camera.bounds(item);
         if(!b.width)continue;
         origin(b.x-view.x+b.width*.5,5,(b.y-view.y+b.height*.90)/sky,b.width/94,-.2);
         prop(item.dataset.mesh,t);
       }
       for(const r of actors){
         if(!r.item.isConnected||r.chase||r.item.parentNode.classList.contains('cleared'))continue;
-        const b=r.ctx.canvas.getBoundingClientRect();
+        const b=camera.bounds(r.ctx.canvas);
         if(!b.width)continue;
         const x=b.x-view.x+b.width/2,z=(b.y-view.y+b.height*.89)/sky;
         const size=b.width/(r.main?102:91);
         const deck=(zone===0||zone===3)&&x>rect.x-view.x+rect.width*(zone===0?.76:.69)
           &&abs(z*sky-(rect.y-view.y+rect.height*.525))<rect.height*.064;
-        origin(x,deck?rect.height*.019:1,z,size,r.angle);
-        model(r,t,palette);
+        // The simulation measures vertical travel in projected map pixels.
+        const yaw=r.main||r.follows?Math.atan2(sin(r.angle)*sky,cos(r.angle)):r.angle;
+        origin(x,deck?rect.height*.019:1,z,size,yaw);
+        foreground=r.main?2:0;
+        try{model(r,t,palette);}finally{foreground=0;}
       }
-      device.flush(w,h,t);
+      device.flush(w,h,t,cam);
     }catch(e){console.warn(e.stack);unavailable();}
   }
-  return {init,draw,sample,hasProp:key=>shapes.has(key),get active(){return enabled;}};
+  return {camera,init,draw,sample,hasProp:key=>shapes.has(key),get active(){return enabled;}};
 })();

@@ -91,6 +91,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
         if(remaining>0)taps.set(key,remaining-dt);
       }
     }
+    if(!target)[ax,ay]=World3D.camera.direction(ax,ay);
     const length=Math.hypot(ax,ay);
     if(target&&path.length===1)speed=Math.min(speed,Math.sqrt(7*length));
     const scale=length?speed/(target?length:Math.max(1,length)):0;
@@ -204,7 +205,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   window.addEventListener('blur',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   map.addEventListener('pointerdown',e=>{
-    if(pointer?.pad||!e.isPrimary||e.button!==0||blocked())return;
+    if(World3D.active||pointer?.pad||!e.isPrimary||e.button!==0||blocked())return;
     ignoreTap=false;
     pointer={id:e.pointerId,sx:e.clientX,sy:e.clientY,drag:false};
   });
@@ -235,7 +236,8 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   map.onclick=e=>{
     if(blocked())return;
     const box=terrain.getBoundingClientRect();
-    walk(100*(e.clientX-box.left)/box.width,100*(e.clientY-box.top)/box.height);
+    const [x,y]=World3D.camera.ground(e.clientX-box.left,e.clientY-box.top);
+    walk(100*x/box.width,100*y/box.height);
   };
   return {stop,reset,place,walk,dist};
 }

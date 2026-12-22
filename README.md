@@ -8,7 +8,7 @@
 
 Chọn **2D** hoặc **3D** ở đầu màn hình. Game ghi nhớ lựa chọn trên trình duyệt này. Đổi chế độ khi đang chơi vẫn giữ vị trí, vật phẩm, tiến độ và vai đang nhập. Liên kết có `view` mở thẳng chế độ đã chỉ định.
 
-Trên thiết bị hỗ trợ WebGL 2, mặc định là 3D. Bản 3D dựng 12 khung cảnh bằng WebGL, từ vườn nhà, nhà ngói, cây ăn quả và cầu gỗ đến làng cổ, chợ và vùng tuyết. Địa hình, mặt nước, công trình, nhân vật và thú cùng nằm trong không gian 3D với góc nhìn cố định từ trên cao. Bản 2D giữ tranh nền gốc. Một số biểu tượng học từ, vật phẩm và hình minh họa truyện vẫn là 2D. Khi WebGL 2 không khả dụng hoặc mất ngữ cảnh đồ họa, game chuyển về 2D. Cả hai chế độ đều có trong bản HTML ngoại tuyến.
+Trên thiết bị hỗ trợ WebGL 2, mặc định là 3D. Bản 3D dựng 12 khung cảnh bằng WebGL, từ vườn nhà, nhà ngói, cây ăn quả và cầu gỗ đến làng cổ, chợ và vùng tuyết. Địa hình, mặt nước, công trình, nhân vật và thú cùng nằm trong không gian 3D với camera bám theo nhân vật. Bản 2D giữ tranh nền gốc. Một số biểu tượng học từ, vật phẩm và hình minh họa truyện vẫn là 2D. Khi WebGL 2 không khả dụng hoặc mất ngữ cảnh đồ họa, game chuyển về 2D. Cả hai chế độ đều có trong bản HTML ngoại tuyến.
 
 ## [Nhập vai trong truyện DHCB](https://www-donghanhcungban-org.github.io/X-gaming/#truyen)
 
@@ -33,7 +33,11 @@ Nhà thám hiểm và các vai thú quay theo hướng di chuyển, giữ hướ
 
 Trên điện thoại, kéo cần tròn bên trái theo hướng muốn đi. Kéo nhẹ để đi chậm, kéo xa để đạt tốc độ đã chọn. Thả tay để dừng. Dùng ngón cái bên phải bấm **Tương tác** để đến vật gần nhất. Hai nút nổi ở hai góc dưới trong bản đồ khi chơi dọc hoặc ngang.
 
-Chạm vào một điểm để đi, chạm đồ vật để tới gần và tương tác, hoặc nhấn giữ rồi kéo trên bản đồ để lái. Đổi giữa **Đi bộ**, **Chạy** và **Lướt** bằng nút tốc độ. Trên máy tính, dùng WASD hoặc phím mũi tên để đi, giữ Shift để tăng tốc, nhấn E để tương tác, nhấn 1–4 để đổi vùng trên đảo. Nhấn **Đi ngay** để tới nhiệm vụ gợi ý. Bé tự do chọn thứ tự và không bị giới hạn thời gian.
+Chạm vào một điểm để đi, chạm đồ vật để tới gần và tương tác, hoặc nhấn giữ rồi kéo trên bản đồ để lái trong bản 2D.
+
+Trong bản **3D**, vuốt ngang để xoay quanh nhân vật, vuốt dọc để đổi độ nghiêng. Chụm hai ngón để thu nhỏ, tách ra để phóng to. Trên máy tính, kéo chuột để xoay và lăn con lăn để thu phóng. Chạm la bàn ở góc trên bên phải để khôi phục góc nhìn ban đầu.
+
+Đổi giữa **Đi bộ**, **Chạy** và **Lướt** bằng nút tốc độ. Trên máy tính, dùng WASD hoặc phím mũi tên để đi, giữ Shift để tăng tốc, nhấn E để tương tác, nhấn 1–4 để đổi vùng trên đảo. Nhấn **Đi ngay** để tới nhiệm vụ gợi ý. Bé tự do chọn thứ tự và không bị giới hạn thời gian.
 
 - **Vườn nhà** có 3 luống, 37 giống cây, suối và bếp. Chọn hạt, múc nước, tưới rồi thu hoạch. Mỗi bình đủ tưới 3 lần. Chạm vào nhà hoặc mở giỏ để làm 8 món. Hái táo rồi làm nước ép là cách nhanh nhất cho ngày đầu.
 - **Đồng cỏ** có mèo, chó, thỏ, vịt, cừu, bò, ngựa, dê, gà và lợn. Chọn thức ăn, chải lông và rủ một bạn đi theo. Một số bạn tặng trứng, sữa hoặc len. Số tim thể hiện số ngày đã chăm sóc.
@@ -83,6 +87,7 @@ Trong **Phân vai**, chọn giọng tiếng Việt và tiếng Anh cho từng va
 
 - [Kho truyện DHCB](https://github.com/www-donghanhcungban-org/dhcb/tree/f0a6c6da5ced89146e3a6dad9c2c56578b6b0552/apps/dhcb/public/data/stories) cung cấp 5.881 dòng song ngữ. Chạy `python sync-stories.py ../dhcb/apps/dhcb/public/data/stories` để dựng `excerpts.js`, `library-text.js` và `actors.js` từ `story-data.js`, `journeys.txt`, `sidepaths.txt` và `cast.txt`. Mỗi dòng phân vai dùng mã truyện, tên vai với giới tính m/f/n, rồi các chỉ số dòng tính từ 0. Vai đầu tiên lấy tên từ nhân vật người chơi. Chạy `python bundle.py` để cập nhật bản gọn.
 - Chạy `node check-paths.cjs` để kiểm tra lời giải. Chạy `python check-cast.py` để thử cả 28 mã và quyền rút gọn với máy chủ giả lập, không gọi TTS thật.
+- Chạy `python check-camera.py` để kiểm tra camera bám theo nhân vật, xoay, thu phóng và chạm sau khi xoay.
 - Chạy `python check-3d.py` trên Chromium có WebGL 2 để thử chuyển chế độ, lưu lựa chọn, cảnh 3D và khôi phục về 2D.
 - Chạy `python check-creatures.py` để kiểm tra khung hình nhân vật, thú đồng hành, đồng cỏ và trò bắt thú trên bản HTML ngoại tuyến.
 - Chạy `python check-pad.py --offline` để thử cần điều khiển và thao tác hai ngón trên Chromium với màn hình dọc và ngang.

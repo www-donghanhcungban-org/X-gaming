@@ -554,7 +554,13 @@ aside{display:flex;flex-direction:column;gap:17px}
   #graphics button{padding:4px 7px}
 }
 #map.depth[data-zone="0"] .thing:is([data-id="plot1"],[data-id="plot2"])::before{display:none}
-#map.depth{background:#8db75a}
+#map.depth{background:#8db75a;overflow:clip;touch-action:none;-webkit-touch-callout:none}
+#resetView{position:absolute;z-index:5;right:9px;top:9px;width:41px;height:41px;padding:0;border-radius:50%;background:#fff9e8f5;color:#21665c;box-shadow:0 2px 5px #34422055;border:2px solid white;touch-action:manipulation}
+#resetView[hidden]{display:none}
+#map.depth #raceClock{right:56px}
+#map.depth #things .thing{touch-action:none}
+#map.depth .thing.nearCamera b{opacity:.24}
+#map.depth .thing.nearCamera:is(:hover,:focus-visible) b{opacity:1}
 #map.depth #world3d{z-index:1}
 #map.depth #terrain,#map.depth #magic{z-index:2}
 #map.depth .meshProp{opacity:0}
