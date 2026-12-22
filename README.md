@@ -1,19 +1,28 @@
-# Đảo Từ Vựng · X-gaming
+# Đảo Từ Vựng · DHCB
 
-[Tải bản chơi ngoại tuyến](https://github.com/www-donghanhcungban-org/X-gaming/raw/refs/heads/main/Dao-Tu-Vung.html) rồi mở tệp HTML trong trình duyệt. Nếu trình duyệt hiển thị mã, dùng Ctrl+S để lưu tệp với đuôi .html. Trong bản mã nguồn có thể mở index.html trực tiếp.
+[Chơi trên GitHub Pages](https://www-donghanhcungban-org.github.io/X-gaming/) · [Tải phiên bản gọn ngoại tuyến](https://github.com/www-donghanhcungban-org/X-gaming/raw/refs/heads/main/Dao-Tu-Vung.html)
 
 ## Đảo Mầm Xanh
 
-Chạm một vật trên bản đồ để nhân vật đi tới và tương tác. Có thể dùng phím mũi tên để đi và E để tương tác với vật gần nhất. Dấu chấm than chỉ nhiệm vụ gợi ý. Không có giới hạn thời gian.
+Chạm vào đồ vật để nhân vật đến gần và tương tác. Nhấn **Đi ngay** để tới nhiệm vụ gợi ý. Có thể dùng phím mũi tên để di chuyển, E để tương tác, 1–4 để đổi vùng. Bé tự do chọn thứ tự và không bị giới hạn thời gian.
 
-1. Hái trái cây, tìm bạn thú và chạm khi bạn ấy chạy qua. Có thể dừng chuyển động để dễ bắt. Bạn thú được thả về rừng.
-2. Chọn luống đất để gieo hạt, múc nước ở suối, quay lại tưới và thu hoạch.
-3. Câu cá, đợi phao báo rồi kéo cần. Cho chó hoặc mèo ăn rồi ghé lại vuốt ve.
-4. Tìm quà, hoàn tất 9 nhiệm vụ rồi về nhà mở quà để sang ngày mới. Ngày trong game do bé tự chuyển. Mỗi ngày đổi một số cây, thú và vật phẩm.
+- **Vườn nhà** có 3 luống, 37 giống cây, suối và bếp. Chọn hạt, múc nước, tưới rồi thu hoạch. Mỗi bình đủ tưới 3 lần. Chạm vào nhà hoặc mở giỏ để làm 8 món. Hái táo rồi làm nước ép là cách nhanh nhất cho ngày đầu.
+- **Đồng cỏ** có mèo, chó, thỏ, vịt, cừu, bò, ngựa, dê, gà và lợn. Chọn thức ăn, chải lông và rủ một bạn đi theo. Một số bạn tặng trứng, sữa hoặc len. Số tim thể hiện số ngày đã chăm sóc.
+- **Rừng tiên** có 16 bạn thú thay phiên, 5 bạn xuất hiện cùng lúc. Chạm vào bạn đang chạy để kết bạn rồi thả về rừng. Nút dừng và chế độ giảm chuyển động giúp bé bắt dễ hơn.
+- **Bờ biển** có cầu câu cá, hải đăng và rương nghe đố. Chờ phao báo rồi kéo cần. Chọn đúng 3 từ trong rương để nhận ngọc trai lần đầu mỗi ngày.
 
-Sổ tay ghi lại 26 mục khám phá từ chương trình DHCB, có nghĩa tiếng Việt, câu mẫu song ngữ và âm thanh tiếng Anh. Bật hoặc tắt tự đọc trong sổ tay. Nút nghe lại hoạt động độc lập với nút hiệu ứng âm thanh. Giọng đọc tổng hợp CMU US SLT tạo qua FFmpeg Flite, có sẵn trong sounds.js. Chạy python voices.py để tạo lại với FFmpeg hỗ trợ Flite. Các nhiệm vụ, từ đã gặp và lựa chọn âm thanh lưu trên thiết bị. Không đồng bộ giữa các trình duyệt.
+Hoàn tất 12 nhiệm vụ và về nhà mở quà để sang ngày tiếp theo. Sao, sổ tay, vật phẩm, cây trong luống và tình bạn được lưu trong trình duyệt nếu thiết bị cho phép. Không cần tài khoản. Nếu xóa dữ liệu trang web hoặc dùng thiết bị khác, tiến độ có thể mất. Bản cập nhật tiếp nhận khóa lưu `dhcb.farm2` của bản trước.
 
-Chọn **Thử thách** để vào phần ôn từ. **Về đảo** quay về trang trại. Chuyến thử thách chưa hoàn thành sẽ bắt đầu lại khi mở lại.
+## Nghe và học
+
+- **Nghe** mở bài 3 từ theo vùng. Bé được nghe lại, nhờ gợi ý và thử lại. Từ chọn sai được đánh dấu cần ôn. Tự trả lời đúng vào lần sau để xóa dấu. Tối đa 5 lượt luyện đầu mỗi ngày được cộng 3 sao mỗi lượt.
+- **Sổ tay** có thẻ từ, nghĩa, câu mẫu song ngữ, IPA và mức CEFR khi có. Có thể tìm không dấu, nghe riêng từ, nghe chậm 0,75× hoặc nghe riêng câu. **Giọng đọc** cho chọn Kore, Aoede, Puck hoặc Charon và bật tắt tự đọc thẻ. Nút loa ở đầu trang chỉ điều khiển hiệu ứng.
+- Chọn **Cùng bố mẹ · Tất cả** để tải từ điển mở rộng và tạo bài nghe từ kết quả lọc. Chủ đề nâng cao có thể chứa từ dành cho người lớn. Đây là lời nhắc cùng học, không có khóa phụ huynh.
+- Bản web dùng tên tệp từ [trình tạo trước MP3 của DHCB](https://github.com/www-donghanhcungban-org/dhcb/blob/main/scripts/seed-pronunciations.ts) và [API phát âm](https://github.com/www-donghanhcungban-org/dhcb/blob/main/apps/server/src/api/subjects/english/pronunciation.ts). Khi nghe, trình duyệt tải một bản MP3 có sẵn từ kho R2 công khai của DHCB theo từ và giọng đã chọn. Không gửi nội dung tìm kiếm tự do, kết quả học hay thông tin tài khoản. Trình phục vụ âm thanh nhận địa chỉ mạng và tên tệp được yêu cầu. Game không gọi API tạo giọng tính lượt, không lưu mã đăng nhập và không ghi âm.
+- Nếu tệp từ vắng mặt, game tải gói dự phòng tương ứng từ GitHub Pages. Có 12.301 từ và 1.558 câu mẫu đọc bằng CMU US SLT. Các câu ngoài bộ này cần giọng Anh ngữ cục bộ. Âm thanh câu của dịch vụ DHCB yêu cầu đăng nhập nên không được sao chép vào game. Dòng dưới thẻ cho biết nguồn phát thực tế.
+- Khi mở bản gọn `Dao-Tu-Vung.html` từ máy, game có toàn bộ văn bản và âm thanh tổng hợp cho các từ dùng trên đảo. Các từ còn lại cần giọng đọc tiếng Anh cài trong máy hoặc kết nối Internet. Để dùng MP3 từ kho DHCB trong bản tải về, vào **Sổ tay → Giọng đọc → Bật kho DHCB**. Lựa chọn bật kho chỉ áp dụng đến khi tải lại trang. Tải toàn bộ mã nguồn và mở `index.html` để dùng mọi gói dự phòng khi ngoại tuyến.
+
+Chọn **Thử thách** để ôn theo chuyến. **Về đảo** quay về trang trại.
 
 ## Thử thách
 
@@ -25,7 +34,7 @@ Thiết kế cho trẻ mới học tiếng Anh, khoảng 6–10 tuổi. Mỗi ch
 
 Bắt được mục tiêu sẽ mở câu hỏi có 3 lựa chọn. Các lượt chẵn dùng câu điền khuyết nếu từ phù hợp với câu mẫu. Chọn bằng chuột, cảm ứng hoặc phím 1–3. Nếu nhầm, bé được gợi ý và thử lại mà không bị trừ sao. Nhấn Enter để tiếp tục sau khi trả lời đúng. Mỗi lượt hoàn thành tặng một sao. Mở sổ tay để xem lại các mục đã sưu tầm trong bộ 56 mục. Cuối chuyến chọn **Cùng ôn lại** để luyện những từ đã cần gợi ý.
 
-Mục **Chọn bài cùng bố mẹ** mở 88 chủ đề luyện dịch hai chiều, bao gồm các chủ đề nâng cao dành cho người lớn lựa chọn. Đây là cách sắp xếp giao diện, không có khóa phụ huynh. Nút nghe từ và câu hiện khi trình duyệt có giọng Anh ngữ cục bộ. Kỷ lục từng chế độ và sổ tay chỉ lưu trong localStorage nếu trình duyệt cho phép. Không cần tài khoản, không gửi dữ liệu người chơi.
+Mục **Chọn bài cùng bố mẹ** mở 88 chủ đề luyện dịch hai chiều, bao gồm các chủ đề nâng cao dành cho người lớn lựa chọn. Đây là cách sắp xếp giao diện, không có khóa phụ huynh. Nút nghe từ và câu dùng chung trình phát với thẻ từ. Kỷ lục từng chế độ và sổ tay chỉ lưu trong localStorage nếu trình duyệt cho phép. Tiến độ không được gửi lên máy chủ.
 
 ## Thiết kế học tập
 
@@ -33,12 +42,13 @@ Người chơi tự chọn mục tiêu, trả lời rồi mới xem cặp câu s
 
 ## Nguồn và kiểm thử
 
-1.498 mục ở phần FOUNDATION_BASE thủ công trong [curriculum.ts](https://github.com/www-donghanhcungban-org/dhcb/blob/main/apps/dhcb/src/data/curriculum.ts), blob d6f6d3ccec958f10444dcce0d407ba52b7f52a90. Xem DHCB-LICENSE.txt. Bỏ phần bảng chữ cái và các bộ CEFR sinh tự động. Đây là bản trích tĩnh.
+1.498 mục ở phần FOUNDATION_BASE thủ công trong [curriculum.ts](https://github.com/www-donghanhcungban-org/dhcb/blob/main/apps/dhcb/src/data/curriculum.ts), blob d6f6d3ccec958f10444dcce0d407ba52b7f52a90. Xem DHCB-LICENSE.txt. Bỏ phần bảng chữ cái và các bộ CEFR sinh tự động. Bổ sung 10 tệp [từ điển DHCB](https://github.com/www-donghanhcungban-org/dhcb/tree/main/apps/dhcb/public/data/dictionary), gồm 12.153 mục. Khi trùng từ tiếng Anh, dùng nghĩa và câu của giáo trình. Sau khi gộp còn 12.301 từ/cụm từ riêng biệt. Dữ liệu là bản trích tĩnh.
 
 - Chạy `python sync.py ../dhcb/apps/dhcb/src/data/curriculum.ts` để cập nhật words.js. Khi thứ tự từ thay đổi, đối chiếu lại biểu tượng trong game.js.
-- Chạy `node check.cjs` để mô phỏng các chuyến đi, ôn tập và kiểm tra cả hai chiều.
-- Với Python Playwright đã cài Chromium, chạy `python test.py` để kiểm tra trình duyệt.
-- Chạy `python bundle.py` để tạo lại bản HTML độc lập sau khi sửa mã hoặc dữ liệu.
+- Chạy `python voices.py ../dhcb/apps/dhcb/public/data/dictionary` sau khi cập nhật từ. Cần Python 3.10+, libflite 2.x và libmp3lame. Tùy chọn `--cache` nhận JSON ánh xạ văn bản sang đường dẫn MP3 cục bộ được phép phân phối. Các gói w chứa tối đa 144 từ và các gói s tối đa 48 câu.
+- Chạy `node check-island.cjs` để kiểm tra nhiệm vụ, chuyển đổi bản lưu và các gói giọng. Chạy `node check.cjs` để mô phỏng các chuyến đi, ôn tập và kiểm tra cả hai chiều.
+- Với Python Playwright đã cài Chromium, chạy `python test.py` và `python playtest.py` để kiểm tra trình duyệt.
+- Chạy `python bundle.py` để tạo lại bản HTML độc lập sau khi sửa mã hoặc dữ liệu. Dùng `python bundle.py --full` để nhúng tất cả gói âm thanh (tệp lớn).
 
 ## Chơi trực tuyến
 

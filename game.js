@@ -48,7 +48,7 @@ function pending(row) {
 let audio, sound = read('sound',false);
 function soundLabel() {
   el('sound').textContent = sound ? '🔊' : '🔇';
-  el('sound').setAttribute('aria-label',sound?'Tắt âm thanh':'Bật âm thanh');
+  el('sound').setAttribute('aria-label',sound?'Tắt hiệu ứng':'Bật hiệu ứng');
 }
 function bells(notes) {
   if (!sound || typeof AudioContext==='undefined') return;
@@ -221,7 +221,7 @@ function album() {
     b.disabled = !found.has(row[0]);
     b.textContent = b.disabled ? '?' : info.icon;
     b.setAttribute('aria-label', b.disabled ? 'Chưa tìm thấy' : row[0]);
-    b.onclick = () => { el('detail').textContent = row.join(' · '); };
+    b.onclick = () => { el('detail').textContent = row.join(' · '); DHCBVoice.say(row[0],'both'); };
     return b;
   }));
 }
@@ -261,26 +261,17 @@ function explore() {
   if (index) el('huntTitle').setAttribute('aria-live','polite');
 }
 
-// Only expose pronunciation when the device has a local English voice.
-if (typeof speechSynthesis !== 'undefined') {
-  const localVoice = () => speechSynthesis.getVoices().find(v => v.localService && /^en(-|_)/i.test(v.lang));
-  const voicesChanged = () => { el('listen').hidden = !localVoice(); };
-  speechSynthesis.addEventListener('voiceschanged', voicesChanged);
-  voicesChanged();
-  el('listen').onclick = () => {
-    const voice = localVoice();
-    if (!voice || !deck[index]) return;
-    speechSynthesis.cancel();
-    const clip = new SpeechSynthesisUtterance(deck[index][0] + '. ' + deck[index][2]);
-    clip.voice = voice;
-    clip.lang = voice.lang;
-    clip.rate = 0.82;
-    speechSynthesis.speak(clip);
-  };
+function quiet() {
+  if (typeof DHCBVoice !== 'undefined') DHCBVoice.stop();
+  el('arcadeVoice').textContent = '';
 }
+el('listen').hidden = false;
+el('listen').onclick = () => {
+  if (deck[index]) DHCBVoice.say(deck[index][0],'both',el('arcadeVoice'));
+};
 
 function advance() {
-  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  quiet();
   if (exploring) explore();
   else question();
 }
@@ -405,6 +396,7 @@ function answer(button) {
 
 el('next').onclick = () => {
   if (!locked || index >= deck.length) return;
+  quiet();
   if (++index < deck.length) return advance();
   record = Math.max(points, record);
   try { localStorage.setItem(key, String(record)); } catch {}
