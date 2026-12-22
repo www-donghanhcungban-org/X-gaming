@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 Path("shots").mkdir(exist_ok=True)
@@ -115,5 +116,47 @@ with sync_playwright() as pw:
     p.get_by_text('Giọng dự phòng', exact=False).wait_for()
     assert p.inner_text('#cardTitle')=='apple'
     assert p.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.startsWith('http'))")
+    p.click('#continue')
+    p.click('#journal')
+    p.click('#chooseVoice')
+    assert p.inner_text('#onlineVoice')=='Bật kho DHCB'
     p.close()
     browser.close()
+
+# Exercise the four public DHCB voice choices with a local copy of the web client.
+# This check uses only the public static MP3s for "water" and "apple".
+if os.getenv('DHCB_AUDIO_CHECK') == '1':
+    import urllib.request, re
+    cdn = re.search(r"const base = '([^']+)'",Path('sounds.js').read_text())[1]
+    for sample in ['water-Kore.mp3','water-Studio-O.mp3','apple-Kore.mp3']:
+        try:
+            with urllib.request.urlopen(cdn+sample,timeout=6) as res:
+                print('Public MP3 sample',sample,res.status,res.headers.get('Content-Type'),len(res.read(512)))
+        except Exception as e:
+            print('Public MP3 sample',sample,str(e)[:130])
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    with ThreadingHTTPServer(('127.0.0.1',0), SimpleHTTPRequestHandler) as server:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            p = browser.new_page(reduced_motion='reduce')
+            p.set_default_timeout(12000)
+            p.on('requestfailed',lambda req: print('Playback error',req.url.split('/')[-1],req.failure) if '/pronunciations/' in req.url else None)
+            p.on('response', lambda res: print("DHCB MP3",res.url.split('/')[-1],res.status)
+                 if '/pronunciations/' in res.url else None)
+            p.goto(f'http://127.0.0.1:{server.server_port}/')
+            p.click('#journal')
+            p.click('#chooseVoice')
+            for voice in ['Puck','Charon','Aoede','Kore']:
+                p.locator('button',has_text=voice).click()
+                p.wait_for_function("() => /DHCB|dự phòng|trên máy|Chạm/.test(document.getElementById('voiceStatus').textContent)")
+                print('Voice water',voice,p.inner_text('#voiceStatus'))
+            p.click('#dismiss')
+            p.click('#go')
+            p.locator('#cardTitle',has_text='apple').wait_for()
+            p.wait_for_function("() => /DHCB|dự phòng|trên máy|Chạm/.test(document.getElementById('voiceStatus')?.textContent)")
+            print('Voice apple',p.inner_text('#voiceStatus'))
+            p.screenshot(path='shots/online.jpg',quality=85)
+            browser.close()
+        server.shutdown()

@@ -20,7 +20,7 @@ Hoàn tất 12 nhiệm vụ và về nhà mở quà để sang ngày tiếp theo
 - Chọn **Cùng bố mẹ · Tất cả** để tải từ điển mở rộng và tạo bài nghe từ kết quả lọc. Chủ đề nâng cao có thể chứa từ dành cho người lớn. Đây là lời nhắc cùng học, không có khóa phụ huynh.
 - Bản web dùng tên tệp từ [trình tạo trước MP3 của DHCB](https://github.com/www-donghanhcungban-org/dhcb/blob/main/scripts/seed-pronunciations.ts) và [API phát âm](https://github.com/www-donghanhcungban-org/dhcb/blob/main/apps/server/src/api/subjects/english/pronunciation.ts). Khi nghe, trình duyệt tải một bản MP3 có sẵn từ kho R2 công khai của DHCB theo từ và giọng đã chọn. Không gửi nội dung tìm kiếm tự do, kết quả học hay thông tin tài khoản. Trình phục vụ âm thanh nhận địa chỉ mạng và tên tệp được yêu cầu. Game không gọi API tạo giọng tính lượt, không lưu mã đăng nhập và không ghi âm.
 - Nếu tệp từ vắng mặt, game tải gói dự phòng tương ứng từ GitHub Pages. Có 12.301 từ và 1.558 câu mẫu đọc bằng CMU US SLT. Các câu ngoài bộ này cần giọng Anh ngữ cục bộ. Âm thanh câu của dịch vụ DHCB yêu cầu đăng nhập nên không được sao chép vào game. Dòng dưới thẻ cho biết nguồn phát thực tế.
-- Khi mở bản gọn `Dao-Tu-Vung.html` từ máy, game có toàn bộ văn bản và âm thanh tổng hợp cho các từ dùng trên đảo. Các từ còn lại cần giọng đọc tiếng Anh cài trong máy. Tải toàn bộ mã nguồn và mở `index.html` để dùng mọi gói dự phòng khi ngoại tuyến.
+- Khi mở bản gọn `Dao-Tu-Vung.html` từ máy, game có toàn bộ văn bản và âm thanh tổng hợp cho các từ dùng trên đảo. Các từ còn lại cần giọng đọc tiếng Anh cài trong máy hoặc kết nối Internet. Để dùng MP3 từ kho DHCB trong bản tải về, vào **Sổ tay → Giọng đọc → Bật kho DHCB**. Lựa chọn bật kho chỉ áp dụng đến khi tải lại trang. Tải toàn bộ mã nguồn và mở `index.html` để dùng mọi gói dự phòng khi ngoại tuyến.
 
 Chọn **Thử thách** để ôn theo chuyến. **Về đảo** quay về trang trại.
 
@@ -34,7 +34,7 @@ Thiết kế cho trẻ mới học tiếng Anh, khoảng 6–10 tuổi. Mỗi ch
 
 Bắt được mục tiêu sẽ mở câu hỏi có 3 lựa chọn. Các lượt chẵn dùng câu điền khuyết nếu từ phù hợp với câu mẫu. Chọn bằng chuột, cảm ứng hoặc phím 1–3. Nếu nhầm, bé được gợi ý và thử lại mà không bị trừ sao. Nhấn Enter để tiếp tục sau khi trả lời đúng. Mỗi lượt hoàn thành tặng một sao. Mở sổ tay để xem lại các mục đã sưu tầm trong bộ 56 mục. Cuối chuyến chọn **Cùng ôn lại** để luyện những từ đã cần gợi ý.
 
-Mục **Chọn bài cùng bố mẹ** mở 88 chủ đề luyện dịch hai chiều, bao gồm các chủ đề nâng cao dành cho người lớn lựa chọn. Đây là cách sắp xếp giao diện, không có khóa phụ huynh. Nút nghe từ và câu dùng chung trình phát với thẻ từ. Kỷ lục từng chế độ và sổ tay chỉ lưu trong localStorage nếu trình duyệt cho phép. Không cần tài khoản, không gửi dữ liệu người chơi.
+Mục **Chọn bài cùng bố mẹ** mở 88 chủ đề luyện dịch hai chiều, bao gồm các chủ đề nâng cao dành cho người lớn lựa chọn. Đây là cách sắp xếp giao diện, không có khóa phụ huynh. Nút nghe từ và câu dùng chung trình phát với thẻ từ. Kỷ lục từng chế độ và sổ tay chỉ lưu trong localStorage nếu trình duyệt cho phép. Tiến độ không được gửi lên máy chủ.
 
 ## Thiết kế học tập
 

@@ -25,6 +25,7 @@ const ctx=vm.createContext({document:{createElement:()=>new Node(),getElementByI
 const run=src=>vm.runInContext(src,ctx);
 for(const f of ['words.js','lexicon.js','sounds.js','family.js'])run(readFile(f));
 const voices=run('DHCBVoice');
+const originalSay=voices.say;
 voices.say=()=>{};
 const start=()=>{
   const entry=readFile('island.js').replace('render();place();\n})();','render();place();\nreturn {crops,regional,recipes,produce,s,change,animal,plant,render,water,pick,care:animal,lesson,home,goals};\n})();');
@@ -83,4 +84,36 @@ console.log('Passed full day, saved inventory, '+crops.length+' crops, 10 pets, 
   }
   assert.match(voices.urls('Water','Kore')[0],/\/pronunciations\/water-Kore.mp3$/);
   console.log('Checked 12,301 word clips and 1,558 example clips.');
+  // The player must distinguish a real stream from its local fallback in the UI.
+  ctx.navigator={onLine:true};
+  const requests=[];
+  let blocked=false;
+  ctx.Audio=class {
+    pause(){} removeAttribute(){} load(){}
+    play(){
+      requests.push(this.src.slice(0,120));
+      if(blocked&&this.src.startsWith('https:'))return Promise.reject(new Error('403'));
+      this.onplaying();
+      this.onended();
+      return Promise.resolve();
+    }
+  };
+  const msg={};
+  voices.online(true);
+  for(const voice of Object.keys(voices.voices)){
+    voices.choose(voice);
+    await originalSay('water','word',msg);
+    assert.equal(msg.textContent,'DHCB · '+voice);
+    assert(requests.at(-1).endsWith('/water-'+voice+'.mp3'));
+  }
+  blocked=true;
+  await originalSay('apple','word',msg);
+  assert.equal(msg.textContent,'Giọng dự phòng · CMU');
+  assert(requests.at(-1).startsWith('data:audio/'));
+  voices.online(false);
+  const before=requests.length;
+  await originalSay('apple','both',msg);
+  assert.equal(requests.length,before+2);
+  assert(requests.slice(before).every(url=>url.startsWith('data:audio/')));
+  console.log('Passed simulated playback, network failures and offline mode.');
 })()
