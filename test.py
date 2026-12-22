@@ -7,6 +7,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(Path('index.html').resolve().as_uri())
+    page.click("#quests")
     page.set_default_timeout(2500)
     page.locator("#spots button").first.click()
     assert page.evaluate("""() => Object.values(courses).every(([,rows]) =>
@@ -15,8 +16,15 @@ with sync_playwright() as pw:
           .map(r=>r[1-d]).filter(x=>x!==row[1-d])).size>=3)))""")
     for i in range(5):
         if i: page.locator("#spots button").nth(i%3).click()
-        lane = page.locator('#target').evaluate('(e)=>parseInt(e.style.left)')
-        page.locator('#lanes button').nth((lane-18)//32).click()
+        if i%3 == 0:
+            icon = page.locator('#target').inner_text().split()[-1]
+            page.locator(f'#lanes button[data-token="{icon}"]').click()
+        elif i%3 == 1:
+            lane = page.locator('#target').evaluate('(e)=>parseInt(e.style.left)')
+            page.locator('#lanes button').nth((lane-18)//32).click()
+        else:
+            for token in '①②③':
+                page.locator(f'#lanes button[data-token="{token}"]').click()
         page.locator('#answers button').first.wait_for()
         assert page.locator('#answers button').count()==3
         target='false' if i==2 else 'true'
@@ -30,6 +38,7 @@ with sync_playwright() as pw:
     page.click('#next')
     assert '1 sao · 0 từ' in page.inner_text('#total') and not page.is_visible('#retry')
     page.reload()
+    page.click("#quests")
     assert page.inner_text('#best')!='Kỷ lục 0'
     page.set_viewport_size({'width':360,'height':760})
     page.select_option('#mode',index=1)

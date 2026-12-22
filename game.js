@@ -93,31 +93,82 @@ function chase(row, finish) {
   let goal = Math.floor(Math.random()*3);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const place = n => (18 + n*32) + '%';
-  const instructions = animal ? 'Đưa vợt đến chỗ bạn thú!' : fruit ? 'Đặt giỏ dưới quả rơi!' : 'Hứng hình bằng chiếc túi!';
+
   el('spots').hidden = true;
   area.hidden = false;
-  el('huntTitle').textContent = places[id][1]+' · '+instructions;
-  el('guide').textContent = 'Chạm một ô hoặc nhấn 1, 2, 3. Hụt rồi thì thử lại nhé!';
+
+
   critter.textContent = icon;
-  tool.textContent = animal ? '🥅' : fruit ? '🧺' : '🎒';
+  tool.textContent = fruit ? '🧺' : '';
   tool.style.left = '50%';
   critter.style.left = place(goal);
   critter.style.top = '16%';
   const lanes = [...el('lanes').children];
+  const order = shuffle([0,1,2]);
+  let step = 0;
+  const animals = shuffle(courses.animals[1].filter(r => r!==row)).slice(0,2);
+  animals.splice(goal,0,row);
+  const tokens = animal ? animals.map(r => wildlife.get(r).icon) :
+    fruit ? ['','',''] : order.map(n => ['①','②','③'][n]);
+  function complete() {
+    if (!active) return;
+    stopHunt();
+    bells([659,988]);
+    finish();
+  }
   function move(i) {
     if (!active) return;
-    lane = i;
-    tool.style.left = place(i);
-    lanes.forEach((b,n) => b.className = n===i ? 'chosen' : '');
+    if (animal) {
+      if (i===goal) return complete();
+      lanes[i].dataset.token='🌱';
+      el('guide').textContent='Bạn ấy trốn ở bụi khác. Tìm hình '+icon+' nhé!';
+      return;
+    }
+    if (!fruit) {
+      if (order[i]!==step) {
+        el('guide').textContent='Tìm ngôi sao số '+(step+1)+' nhé!';
+        return;
+      }
+      lanes[i].className='chosen';
+      lanes[i].dataset.token='⭐';
+      bells([523+step*132]);
+      if (++step===3) return complete();
+      el('guide').textContent='Tuyệt! Tiếp theo là số '+(step+1)+'.';
+      return;
+    }
+    lane=i;
+    tool.style.left=place(i);
+    lanes.forEach((b,n)=>b.className=n===i?'chosen':'');
+    if(reduced) {
+      if(lane===goal) complete();
+      else el('guide').textContent='Đặt giỏ ngay dưới '+icon+' nhé!';
+    }
   }
   function keydown(e) {
-    if (e.target.tagName === 'SELECT') return;
+    if (e.target.tagName==='SELECT'||e.repeat) return;
     if (/^[123]$/.test(e.key)) move(+e.key-1);
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
-      move(Math.max(0, Math.min(2,(lane<0?1:lane)+(e.key==='ArrowLeft'?-1:1))));
+    if (fruit && (e.key==='ArrowLeft'||e.key==='ArrowRight'))
+      move(Math.max(0,Math.min(2,(lane<0?1:lane)+(e.key==='ArrowLeft'?-1:1))));
   }
-  lanes.forEach((b,i) => { b.className=''; b.onclick = () => move(i); });
-  lanes[1].focus({preventScroll:true});
+  lanes.forEach((b,i)=>{
+    b.className='';
+    b.dataset.token=tokens[i];
+    b.style.cssText='--altitude:'+[24,43,18][i]+'%';
+    b.setAttribute('aria-label',['Trái','Giữa','Phải'][i]+' '+tokens[i]);
+    b.onclick=()=>move(i);
+  });
+  if (!fruit) {
+    critter.style.left='50%';
+    critter.style.top='13%';
+    critter.textContent=animal?'🔎 '+icon:'✨ '+icon;
+    el('huntTitle').textContent=animal?'Tìm bạn thú giống hình trên!':'Thắp sáng đồi trăng!';
+    el('guide').textContent=animal?'Chạm đúng bạn thú đang trốn trong bụi cây.':'Chạm các vòng sáng theo thứ tự ① → ② → ③.';
+  } else {
+    el('huntTitle').textContent='Hứng '+icon+' vào giỏ!';
+    el('guide').textContent='Chạm bên dưới món đang rơi hoặc dùng phím ← →.';
+    tool.style.left=place(1);
+    if (!reduced && goal===1) { goal = Math.random()<.5?0:2; critter.style.left=place(goal); }
+  }
   document.addEventListener('keydown',keydown);
   stopHunt = () => {
     active = false;
@@ -126,21 +177,21 @@ function chase(row, finish) {
     area.hidden = true;
     el('spots').hidden = false;
   };
+  if (!fruit || reduced) return;
   function tick(t) {
     if (!active) return;
-    elapsed += previous ? Math.min(60,t-previous) : 0;
-    previous = t;
-    const progress = Math.min(1,elapsed/2600);
-    critter.style.top = (reduced ? 44 : 16+progress*54-(animal?10*Math.abs(Math.sin(progress*9)):0))+'%';
-    if (lane===goal && (reduced || progress>=0.88)) {
-      stopHunt();
-      finish();
-      return;
-    }
-    if (progress===1 && !reduced) {
+    elapsed+=previous?Math.min(60,t-previous):0;
+    previous=t;
+    const progress=Math.min(1,elapsed/2200);
+    critter.style.top=(12+62*progress*progress)+'%';
+    if (lane===goal && progress>=.92) return complete();
+    if (progress===1) {
       elapsed=0;
-      goal = (goal + 1 + Math.floor(Math.random()*2))%3;
+      lane=-1;
+      goal=(goal+1+Math.floor(Math.random()*2))%3;
       critter.style.left=place(goal);
+      el('guide').textContent='Sắp được rồi! Chạm vào làn có '+icon+' nhé!';
+      lanes.forEach(b=>b.className='');
     }
     frame=requestAnimationFrame(tick);
   }
@@ -207,7 +258,7 @@ function explore() {
     });
     return button;
   }));
-  el('spots').firstChild.focus({preventScroll:true});
+  if (index) el('huntTitle').setAttribute('aria-live','polite');
 }
 
 // Only expose pronunciation when the device has a local English voice.
@@ -308,7 +359,7 @@ function question() {
     button.onclick = () => answer(button);
     return button;
   }));
-  if (index) el('answers').firstChild.focus({preventScroll:true});
+
 }
 
 function answer(button) {
@@ -320,7 +371,9 @@ function answer(button) {
     if (!missed.includes(current)) missed.push(current);
     button.disabled = true;
     button.className = 'wrong';
-    el('hint').textContent = 'Thử lại nhé! ' + current[0] + ' · ' + current[1];
+    const left = [...el('answers').children].filter(b=>!b.disabled);
+    el('hint').textContent = left.length===2 ?
+      'Còn hai lựa chọn. Thử lại nhé!' : 'Cùng nhớ nào! ' + current[0] + ' · ' + current[1];
     return;
   }
   locked = true;
@@ -402,7 +455,7 @@ topic.value = 'island';
 topic.onchange = mode.onchange = el('again').onclick = () => voyage();
 el('retry').onclick = () => voyage(missed);
 document.addEventListener('keydown', event => {
-  if (event.repeat || event.target.tagName === 'SELECT' || event.altKey ||
+  if (el('arcade').hidden || event.repeat || event.target.tagName === 'SELECT' || event.altKey ||
       event.ctrlKey || event.metaKey || el('play').hidden || locked) return;
   if (/^[1-3]$/.test(event.key)) el('answers').children[Number(event.key) - 1].click();
 });

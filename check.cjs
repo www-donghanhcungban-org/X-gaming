@@ -49,6 +49,9 @@ for (let j=0;j<20;j++) {
     assert(!nodes.field.hidden);
     nodes.spots.children[j%3].onclick();
     assert(!nodes.arena.hidden);
+    if(j%3===0) nodes.lanes.children.find(b=>nodes.target.textContent.endsWith(b.dataset.token)).onclick();
+    if(j%3===2) for(const token of '①②③') nodes.lanes.children.find(b=>b.dataset.token===token).onclick();
+    if(j%3===1 && reduced) nodes.lanes.children[['18%','50%','82%'].indexOf(nodes.target.style.left)].onclick();
     for(let t=1;tick && t<7000;t+=50){
       if(t>2700 || reduced) nodes.lanes.children[['18%','50%','82%'].indexOf(nodes.target.style.left)].onclick();
       tick(t);
