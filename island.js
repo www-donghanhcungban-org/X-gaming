@@ -447,6 +447,8 @@
         const label=!p?'Trồng cây':p.ready?'Thu hoạch':'Tưới cây';
         put('plot'+i,16+i*23,84,!p?'seed':p.ready?p.word:'seedling',label,()=>plant(i),aim===action);
       });
+      const visitor=cycle(['dog','rabbit','duck','cat']);
+      if(visitor!==s.friend)put('visitor',68,56,visitor,'Bạn nhỏ',()=>animal(visitor),false,true);
       put('fishLocal',86,83,'fishing','Câu cá',fishing,false);
     }else if(s.zone===1){
       pets.forEach((pet,i)=>{
@@ -482,12 +484,16 @@
     close();s.zone=area;x=45;y=55;saveIt();render();place();
     if(!reduced)map.animate([{opacity:.55,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:300});
   }
-  function place(){hero.style.left=x+'%';hero.style.top=y+'%';}
+  function place(){
+    hero.style.left=x+'%';hero.style.top=y+'%';
+    $('escort').style.left=x<19?'92%':'-52%';
+  }
   function stopWalk(){cancelAnimationFrame(walking);hero.className='';}
   function approach(o){
-    let a=o.a,b=o.b>60?o.b-13:o.b+12;
-    if(s.zone===0&&a>74){a=76;b=o.b>60?66:42;}
-    if(s.zone===3&&a>72){a=72;b=o.b>65?76:55;}
+    let a=o.a,b=o.b>60?o.b-13:Math.max(54,o.b+21);
+    if(o.id==='visitor'){a=53;b=58;}
+    if(s.zone===0&&a>74){a=75;b=o.b>60?68:44;}
+    if(s.zone===3&&a>72){a=71;b=o.b>65?76:55;}
     walk(a,b,o.fn);
   }
   function walk(a,b,after){
