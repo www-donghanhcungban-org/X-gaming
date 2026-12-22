@@ -24,6 +24,7 @@ with sync_playwright() as pw:
         report("listen")
         done()
         step()
+        p.locator('[data-word="carrot"]').wait_for()
         assert p.locator('[data-word]').count()==37
         p.click('[data-word="carrot"]')
         done()
@@ -105,5 +106,14 @@ with sync_playwright() as pw:
         p.click('#home')
         assert 'Ngày 2' in p.inner_text('#rank')
         p.close()
-    browser.close()
 
+    # Smoke-test the compact edition as a genuine stand-alone file.
+    p = browser.new_page(viewport=dict(width=360,height=720), reduced_motion='reduce')
+    p.set_default_timeout(5000)
+    p.goto(Path('Dao-Tu-Vung.html').resolve().as_uri())
+    p.click('#go')
+    p.get_by_text('Giọng dự phòng', exact=False).wait_for()
+    assert p.inner_text('#cardTitle')=='apple'
+    assert p.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.startsWith('http'))")
+    p.close()
+    browser.close()
