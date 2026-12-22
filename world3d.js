@@ -15,6 +15,8 @@ const World3D=(()=>{
     layout(location=6) in vec3 color;
     uniform vec2 extent;
     uniform bool lightPass;
+    uniform highp int style;
+    out vec3 localPoint;
     out vec3 N;
     out vec3 albedo;
     out vec3 world;
@@ -29,12 +31,21 @@ const World3D=(()=>{
         gl_Position=vec4((ground/extent*2.-1.)*vec2(1,-1),-world.y/640.,1.);
       }
       N=m*(normal/vec3(dot(axisX,axisX),dot(axisY,axisY),dot(axisZ,axisZ)));
+      localPoint=position;
+      if(style==3){
+        vec3 n=normalize(N);
+        vec2 edge=vec2(n.x,n.y*view.z-n.z*view.y);
+        float width=clamp(length(axisX)*.135,.38,1.55);
+        gl_Position.xy+=edge*width*2./extent;
+      }
       albedo=color;
     }`;
   const fragment=`#version 300 es
     precision highp float;
     in vec3 N;
     in vec3 albedo;
+    in vec3 localPoint;
+    uniform highp int style;
     in vec3 world;
     out vec4 result;
     uniform vec4 field;
@@ -52,8 +63,48 @@ const World3D=(()=>{
       return .25*(texture(sun,vec3(uv+d,z))+texture(sun,vec3(uv-d,z))
         +texture(sun,vec3(uv+vec2(d.x,-d.y),z))+texture(sun,vec3(uv+vec2(-d.x,d.y),z)));
     }
+    // Draw facial features in local coordinates so that the ink follows
+    // the curvature of the head, including profile views and blinking.
+    float spot(vec2 p,vec2 size){
+      float d=length(p/size);
+      float aa=max(.025,fwidth(d)*.65);
+      return 1.-smoothstep(1.-aa,1.+aa,d);
+    }
+    vec3 portrait(vec3 surface){
+      vec3 q=normalize(localPoint);
+      if(q.z<.12)return surface;
+      vec2 f=vec2(atan(q.x,q.z),asin(clamp(q.y,-1.,1.)))*24.;
+      vec2 p=vec2(abs(f.x),f.y);
+      vec3 ink=vec3(.18,.068,.085);
+      vec3 skin=mix(surface,vec3(1.,.827,.654),.68);
+      vec2 cheek=(p-vec2(16.,-.4))/vec2(5.6,3.);
+      skin=mix(skin,vec3(1.,.395,.35),.66*exp(-dot(cheek,cheek)));
+      skin=mix(skin,vec3(.81,.37,.22),.65*spot(p-vec2(15.,.4),vec2(.6,.62)));
+      skin=mix(skin,vec3(1.,.93,.74),spot(p-vec2(18.,.1),vec2(1.4,.62)));
+      vec2 e=p-vec2(10.4,6.);
+      float blink=smoothstep(.02,.099,abs(mod(time+1.93,4.2)-.11));
+      float arch=e.y-1.3+.08*e.x*e.x;
+      vec3 open=mix(skin,ink,spot(e-vec2(0.,.55),vec2(5.55,7.2)));
+      open=mix(open,vec3(1.,.985,.94),spot(e+vec2(0.,.48),vec2(5.1,6.4)));
+      vec2 iris=e+vec2(.6,.05);
+      vec3 brown=mix(vec3(.89,.425,.12),ink,smoothstep(-5.5,.9,iris.y));
+      open=mix(open,brown,spot(iris,vec2(4.45,5.97)));
+      open=mix(open,ink,spot(iris-vec2(.05,1.),vec2(3.55,4.45)));
+      vec2 gleam=vec2(iris.x*sign(f.x),iris.y);
+      open=mix(open,vec3(1.),spot(gleam-vec2(-1.6,2.85),vec2(1.75,1.94)));
+      open=mix(open,vec3(1.,.936,.765),spot(gleam-vec2(1.75,-2.6),vec2(.92,1.1)));
+      vec3 closed=mix(skin,ink,spot(vec2(e.x,arch),vec2(5.35,1.12)));
+      skin=mix(closed,open,blink);
+      skin=mix(skin,vec3(.76,.33,.21),.58*spot(p-vec2(0.,1.2),vec2(1.12,.74)));
+      vec2 m=vec2(f.x,f.y+3.3-.038*f.x*f.x);
+      float smile=spot(m,vec2(5.45,3.6));
+      vec3 mouth=mix(ink,vec3(.97,.345,.32),spot(m+vec2(0.,2.6),vec2(3.7,1.65)));
+      mouth=mix(mouth,vec3(1.,.98,.9),spot(m-vec2(0.,2.7),vec2(4.4,.68)));
+      return mix(skin,mouth,smile);
+    }
     float hash(vec2 p){return fract(sin(dot(p,vec2(41.33,19.81)))*413.73);}
     void main(){
+      if(style==3){result=vec4(.205,.089,.086,1.);return;}
       if(albedo.r<0.){
         vec2 p=(vec2(world.x,world.z*.53)-field.xy)/field.zw;
         float trail=abs(p.y-.535-.021*sin(p.x*7.));
@@ -78,6 +129,14 @@ const World3D=(()=>{
       float d=dot(n,light);
       float rim=pow(1.-clamp(dot(n,view),0.,1.),3.);
       float shine=pow(max(0.,dot(n,normalize(light+view))),27.);
+      if(style!=0){
+        float band=.26*smoothstep(-.35,-.27,d)+.19*smoothstep(.42,.5,d);
+        vec3 cel=albedo*(vec3(.62,.53,.55)+band);
+        cel+=vec3(.12,.052,.021)*smoothstep(.8,.91,d);
+        cel+=vec3(.24,.155,.065)*smoothstep(.66,.93,1.-dot(n,view))*max(n.y,0.);
+        if(style==2)cel=portrait(cel);
+        result=vec4(cel,1.);return;
+      }
       vec3 base=albedo*(vec3(.59,.56,.63)+vec3(.48,.46,.39)*smoothstep(-.45,.85,d)+.08*n.y);
       base+=vec3(1.,.88,.66)*(.15*shine+.13*rim*max(0.,n.y));
       base*=mix(vec3(.74,.77,.85),vec3(1.),occlusion(world));
@@ -102,7 +161,7 @@ const World3D=(()=>{
         for(const k of [0,1,2,0,2,3])idx.push(start+k);
       }
     }else{
-      const count=kind==='ball'?16:kind==='detail'?8:12,rows=kind==='ball'?10:kind==='detail'?6:2;
+      const count=kind==='face'?48:kind==='ink'?28:kind==='ball'?16:kind==='detail'?8:12,rows=kind==='face'?32:kind==='ink'?18:kind==='ball'?10:kind==='detail'?6:2;
       for(let j=0;j<=rows;j++)for(let i=0;i<count;i++){
         const a=i*TAU/count,b=PI*(j/rows-.5);
         const x=cos(a),z=sin(a);
@@ -152,9 +211,9 @@ const World3D=(()=>{
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
     const loc=name=>gl.getUniformLocation(prog,name);
-    const uniforms=Object.fromEntries(['extent','time','field','river','turf'].map(n=>[n,loc(n)]));
+    const uniforms=Object.fromEntries(['extent','time','field','river','turf','style'].map(n=>[n,loc(n)]));
     const groups={};
-    for(const kind of ['box','cone','ball','detail']){
+    for(const kind of ['box','cone','ball','detail','ink','face']){
       const {v,idx}=geometry(kind);
       const vao=gl.createVertexArray();gl.bindVertexArray(vao);
       function buffer(type,data,usage){
@@ -166,10 +225,10 @@ const World3D=(()=>{
         gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,stride,offset);
       };
       attr(0,24,0);attr(1,24,12);
-      const data=new Float32Array(15*4096);
+      const data=new Float32Array(15*(kind==='face'?4:kind==='ink'?384:4096));
       const instance=buffer(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
       for(let i=0;i<5;i++){attr(i+2,60,i*12);gl.vertexAttribDivisor(i+2,1);}
-      groups[kind]={data,instance,vao,indices:idx.length,size:0};
+      groups[kind]={data,instance,vao,indices:idx.length,size:0,style:kind==='face'?2:kind==='ink'?1:0};
     }
     function flush(w,h,field,t,river,turf){
       gl.bindFramebuffer(gl.FRAMEBUFFER,depth);
@@ -188,13 +247,20 @@ const World3D=(()=>{
       for(const g of Object.values(groups)){
         if(!g.size)continue;
         gl.bindVertexArray(g.vao);
+        gl.uniform1i(uniforms.style,g.style);
         gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/15);
+        if(g.style){
+          gl.uniform1i(uniforms.style,3);
+          gl.cullFace(gl.FRONT);
+          gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/15);
+          gl.cullFace(gl.BACK);
+        }
         g.size=0;
       }
     }
     return {groups,flush};
   }
-  let batch,ox,oy,oz,scale,c,s;
+  let batch,ox,oy,oz,scale,c,s,inking=false;
   function origin(x,y,z,size=1,yaw=0){
     ox=x;oy=y;oz=z;scale=size;c=cos(yaw);s=sin(yaw);
   }
@@ -202,6 +268,7 @@ const World3D=(()=>{
   // between the two joints; the inverse scale in the shader keeps normals correct.
   function part(kind,col,x,y,z,w,h,d,ax=0,ay=1,az=0){
     // Small details use a simpler sphere, particularly the blades and flowers.
+    if(inking&&kind==='ball')kind='ink';
     const g=batch[kind==='ball'&&max(w,h,d)*scale<6?'detail':kind],m=g.data;
     let i=g.size;
     const l=hypot(ax,ay,az)||1;ax/=l;ay/=l;az/=l;
@@ -237,59 +304,83 @@ const World3D=(()=>{
     const swing=cos(p)*v,bounce=v*(2.3+3*run)*sin(p)**2;
     const lean=v*(4+run*7),sway=1.8*v*sin(p)+(r.bank||0)*v*5,hip=31+bounce;
     const chest=hip+14+sin(t*2.8+seed)*.7*(1-v);
-    const blue=king?'#8148ae':'#2075be',cuff='#60b3dc',leather='#884327';
+    const blue=king?'#8148ae':'#ff638e',cuff='#ffb1b9',leather='#fff7e9';
     const air=max(0,run*abs(sin(p))-.75)*v*13;
-    const blink=(t+seed)%4.1<.12;
     for(const i of sides){
       const q=p+(i<0?PI:0);
       const reach=cos(q)*v*(13+run*7);
       const lift=max(0,-sin(q))*v*(8+run*9)+air;
       const heel=[i*8.6,6+lift,reach];
       const knee=[i*9,hip-12+lift*.53,reach*.46+4+lift*.66];
-      link(blue,[i*8+sway,hip+3,0],knee,7.7);
-      link(leather,knee,heel,5.6);
-      ball(cuff,...knee,7.8,3.4,7.4);
+      link('#117780',[i*8+sway,hip+3,0],knee,6.1);
+      link(leather,knee,heel,4.9);
+      ball('#ffe9ce',...knee,5.8,3.1,5.8);
       const toe=reach+3;
-      ball('#452922',i*8.6,3+lift,toe,7.7,3,10.4);
-      ball('#ad552a',i*8.6,6+lift,toe,7.5,5.8,10.5);
-      ball('#e38a47',i*8.6,9.6+lift,toe+3,5,1.2,4.1);
+      ball('#57263e',i*8.6,3+lift,toe,7.7,3,10.4);
+      ball('#d93260',i*8.6,6+lift,toe,7.5,5.8,10.5);
+      ball('#ff81a1',i*8.6,9.6+lift,toe+3,5,1.2,4.1);
+      ball('#fff4d4',i*8.6,10.5+lift,toe+4,4.4,1,1);
     }
-    ball(blue,sway,hip+2,0,16,11,12);
-    ball(cream,sway,chest,lean*.6,17,16,12,0,1,lean*.025);
+    cone('#158c98',sway,hip+9,0,22,16,18);
+    ball('#085164',sway,hip-5,0,22,2.6,18);
+    for(let j=0;j<12;j++){
+      const b=j*TAU/12;
+      ball(j%2?'#179699':'#26b9b2',sway+16*sin(b),hip+1+sin(p+b)*v,13*cos(b),4.5,7,3.1,-.38*sin(b),1,-.38*cos(b));
+    }
+    ball(blue,sway,chest,lean*.6,15,14,12,0,1,lean*.025);
     ball(blue,sway,chest-6,lean*.6+7,13,10,7);
     ball('#6b3426',sway,chest,lean*.45-12,16,16,8);
     ball('#bd6b2f',sway,chest+2,lean*.45-15,15,14,7);
     ball('#ef9941',sway,chest+5,lean*.45-19,14,7,4);
-    box(gold,sway,chest+1,lean*.45-23,2.7,3,1);
+    ball('#63321f',sway,chest-2,lean*.45-22,4.1,7,2);
+    ball(gold,sway,chest+1,lean*.45-24,3.4,3.4,1.5);
     for(const i of sides){
       const x=i*9+sway;
-      link(blue,[x,chest+11,lean+5],[x,chest-5,lean*.6+11],3);
+      link('#b34349',[x,chest+11,lean+5],[x,chest-5,lean*.6+11],1.65);
       ball(gold,x,chest-4,lean*.6+13,2.2);
       const stride=-swing*i,shoulder=[sway+i*15,chest+6,lean+stride*2];
       const elbow=[sway+i*20,chest-5+abs(stride)*4,lean+stride*12-4];
       const hand=[sway+i*(20-abs(stride)*4),chest-13+v*(4+run*7)+stride*7,lean+stride*17+4];
-      link(cream,shoulder,elbow,6.8);link(skin,elbow,hand,4.6);
+      link(blue,shoulder,elbow,6.5);link(skin,elbow,hand,4.3);ball(cream,...elbow,6.25,4.5,6.25);
       ball(skin,...hand,5.8,6,5.8);ball(skin,hand[0]-i*4,hand[1]+2,hand[2]+2,2.6);
     }
     const neck=chest+11;
-    ball('#d93121',sway,neck,lean,18,5,16);
-    link('#f64b22',[-10,neck,-6],[-22,neck-3+sin(t*7)*2,-14-12*v],4);
-    const x=sway*1.24,y=neck+18,z=lean+2;
-    ball('#56241a',x,y+1,z-3,25,23,23);
-    ball(skin,x,y,z+4,23,21,21);
-    ball(chestnut,x,y+14,z+3,24,10,21);
+    for(const i of sides){
+      ball(cream,sway+i*7,neck-6,lean+10,8,5,5,i*.3,1,0);
+    }
+    ball('#ffc74b',sway,chest-7,lean*.6+14,5.7,4.8,1.4);
+    ball('#2393ad',sway,chest-7,lean*.6+15,3.8,3.1,1.2);
+    ball('#fff1a2',sway,chest-6,lean*.6+16,1.45,2.3,.65,.52,1,0);
+
+    const x=sway*1.24,y=neck+20,z=lean+2;
+    const hair='#2c233a',locks='#40314d';
+    const swingTail=sin(p*2-.72)*v*5+sin(t*2.4)*1.5;
+    if(!king){
+      const knot=[x+19,y+19,z-17];
+      const curl=[x+40+3*sin(p)*v,y+10+swingTail,z-22-6*v];
+      const tip=[x+39+5*cos(p)*v,y-12+swingTail,z-25-13*v];
+      ball('#ef4477',...knot,9);
+      link(hair,knot,curl,11.2);
+      link(locks,curl,tip,9.6);
+      link(hair,tip,[tip[0]-8,tip[1]-6,tip[2]-4],5.4);
+      ball('#8873a0',curl[0]+4,curl[1]+2,curl[2]+8,1.8,4,1.3,.5,1,0);
+    }
+    ball(hair,x,y+4,z-4,29,27,26);
+    part('face','#ffbf8c',x,y,z+4,25.5,22.8,23);
+    ball(locks,x,y+17,z+2,26,14,23);
     for(const i of sides){
       ball('#ffb173',x+i*22,y,z+1,5,6,4.6);
-      ball('#f7825d',x+i*23,y+.8,z+3,3,3.4,2.9);
-      eye(x+i*9.4,y+5,z+22.3,3.95,blink);
-      ball('#ff896a',x+i*14,y-1,z+20,4,1.6,1.65);
-      ball(chestnut,x+i*18,y+10,z+13,6,10,6,i*.34,1,-.2);
+      ball('#ff9774',x+i*24,y+.8,z+4,3.7,4,3);
+
+      ball(hair,x+i*23,y+7,z+13,5.4,14,6,i*.22,1,-.2);
     }
-    ball(espresso,x,y-2,z+24.7,3.9,2.2,1.5);
-    ball('#ff7166',x,y-2.9,z+25.9,2.4,1,.8);
+
     for(let j=-3;j<=3;j++){
       const b=j*.42;
-      ball(chestnut,x+sin(b)*20,y+13+cos(b*4)*1.2,z+cos(b)*18,6.8,7,6.5,.5,1,-.25);
+      const offset=2.6*cos(b*2.2+.7);
+      ball(j%2?locks:hair,x+sin(b)*22,y+18+offset,z+cos(b)*20,7.8,10,6.8,-.68,1,-.31);
+      ball('#897ba1',x+sin(b)*22,y+19+offset,z+cos(b)*20+6.5,2.45,.8,.84,.22,1,0);
+      ball(hair,x+sin(b)*21,y-4,z-cos(b)*17,7,10,7,-.3,1,.28);
     }
     if(king){
       ball(gold,x,y+20,z,26,7,26);
@@ -299,13 +390,15 @@ const World3D=(()=>{
         ball('#cf1741',x+sin(b)*20,y+35,z+cos(b)*20,3);
       }
     }else{
-      const tilt=[0,1,-.39];
-      ball('#b9681c',x,y+20,z-2,34,3.1,34,...tilt);
-      ball('#ffd367',x,y+21.4,z-2,34.3,3,34.3,...tilt);
-      ball('#ffb538',x,y+28,z-6,25,14.5,25,...tilt);
-      ball('#a4431e',x,y+25,z-4,26,5,26,...tilt);
-      ball('#46952f',x-14,y+35,z+11,5.5,12,4,-.87,1,-.3);
-      ball('#98d642',x-7,y+37,z+12,5,10,3,.45,1,0);
+      // A flower clip fastens the fringe opposite the high side ponytail.
+      for(let j=0;j<5;j++){
+        const b=j*TAU/5;
+        ball('#fff6cd',x-20+5*cos(b),y+18+5*sin(b),z+19+2*cos(b),4.4,4.8,3.4);
+      }
+      ball('#ffae18',x-20,y+18,z+22,4.4);
+      ball('#fff499',x-21,y+20,z+25,1.5);
+      link('#ff729d',[x-26,y+10,z+14],[x-19,y+7,z+18],1.35);
+      ball(hair,x+4,y+28,z-4,10,5,9,-.4,1,0);
     }
   }
   function animal(r,t,color){
@@ -678,7 +771,10 @@ const World3D=(()=>{
     }else window.addEventListener('resize',redraw);
   }
   function model(r,t,palette){
-    if(r.key==='hero'||r.key==='king')explorer(r,t);
+    if(r.key==='hero'||r.key==='king'){
+      inking=true;
+      try{explorer(r,t);}finally{inking=false;}
+    }
     else animal(r,t,palette[r.key]);
   }
   function draw(actors,t,palette){
@@ -700,7 +796,7 @@ const World3D=(()=>{
       const view=canvas.getBoundingClientRect(),rect=terrain.getBoundingClientRect();
       const w=view.width,h=view.height;
       if(!w||!h)return;
-      const density=min(max(devicePixelRatio||1,1.3),2,1400/max(w,h));
+      const density=min(max(devicePixelRatio||1,1.6),3,1800/max(w,h));
       const width=Math.round(w*density),height=Math.round(h*density);
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
       batch=device.groups;

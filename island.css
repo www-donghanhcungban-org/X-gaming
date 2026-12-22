@@ -555,3 +555,4 @@ aside{display:flex;flex-direction:column;gap:17px}
 }
 #map.depth[data-zone="0"] .thing:is([data-id="plot1"],[data-id="plot2"])::before{display:none}
 #map.depth .meshProp{opacity:0}
+#map:not(.depth) #hero:not(.animal) #avatar .puppet{scale:1.28}
