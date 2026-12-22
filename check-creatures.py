@@ -9,6 +9,34 @@ def check(page,url):
     page.set_default_timeout(5000)
     page.add_init_script("""localStorage.setItem('dhcb.farm2',JSON.stringify({auto:false,friend:'dog'}))""")
     page.goto(url)
+    # Rasterize every species in both modes and check for empty or clipped art.
+    keys = """chick rooster goose camel insect fly snake cat dog rabbit duck sheep
+              cow horse goat chicken pig fox deer bear panda wolf squirrel mouse
+              tiger monkey donkey kangaroo hedgehog elephant frog turtle eagle bird
+              parrot owl swan bee butterfly fish dolphin whale shark seal crab shrimp
+              octopus starfish""".split()
+    assert len(set(keys)) == 48
+    for mode in ['3d','2d']:
+        if mode=='3d' and page.is_disabled('#graphics [value="3d"]'):
+            continue
+        page.click(f'#graphics [value="{mode}"]')
+        assert page.evaluate('World3D.active')==(mode=='3d')
+        failures=page.evaluate("""keys=>keys.filter(key=>{
+          const art=IslandCast.portrait(key);
+          if(!art || art.width<384)return true;
+          const n=art.width,ctx=art.getContext('2d');
+          const data=ctx.getImageData(0,0,n,n).data;
+          let painted=0;
+          for(let i=3;i<data.length;i+=4){
+            if(data[i]<127)continue;
+            const x=(i>>2)%n,y=Math.floor((i>>2)/n);
+            if(!x||!y||x===n-1||y===n-1)return true;
+            painted++;
+          }
+          return painted<n*n*.01;
+        })""",keys)
+        assert not failures,(mode,failures)
+        print(mode,'48 animal portraits OK',flush=True)
     page.click('#graphics [value="2d"]')
     def samples(selector):
         return page.evaluate("""async selector=>{

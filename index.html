@@ -199,7 +199,7 @@ nav{z-index:2}
 
 #field.nature #lanes b{visibility:hidden}
 </style>
-<link rel="stylesheet" href="island.css?v=18">
+<link rel="stylesheet" href="island.css?v=19">
 <main>
 <header>
   <div class="logo"><span class="brand" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#285e55" d="M6 34q14-13 36 0l-1 4H7z"/><path fill="#90cf4f" d="M22 27Q6 27 6 10q17-1 16 17"/><path fill="#178558" d="M24 34Q18 7 42 5q1 18-14 18l-1 11Z"/></svg></span><div>Đảo Từ Vựng<small>ĐỒNG HÀNH CÙNG BẠN</small></div></div>
@@ -221,6 +221,11 @@ nav{z-index:2}
     <button type="button" id="resetView" hidden aria-label="Đặt lại góc nhìn 3D" title="Đặt lại góc nhìn">
       <svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><path fill="#e65d29" d="M16 5 22 17 16 15 10 17Z"/><path fill="currentColor" d="M16 27 10 17 16 15 22 17Z"/></svg>
     </button>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="detailPass" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 12 -1 0 -1 0" divisor="8" edgeMode="duplicate" preserveAlpha="true"/>
+      </filter>
+    </svg>
     <div id="map" class="land" role="group" aria-label="Vườn nhà" tabindex="0">
       <canvas id="world3d" aria-hidden="true"></canvas>
       <div id="magic" aria-hidden="true"></div>
@@ -394,8 +399,9 @@ nav{z-index:2}
 <script src="game.js?v=5"></script>
 <script src="landscape.js?v=2"></script>
 <script src="camera.js?v=1"></script>
-<script src="world3d.js?v=5"></script>
-<script src="creatures.js?v=4"></script>
+<script src="wildlife.js?v=1"></script>
+<script src="world3d.js?v=6"></script>
+<script src="creatures.js?v=5"></script>
 <script src="motion.js?v=5"></script>
 <script src="excerpts.js?v=3"></script>
 <script src="story-data.js?v=1"></script>

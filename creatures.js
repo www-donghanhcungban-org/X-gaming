@@ -6,11 +6,11 @@ const IslandCast=(()=>{
   const palette={
     chick:'#ffda4e',rooster:'#f4b044',goose:'#fff8df',camel:'#da9144',
     insect:'#e93947',fly:'#78bbbc',snake:'#66bf72',animal:'#c78e6b',
-    cat:'#ee973e',dog:'#edb362',rabbit:'#fff5e9',duck:'#ffdb55',sheep:'#fff6de',
+    cat:'#de8b45',dog:'#edb362',rabbit:'#fff5e9',duck:'#8c765e',sheep:'#f5ead3',
     cow:'#fff7e4',horse:'#b96a36',goat:'#efd19b',chicken:'#fff2d0',pig:'#ffa39c',
-    fox:'#f47830',deer:'#ce8447',bear:'#b46b3e',panda:'#fffbea',wolf:'#909eaf',
-    squirrel:'#d37934',mouse:'#a3a6be',tiger:'#ff9c29',monkey:'#a76337',donkey:'#a49889',
-    kangaroo:'#da955c',hedgehog:'#be844f',elephant:'#9baec4',frog:'#8acb45',turtle:'#86bc51',
+    fox:'#f47830',deer:'#ce8447',bear:'#b46b3e',panda:'#fffbea',wolf:'#777d84',
+    squirrel:'#b25c2e',mouse:'#a3a6be',tiger:'#d87724',monkey:'#a76337',donkey:'#a49889',
+    kangaroo:'#da955c',hedgehog:'#be844f',elephant:'#989798',frog:'#8acb45',turtle:'#86bc51',
     eagle:'#915630',bird:'#55b9ed',parrot:'#f35837',owl:'#bc7c42',swan:'#fff9ef',
     bee:'#ffd52d',butterfly:'#966bef',fish:'#ff9350',dolphin:'#619fd3',whale:'#478bce',
     shark:'#7397b4',seal:'#bbcbdb',crab:'#f3653f',shrimp:'#ff996e',octopus:'#dd77ac',starfish:'#f98a50'
@@ -81,38 +81,8 @@ const IslandCast=(()=>{
       c.strokeStyle=color;c.lineWidth=size;c.stroke();
     }
     function dot(x,y,w,h,color,angle=0){oval(x,y,w,h,color,angle,0);}
-    function eye(x,y,size=1){
-      c.save();c.translate(x,y);c.scale(size,size);
-      if(!eyeOpen){
-        c.beginPath();c.moveTo(-4,1);c.quadraticCurveTo(0,-3,4,1);
-        c.lineCap='round';c.lineWidth=2;c.strokeStyle=ink;c.stroke();c.restore();return;
-      }
-      oval(0,0,5.4,6.6,'#fffaf2',0,1.1);
-      const iris=c.createLinearGradient(0,-5,0,6);
-      iris.addColorStop(0,'#261629');iris.addColorStop(.56,'#4c2531');iris.addColorStop(1,'#ed994b');
-      dot(0,-.32,4.8,6,iris);dot(0,-1,3.9,4.2,'#261423');
-      dot(-1.5,-3.05,1.86,1.91,'#fff');dot(1.85,1.72,1.02,1.12,'#fffad8');
-      dot(-.5,4.18,1.6,.63,'#ffe392');c.restore();
-    }
-    function faceEyes(x,y,radius,spread=0.52){
-      for(const s of sides){
-        const b=a+s*spread;
-        if(cos(b)<.08)continue;
-        const ex=x+radius*sin(b),ey=y+cos(b)*2;
-        const blush=c.createRadialGradient(ex,ey+7,0,ex,ey+7,6.4);
-        blush.addColorStop(0,'#ff716cde');blush.addColorStop(1,'#ff716c00');
-        dot(ex,ey+7,6.4,3.6,blush);dot(ex+1,ey+6.4,1.33,.65,'#fff8d7');
-        eye(ex,ey,.7+.32*cos(b));
-      }
-    }
-    // The stance foot travels backwards along the ground. Recovery is a
-    // separate raised arc, with more knee flexion and flight at running speed.
     function step(q,length,lift){
       return [v*length*cos(q),v*lift*max(0,-sin(q))];
-    }
-    function triangle(x,y,x2,y2,x3,y3,color){
-      c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.lineTo(x3,y3);c.closePath();
-      c.fillStyle=color;c.fill();c.strokeStyle=ink;c.lineWidth=1.8;c.lineJoin='round';c.stroke();
     }
     function explorer(){
       c.translate(0,14);c.scale(1,.89);
@@ -273,233 +243,7 @@ const IslandCast=(()=>{
       }
       c.restore();
     }
-    function animal(){
-      const is=list=>list.split(' ').includes(k);
-      const {bird,bug,air,water,many,hop,lift,twitch,nod,wag,swim,flap,clock}=r.motion;
-      const wave=water?swim:v*sin(p);
-      c.lineJoin='round';
-      if(k==='animal'){
-        for(const i of sides)for(const j of sides)shade(i*(j===1?26:10),j===1?50:37,8,11,coat,i*.3);
-        shade(0,77,26,21,coat);return;
-      }
-      if(k==='starfish'){
-        c.translate(0,68);c.rotate(side*.45+flap*.09);
-        for(let i=0;i<5;i++){
-          c.rotate(tau/5);bone(0,0,flap*3,-33,15,coat);
-          dot(0,-28,2,3,milk);
-        }
-        shade(0,0,21,18,coat);faceEyes(0,-4,18);return;
-      }
-      const y=72-lift,headZ=bird||many?5:water?17:19;
-      const color=k==='panda'?ink:coat;
-      const hx=X(0,headZ),hy=y-(water?5:many?2:is('swan goose')?31:bird?19:18)-nod;
-      const hooves=is('horse goat sheep cow deer camel donkey');
-      const stroke=(points,width,col)=>{
-        c.beginPath();c.moveTo(...points[0]);c.bezierCurveTo(...points[1],...points[2],...points[3]);
-        c.lineCap='round';c.lineWidth=width;c.strokeStyle=col;c.stroke();
-      };
-      const legs=(s)=>{
-        if(air||water||many)return;
-        for(const pair of bird?[1]:sides){
-          const [dz,up]=paw(r,s,pair);
-          const z=bird?0:pair*14,x=s*11;
-          const foot=X(x,z+dz),fy=Y(x,99-(hop?max(lift,0)*.9:0)-up,z+dz);
-          const knee=X(x,z+dz*.55+pair*(3+up*.4));
-          const ky=Y(x,y+13-up*.25,z);
-          const fur=bird?'#fca331':color;
-          bone(X(x,z),Y(x,y,z),knee,ky,hop&&pair<0?17:10,fur);
-          bone(knee,ky,foot,fy,8,fur);
-          oval(foot+side*2,fy,7.4,5.4,hooves?'#603c38':bird?'#ffad29':is('fox wolf dog cat rabbit')?milk:fur,0,1.55);
-          if(!hooves)for(const j of sides)dot(foot+side*2+j*2.15,fy+1.8,.58,1.46,'#8f4d38');
-        }
-      };
-      function tail(){
-        const tx=X(14*(water?swim:wag),-31);
-        if(is('frog turtle crab octopus starfish'))return;
-        if(water){
-          if(k==='shrimp'){
-            for(let i=0;i<4;i++)oval(X(0,-12-i*6),y-i*i+flap*3,9,10,coat);
-          }
-          for(const s of sides)oval(tx+s*7,y+wave*8,7,13,coat,s*.8);
-        }else if(bird||bug){
-          for(const s of sides)oval(X(s*6,-19),y-7,7,16,color,s*.65);
-        }else if(is('rabbit sheep bear panda hedgehog')){
-          oval(tx,y-4,9,9,milk);
-        }else{
-          const w=is('squirrel fox wolf')?17:k==='dog'?9:6;
-          const ty=y-(k==='squirrel'?36:20)+7*wag;
-          const tip=tx-6*side+6*sin(clock*3.2);
-          const arc=[[X(0,-15),y],[X(4*wag,-34),y+8],[tx-side*12,y-7],[tip,ty]];
-          stroke(arc,w+3.4,ink);stroke(arc,w,color);
-          if(w>6||k==='horse')oval(tip,ty,w*.54,w*.6,k==='horse'?ink:milk,0,1);
-        }
-      }
-      function wing(s){
-        const span=bug?28:(air?43:19)-(air?9:3)*abs(flap);
-        if(bug){
-          for(const j of sides){
-            const xx=X(s*(span+flap*7),j*7),yy=y+j*12-12+flap*8;
-            const hue=k==='butterfly'?j<0?'#9763eb':'#599bea':'#bcf4ff';
-            shade(xx,yy,13,18,hue,s*j*.5);
-            dot(xx,yy,6,8,k==='butterfly'?'#ffe68c':'#f4ffff',s*j*.5);
-            dot(xx+2,yy-5,2,2,'white');
-          }
-        }else if(water){
-          oval(X(s*19,0),y+10+6*flap,8,13,coat,s*.7);
-        }else{
-          for(let j=0;j<3;j++){
-            const tip=X(s*(span-j*4),-22+j*6);
-            const end=y+(air?flap*30:4*flap)+j*4-8;
-            bone(X(s*12,0),y,tip,end,9,j===0&&k==='parrot'?'#477dce':coat,1.5);
-          }
-        }
-      }
-      function ears(s){
-        const x=hx+X(s*18,0),ey=hy-16;
-        const tiltEar=twitch+.055*sin(clock*4+s);
-        if(bird||bug||water||many||is('turtle frog snake'))return;
-        if(k==='deer'||k==='goat'||k==='cow'){
-          bone(x,ey,x+5*s,ey-14,5,'#e4bc80');
-          if(k==='deer')bone(x+s*3,ey-7,x-s*4,ey-12,4,'#e4bc80');
-        }
-        if(is('cat fox wolf tiger')){
-          triangle(x-s*9,ey+5,x+s*5,ey-15,x+s*7,ey+9,coat);
-          dot(x+s*2,ey,3.3,6,'#ffad9c',s*.32);
-          return;
-        }
-        if(k==='elephant'){
-          shade(x,hy,17,19,coat);dot(x,hy+1,13,14,'#df9db1');
-        }
-        else if(k==='dog')shade(x,hy-2,9,17,'#954c28',s*.3+tiltEar);
-        else if(is('bear panda monkey mouse pig')){
-          oval(x,ey,10,10,color);dot(x,ey,6,6,'#ef9890');
-        }else{
-          const long=is('kangaroo rabbit donkey'),h=long?16:9;
-          const tilt=s*.44+tiltEar+side*.32*v;
-          oval(x,ey-(long?6:0),7,h,coat,tilt);
-          dot(x,ey-(long?6:0),3,h*.63,'#f39385',tilt);
-        }
-      }
-      function head(){
-        if(is('swan goose'))bone(0,y,hx,hy,11,coat);
-        for(const s of sides)ears(s);
-        const fur=k==='eagle'?'#fff4df':coat;
-        const light=c.createRadialGradient(hx-7,hy-10,2,hx,hy,26);
-        light.addColorStop(0,'#fff9db');light.addColorStop(.24,fur);light.addColorStop(.76,fur);
-        light.addColorStop(1,'#ad6147');
-        oval(hx,hy,26,22.8,light,0,2.1);
-        dot(hx-10,hy-16,5.7,1.35,'#fffdd970',-.48);
-        if(front>-.1&&is('rabbit cat bear dog deer squirrel tiger kangaroo mouse')){
-          dot(hx+side*13,hy+10,17-abs(side)*6,10,'#fff1d4');
-        }
-        if(k==='deer')for(const i of sides)for(let j=0;j<3;j++)dot(hx+i*(12+j*3),hy-12+j*3,1.6,1.4,milk);
-        if(k==='bee')for(const i of sides)dot(hx+i*8,hy-15,2.6,6,'#5b3626',i*.32);
-        if(is('chicken rooster'))for(let j=-1;j<=1;j++)oval(hx+j*6,hy-20,4,7,'#e73528');
-        if(k==='hedgehog')for(let j=-2;j<=2;j++)oval(hx+j*9,hy-18+j*j,5,9,'#71432c',j*.35);
-        if(k==='tiger'||k==='cat')for(let j=-1;j<=1;j++)dot(hx+j*7,hy-14,2,6,'#853c21',j*.3);
-        if(is('bee butterfly shrimp insect fly')){
-          for(const s of sides){
-            bone(hx+7*s,hy-19,hx+15*s,hy-31+flap*2,2,ink,0);
-            dot(hx+15*s,hy-31+flap*2,3,3,ink);
-          }
-        }
-        if(k==='sheep')for(let j=-2;j<=2;j++)oval(hx+j*7,hy-18+j*j,7,7,milk);
-        if(k==='parrot')oval(hx,hy-17,13,6,'#4caa5a');
-        if(k==='owl')for(const i of sides)triangle(hx+10*i,hy-16,hx+20*i,hy-26,hx+21*i,hy-10,coat);
-        if(k==='chick')for(const i of sides)oval(hx+i*3,hy-22,3,6,coat,i*.55,1);
-        if(k==='seal')for(const i of sides)dot(hx+i*14,hy-12,2,2,milk);
-        if(k==='frog')for(const i of sides)oval(hx+12*i,hy-16,9,10,coat,0,1.6);
-        if(k==='snake')for(const i of sides)dot(hx+9*i,hy-15,4,3,'#bde96b');
-        if(front<-.5)return;
-        if(k==='fox'||k==='wolf')for(const s of sides)dot(hx+s*11,hy+8,12,7,milk,-s*.58);
-        if(k==='tiger')for(const s of sides)for(let i=0;i<2;i++)dot(hx+s*19,hy+4+i*5,4,1.6,ink,s*.25);
-        if(k==='horse'||k==='donkey')oval(hx,hy-17,8,12,ink,.78);
-        if(k==='duck')dot(hx-6,hy-17,9,6,'#ffbc21');
-        if(k==='whale')for(const s of sides)oval(hx+6*s,hy-28,3,9,'#6bd6ff',s*-.65);
-        if(k==='shark'||k==='dolphin')triangle(hx-9,hy-19,hx-8-side*8,hy-34,hx+9,hy-19,coat);
-        for(const s of sides){
-          const b=a+s*.54;
-          if(cos(b)<.03)continue;
-          const ex=hx+sin(b)*21;
-          if(is('owl monkey panda frog'))oval(ex,hy-2,9,10,k==='panda'?'#4f3830':milk);
-          if(k==='cow'||k==='dog')if(s===-1)dot(ex,hy-5,9,11,'#935134');
-        }
-        faceEyes(hx,hy-3,21,.54);
-        const nx=hx+side*21;
-        if(bird){
-          oval(nx,hy+8,k==='duck'?11:7,5,'#f27d19',0,1.5);
-          oval(nx,hy+5.8,k==='duck'?11:7,3.8,'#ffcc36',0,1.3);
-          dot(nx-2,hy+4,2.4,.7,'#fff5b9');
-        }
-        else if(k==='dolphin')oval(nx+side*3,hy+7,12,5,coat);
-        else if(k==='shark'){
-          oval(nx,hy+9,10,4,'white');
-          for(const s of sides)dot(nx+3*s,hy+9,1,3,ink);
-        }else if(k==='seal'){
-          dot(nx,hy+8,11,7,milk);oval(nx,hy+5,4,3,ink);
-          for(const s of sides)bone(nx+s*6,hy+9,nx+s*18,hy+10,1,ink,0);
-        }else if(k==='elephant'){
-          bone(nx,hy+6,nx+wave*7,hy+22,8,coat);
-          oval(nx+wave*7,hy+22,5,3,coat);
-        }else if(is('pig horse cow donkey')){
-          oval(nx,hy+10,12,8,k==='horse'?'#ffda9b':k==='donkey'?'#e1d0bd':'#ffa48e');
-          for(const s of sides)dot(nx+s*4,hy+10,1.7,3,ink);
-        }else if(k==='snake'){
-          for(const j of sides)bone(nx,hy+8,nx+j*3,hy+14+flap*2,1.5,'#d33952',0);
-        }else if(!water&&!many&&!bug&&!is('frog turtle')){
-          dot(nx,hy+9,10,7,milk);
-          oval(nx,hy+5,4,2.7,is('rabbit mouse cat')?'#ec797a':ink,0,1);
-          dot(nx-1.2,hy+4,1.2,.59,'#fff');
-          if(front>.35){
-            for(const j of sides)stroke([[nx,hy+7],[nx+j,hy+11],[nx+4*j,hy+12],[nx+5*j,hy+9]],1.35,ink);
-            if(k==='dog')oval(nx,hy+12,2.7,3.3,'#ff8384',0,.88);
-          }
-          if(is('cat tiger mouse rabbit'))for(const s of sides)bone(nx+s*7,hy+9,nx+s*16,hy+11,1,ink,0);
-        }else if(front>.1){
-          oval(nx,hy+9,4,2.5,ink,0,.7);
-          dot(nx,hy+10,2.5,1.25,'#ff8a86');
-        }
-      }
-      if(k==='snake'){
-        for(let i=14;i>=0;i--){
-          const z=16-i*4;
-          oval(X(14*sin(clock*3-i*.53),z),Y(0,84-min(7,7-i)*4,z),10-i*.3,9-i*.3,i%3?coat:'#389661',0,1);
-        }
-        head();return;
-      }
-      if(front>=0)tail();
-      if(front<0)head();
-      legs(-near);
-      if(bird||water||bug)wing(-near);
-      if(many){
-        for(const s of sides)for(let i=0;i<4;i++){
-          const u=s*(13+9*i),w=y+26+5*sin(t*3+p+i+s);
-          const curve=[[s*9,y],[s*16,y+21],[u-s*4,w+4-i*5],[u,w-i*5]];
-          stroke(curve,11,ink);stroke(curve,7,coat);
-          if(k==='octopus')dot(u,w-i*5,2,2,milk);
-          if(i===3&&k==='crab')oval(u,w-22,10,12,coat);
-        }
-      }
-      shade(0,y,20+abs(side)*9,19,k==='turtle'?'#478451':coat);
-      if(k==='turtle'){
-        oval(X(0,-9),y-6,24,15,'#386b47');
-        for(let i=-1;i<=1;i++)oval(X(0,-9)+i*11,y-8+i*i*3,6,8,'#a6c548',i*.4,1);
-      }
-      if(k==='camel')shade(X(0,-14),y-20,14,21,coat);
-      if(k==='kangaroo')oval(X(0,16),y+9,11,8,'#ffdf9f',0,1.3);
-      if(k==='squirrel')shade(X(-9,-24),y-17+wag*5,15,25,'#d67a39',-.65);
-      if(k==='bee')for(const j of sides)dot(0,y+j*7,18,3,ink);
-      if(k==='fish')for(let j=-1;j<=1;j++)dot(X(0,-7)+j*5,y+7,2,2,milk);
-      if(k==='insect')for(const j of sides)dot(X(j*12,-5),y-6,5,6,ink);
-      if(k==='rooster')for(let i=0;i<3;i++)oval(X(0,-20-i*5),y-8-i*5,6,16,i%2?'#216a75':'#258788',side*.45);
-      if(k==='cow'||k==='bee')for(const s of sides)dot(X(s*16,-5),y-6,6,9,ink);
-      if(k==='sheep')for(let i=-2;i<=2;i++)oval(i*9,y-12,8,9,coat);
-      if(bird||water||bug)wing(near);
-      legs(near);
-      if(front<0)tail();
-      if(front>=0)head();
-    }
-    if(coat)animal();else explorer();
+    if(coat)Wildlife.paint(r,t,coat,c);else explorer();
   }
   const actors=new Set();
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -513,13 +257,13 @@ const IslandCast=(()=>{
     if(!Object.hasOwn(palette,key))return null;
     const id=key+':'+World3D.active;
     const canvas=document.createElement('canvas');
-    canvas.width=canvas.height=320;
+    canvas.width=canvas.height=448;
     const ctx=canvas.getContext('2d');
     if(!ctx)return null;
     let source=portraits.get(id);
     if(!source){
-      const sideView=profile(key).water||['squirrel','camel','turtle','snake','rooster','kangaroo'].includes(key);
-      const r={key,ctx,angle:sideView ? .93:.32,phase:.1,power:0,run:0,seed:1.8,flat:true};
+      const sideView=profile(key).water||['squirrel','camel','turtle','snake','rooster','kangaroo','horse','deer','donkey','goat','elephant','swan','goose','dog','fox','tiger'].includes(key);
+      const r={key,ctx,angle:sideView ? 1.06:.56,phase:.1,power:0,run:0,seed:1.8,flat:true};
       if(!World3D.sample(r,1,palette))paint(r,1);
       portraits.set(id,canvas);
     }else ctx.drawImage(source,0,0);
@@ -538,7 +282,7 @@ const IslandCast=(()=>{
     }
     if(!Object.hasOwn(palette,key)&&key!=='hero'&&key!=='king')return false;
     const canvas=document.createElement('canvas');
-    canvas.width=canvas.height=main?480:320;
+    canvas.width=canvas.height=main?640:chase?512:384;
     const ctx=canvas.getContext('2d');
     if(!ctx)return false;
     item.classList.add('puppet');item.append(canvas);

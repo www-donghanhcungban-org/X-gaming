@@ -573,3 +573,12 @@ aside{display:flex;flex-direction:column;gap:17px}
 @media(prefers-reduced-motion:no-preference){
   #field.animals #lanes canvas{animation:peek 1.8s ease-in-out infinite alternate}
 }
+
+/* Sharpen only the painted layer. Keep live sprites and all text unfiltered. */
+#map:not(.depth)::before{
+  content:"";position:absolute;inset:0;background:inherit;pointer-events:none;
+  filter:url(#detailPass);z-index:-1
+}
+#map:not(.depth) #things .sprite.puppet canvas{scale:1.36}
+#map .puppet canvas,#field canvas,#items canvas{image-rendering:auto}
+#map .thing b,#zones b,#tools button{ text-rendering:geometricPrecision }

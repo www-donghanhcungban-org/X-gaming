@@ -4,6 +4,8 @@
 
 ## Chọn 2D hoặc 3D
 
+Cả hai chế độ dùng chung 48 mẫu động vật với tỷ lệ, bộ lông và chuyển động theo loài. Bản 2D vẽ bằng Canvas, bản 3D dùng WebGL 2. Độ phân giải 3D điều chỉnh theo màn hình, tối đa 3.200 pixel trên cạnh dài và 4,5 triệu pixel mỗi khung hình. Tranh nền 2D được làm nét khi hiển thị.
+
 [Chơi bản 3D](https://www-donghanhcungban-org.github.io/X-gaming/?view=3d) · [Chơi bản 2D](https://www-donghanhcungban-org.github.io/X-gaming/?view=2d)
 
 Chọn **2D** hoặc **3D** ở đầu màn hình. Game ghi nhớ lựa chọn trên trình duyệt này. Đổi chế độ khi đang chơi vẫn giữ vị trí, vật phẩm, tiến độ và vai đang nhập. Liên kết có `view` mở thẳng chế độ đã chỉ định.
