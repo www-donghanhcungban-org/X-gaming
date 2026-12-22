@@ -196,10 +196,142 @@ nav{z-index:2}
 @media(prefers-reduced-motion:reduce){#play .right{animation:none}}
 
 #field.nature #lanes b{visibility:hidden}
+#island{background:#fffdf5;border-radius:25px;overflow:hidden;box-shadow:0 10px 36px #20594022}
+.isleBar,#tools,#actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.isleBar{background:#143f46;color:white;padding:9px 18px;justify-content:space-between}
+#stock{color:#ffdf88;font-weight:800}
+#journal{background:#fff5d6;color:#71432c;min-height:36px;padding:5px 12px;border:0}
+#map{height:clamp(430px,60vw,552px);position:relative;outline-offset:-5px;overflow:hidden;isolation:isolate;touch-action:manipulation;user-select:none}
+#map>svg{width:100%;height:100%}
+#hero,#spark,.thing{position:absolute;transform:translate(-50%,-80%)}
+#hero{width:clamp(46px,8%,70px);pointer-events:none;z-index:3;filter:drop-shadow(0 4px 2px #5a4c2c4d)}
+#hero.walk svg{animation:walk .24s ease-in-out alternate infinite}
+@keyframes walk{to{translate:0 -6px;rotate:6deg}}
+#spark{z-index:6;pointer-events:none;font-size:40px;animation:rise .9s both}
+@keyframes rise{to{translate:0 -55px;opacity:.1}}
+#things .thing{z-index:2;min-width:48px;min-height:48px;padding:0;border:0;display:flex;flex-direction:column;background:transparent;gap:0}
+.thing i{font:normal clamp(38px,6vw,60px)/1.18 system-ui;filter:drop-shadow(0 4px 2px #3b431d44);transition:scale .2s}
+.thing b{font-size:13px;border-radius:25px;color:#fff;background:#104036eb;border:2px solid #fff9d9;padding:2px 9px;white-space:nowrap;box-shadow:0 2px 1px #53360640}
+.thing:hover i{scale:1.14}
+.thing.focus b{background:#b94c17}
+.thing.focus i{animation:float 2s ease-in-out infinite;filter:drop-shadow(0 0 9px #ffff7b)}
+.thing.focus::before{content:'!';font-size:16px;position:absolute;right:1px;top:-8px;width:22px;height:22px;border:2px solid white;background:#ffbd22;color:#5b3b0c;border-radius:50%;font-weight:900;z-index:2}
+#task{display:flex;gap:4px 20px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px;background:#ffedb1;color:#713f21;text-align:center}
+#tools{padding:12px 0}
+#tools button,#actions button{border:0;border-radius:16px;background:#117960;color:white;box-shadow:0 4px #075048;padding:10px 20px}
+#tools #quests{background:#5650ae;box-shadow:0 4px #332f83}
+#help{text-align:center;padding:0 12px 14px}
+#card{position:fixed;width:min(430px,93vw);max-height:90dvh;border:4px solid white;box-shadow:0 16px 40px #1235;padding:16px 18px 24px;border-radius:28px;text-align:center;background:#fff9e9;color:#163c45}
+#card::backdrop{background:#062f41a6;backdrop-filter:blur(3px)}
+#dismiss{position:absolute;right:10px;top:10px;border-radius:50%;z-index:1}
+#info h2{margin:6px 0;font-size:30px}
+#info p{margin:8px 0 14px}
+#info small{margin-bottom:12px}
+#info .specimen{font-size:70px;line-height:1.35;display:block}
+#info .translation{color:#116f54;font-size:20px;font-weight:bold}
+#actions #hear{background:#ffde80;color:#673616;box-shadow:0 4px #d99840}
+#actions .pageWord{background:white;color:#154452;padding:8px;box-shadow:0 2px #cbd8b2}
+#home{margin:10px auto}
+@media(max-width:620px){
+header{height:54px}.isleBar{padding:8px;font-size:13px;gap:4px}
+#journal{padding:4px 8px;font-size:13px}
+#map{height:clamp(390px,55svh,500px)}
+.thing b{font-size:11px;padding:2px 6px}
+#task{font-size:14px;padding:10px}
+#help{font-size:12px}
+#tools button{padding:9px 13px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#hero.walk svg,.thing.focus i,#spark{animation:none}}
+.meadowRun{height:110px;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(#acf1fa 60%,#97d853 60%)}
+#catch{position:absolute;bottom:8px;font-size:48px;padding:0;border:none;background:transparent;animation:dash 3s ease-in-out infinite alternate}
+@keyframes dash{from{left:3%}to{left:calc(97% - 66px)}}
+#actions{margin-top:14px}
+#actions button:disabled{opacity:.65}
+#map #hero svg{overflow:visible}
+@media(prefers-reduced-motion:reduce){#catch{animation:none;left:40%}}
 </style>
 <main>
 <header><div class="logo"><b>DHCB</b>Đảo Từ Vựng</div><div class="stats"><span class="gold" id="score"></span><span id="best"></span><button id="sound" aria-label="Bật âm thanh"></button></div></header>
-<article>
+<div id="island">
+<div class="isleBar"><b id="rank"></b><span id="stock"></span><button id="journal">📖 Sổ tay</button></div>
+<div id="map" aria-label="Đảo Mầm Xanh" tabindex="0">
+<svg viewBox="0 0 900 600" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="lawn" x2=".2" y2="1"><stop stop-color="#68bd64"/><stop offset=".55" stop-color="#bce66b"/><stop offset="1" stop-color="#7aca60"/></linearGradient>
+<linearGradient id="stream" x2=".6" y2="1"><stop stop-color="#45d5ea"/><stop offset="1" stop-color="#138dca"/></linearGradient>
+<linearGradient id="tiles" x2="0" y2="1"><stop stop-color="#ff9963"/><stop offset="1" stop-color="#dc4339"/></linearGradient>
+<g id="oak">
+<ellipse cy="14" rx="55" ry="16" fill="#165930" opacity=".25"/>
+<path d="M-18 13L-10-58H12L19 13 6 9 0 15-6 8Z" fill="#924929"/>
+<path d="M-7-9l-1-38 6 12 2 31" fill="#cc7844"/>
+<path d="M-42-85C-72-80-70-30-36-31Q-8-9 18-27C60-16 72-69 44-86Q41-139-9-130Q-52-122-42-85" fill="#127451"/>
+<circle cx="-25" cy="-74" r="34" fill="#279d51"/><circle cx="21" cy="-78" r="36" fill="#3db453"/>
+<circle cy="-108" r="34" fill="#5ac74a"/><path d="M-29-110q9-40 49-24-21-3-49 24" fill="#d5f165"/>
+<path d="M-41-83l10 7 12-12m26-7 9 5 10-13" stroke="#96e85b" stroke-width="6" fill="none" stroke-linecap="round"/>
+</g>
+<g id="berry"><use href="#oak"/><g fill="#ff5641" stroke="#b32a30" stroke-width="2"><circle cx="-23" cy="-73" r="10"/><circle cx="29" cy="-86" r="10"/><circle cy="-111" r="10"/></g></g>
+<g id="cabin">
+<ellipse rx="111" ry="26" fill="#2d723b" opacity=".28"/>
+<path d="M-85-76H84V-2H-85Z" fill="#ffdd91" stroke="#995132" stroke-width="6"/>
+<path d="M44-110v-56h28v72" fill="#925446"/><path d="M40-164h36" stroke="#ffc097" stroke-width="12"/>
+<path d="M-106-71l35-82H70l36 82Z" fill="url(#tiles)" stroke="#903931" stroke-width="6" stroke-linejoin="round"/>
+<path d="M-78-132H78m-165 24H87m-183 24H96" stroke="#b03a31" stroke-width="4"/>
+<path d="M-31 0v-90L0-124l31 34V0Z" fill="#fff3cb"/><path d="M-46-80L0-130l46 50" stroke="#944431" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M-20 0v-45a20 20 0 0140 0V0Z" fill="#148081" stroke="#61382c" stroke-width="5"/>
+<circle cx="10" cy="-24" r="4" fill="gold"/><circle cy="-90" r="10" fill="#84e9ef" stroke="#8d5038" stroke-width="5"/>
+<path d="M-71-55h28v32h-28ZM43-55h28v32H43Z" fill="#8de8f7" stroke="#89472f" stroke-width="5"/>
+<path d="M-83-4h166M-96-72H96" stroke="#9a4430" stroke-width="7"/>
+</g>
+<g id="fence" stroke-linecap="round"><path d="M0 0h186m-186 17h186" stroke="#a65832" stroke-width="10"/><path d="M0-11v38m46-38v38m47-38v38m46-38v38m47-38v38" stroke="#ffcf7d" stroke-width="13"/></g>
+<g id="meadow"><g fill="#fff9e1"><circle r="6"/><circle cx="19" cy="-11" r="5"/><circle cx="34" cy="5" r="7"/></g><path d="M-10 10l-9-14 11 5 6-10-1 18" fill="#4ca554"/><circle r="3" fill="#ffab00"/><circle cx="34" cy="5" r="3" fill="#ffa600"/></g>
+</defs>
+<path d="M0 0h900v600H0Z" fill="url(#lawn)"/>
+<path d="M0 300Q150 343 276 300T518 300H900M430 120Q500 248 369 322T468 622" stroke="#eabd69" stroke-width="82" fill="none"/>
+<path d="M0 300Q150 343 276 300T518 300H900M430 120Q500 248 369 322T468 622" stroke="#ffe09a" stroke-width="67" fill="none"/>
+<path id="course" d="M650-20Q570 115 630 229T630 442Q597 505 653 640" stroke="#319571" stroke-width="131" fill="none"/>
+<use href="#course" style="opacity:.1"/>
+<path d="M650-20Q570 115 630 229T630 442Q597 505 653 640" stroke="#7ff4de" stroke-width="118" fill="none"/>
+<path d="M650-20Q570 115 630 229T630 442Q597 505 653 640" stroke="url(#stream)" stroke-width="94" fill="none"/>
+<path d="M599 112h25m-14 10h26m-9 88h26m-21 182h34m-53 95h28m-37 45h24" stroke="#b5fff8" stroke-width="5" stroke-linecap="round"/>
+<path d="M560 302H749" stroke="#824031" stroke-width="100"/><path d="M560 302H749" stroke="#f1a455" stroke-width="92" stroke-dasharray="19 3"/>
+<path d="M554 252H756M554 348H756" stroke="#8e4e32" stroke-width="12" stroke-linecap="round"/>
+<g id="grove"></g>
+<use href="#cabin" transform="translate(409 162) scale(.9)"/>
+<use href="#berry" transform="translate(153 208) scale(1.16)"/>
+<use href="#berry" transform="translate(252 165) scale(.75)"/>
+<use href="#fence" transform="translate(68 389)"/>
+<path d="M70 433h204v91H70Z" stroke="#9b5637" stroke-width="10" fill="#cd8250" stroke-linejoin="round"/>
+<path d="M98 440v76m35-76v76m35-76v76m35-76v76m35-76v76" stroke="#a65d36" stroke-width="11" stroke-linecap="round"/>
+<use href="#fence" transform="translate(740 395) scale(.72)"/>
+<use href="#cabin" transform="translate(796 472) scale(.55)"/>
+<use href="#oak" transform="translate(850 166) scale(1.05)"/>
+<use href="#oak" transform="translate(745 137) scale(.72)"/>
+<use href="#meadow" x="335" y="167"/><use href="#meadow" x="506" y="394"/><use href="#meadow" x="72" y="259"/><use href="#meadow" x="745" y="249"/>
+</svg>
+<div id="things"></div>
+<div id="hero" aria-label="Nhà thám hiểm">
+<svg viewBox="0 0 90 110" aria-hidden="true">
+<ellipse cx="45" cy="101" rx="33" ry="7" fill="#244b3a55"/>
+<g stroke="#64382c" stroke-width="3.5"><rect x="23" y="79" width="17" height="22" rx="8" fill="#a7592a"/><rect x="50" y="79" width="17" height="22" rx="8" fill="#a7592a"/>
+<rect x="15" y="48" width="60" height="39" rx="12" fill="#cf6a29"/>
+<rect x="24" y="57" width="42" height="31" rx="11" fill="#1abbb1"/><path d="M22 60l46 1-21 16Z" fill="#ff5748"/>
+<rect x="13" y="18" width="64" height="46" rx="22" fill="#ffce91"/>
+<path d="M15 44q6-14 12-17 9 9 30 9l-7-10q12 4 24 19V20H15Z" fill="#693629"/>
+<path d="M14 26Q15 2 45 3t31 23" fill="#ffce47"/>
+<path d="M16 20h58" stroke="#f47526" stroke-width="8"/>
+<rect x="3" y="22" width="84" height="10" rx="5" fill="#ffde68"/></g>
+<g fill="#412937"><ellipse cx="32" cy="45" rx="4" ry="6"/><ellipse cx="58" cy="45" rx="4" ry="6"/></g>
+<path d="M40 52q5 7 10 0" fill="none" stroke="#8e3f38" stroke-width="3" stroke-linecap="round"/>
+<path d="M22 52h5m36 0h5" stroke="#f28f75" stroke-width="5" stroke-linecap="round"/>
+</svg></div>
+<div id="spark" hidden></div>
+</div>
+<div id="task"><b id="story"></b><span id="goalText"></span></div>
+<div id="tools"><button id="near">🖐 Tương tác</button><button id="quests">🏆 Thử thách</button></div>
+<small id="help">Chạm để đi hoặc dùng phím mũi tên. Chạm vào vật để đến gần và khám phá.</small>
+<dialog id="card"><button id="dismiss" aria-label="Đóng">✕</button><div id="info"></div><div id="actions"></div></dialog>
+</div>
+<div id="arcade" hidden><button id="home">🏡 Về đảo</button><article>
 <div class="sea">
 <div id="field" hidden>
 <svg viewBox="0 0 900 350" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -305,8 +437,10 @@ nav{z-index:2}
 </section>
 <section id="end" hidden><h1 id="summary"></h1><div id="reward"></div><p id="total"></p><button class="primary" id="again">Chơi tiếp</button><button id="retry">Cùng ôn lại</button><div id="review"></div></section>
 </article>
-<details id="grown"><summary>Chọn bài cùng bố mẹ</summary><select id="library" aria-label="Tất cả chủ đề"></select></details><footer>Chạm vào hình để chơi. Dùng phím 1–3 để chọn đáp án. Đổi chủ đề hoặc chiều học sẽ bắt đầu lại.</footer>
+<details id="grown"><summary>Chọn bài cùng bố mẹ</summary><select id="library" aria-label="Tất cả chủ đề"></select></details><footer>Chạm vào hình để chơi. Dùng phím 1–3 để chọn đáp án. Đổi chủ đề hoặc chiều học sẽ bắt đầu lại.</footer></div>
 </main>
 <script src="words.js"></script>
 <script src="game.js"></script>
+<script src="sounds.js"></script>
+<script src="island.js"></script>
 </html>

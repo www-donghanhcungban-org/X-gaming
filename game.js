@@ -455,7 +455,7 @@ topic.value = 'island';
 topic.onchange = mode.onchange = el('again').onclick = () => voyage();
 el('retry').onclick = () => voyage(missed);
 document.addEventListener('keydown', event => {
-  if (event.repeat || event.target.tagName === 'SELECT' || event.altKey ||
+  if (el('arcade').hidden || event.repeat || event.target.tagName === 'SELECT' || event.altKey ||
       event.ctrlKey || event.metaKey || el('play').hidden || locked) return;
   if (/^[1-3]$/.test(event.key)) el('answers').children[Number(event.key) - 1].click();
 });

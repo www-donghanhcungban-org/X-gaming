@@ -12,6 +12,28 @@ with sync_playwright() as pw:
         def report(name):
             print(width,name,p.locator("body").inner_text()[:400],p.evaluate("document.body.scrollWidth"))
             p.screenshot(path=f"shots/{width}-{name}.jpg",quality=78,full_page=True)
+        report("map")
+        p.set_default_timeout(5000)
+        for thing in ['pick','wild','plot','water','grow','crop','fish','pet','flower']:
+            p.click('[data-id="'+thing+'"]')
+            if thing=='wild':
+                p.get_by_text('Dừng cho dễ bắt').click()
+                p.click('#catch')
+            if thing=='fish': p.click('#pull')
+            p.wait_for_selector('#continue')
+            if thing=='pick':
+                p.click('#hear')
+                report('listen')
+                p.wait_for_timeout(450)
+                assert p.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.startsWith('http'))")
+            p.click('#continue')
+        assert '9/9' in p.inner_text('#rank')
+        report('done')
+        p.click('[data-id="home"]')
+        p.click('#tomorrow')
+        p.reload()
+        assert 'Ngày 2' in p.inner_text('#rank')
+        p.click('#quests')
         report("start")
         for i in range(5):
             p.locator("#spots button").nth(i%3).click()
@@ -38,5 +60,7 @@ with sync_playwright() as pw:
         report("review")
         assert not errors,errors
         assert p.evaluate('document.body.scrollWidth<=innerWidth')
+        p.click('#home')
+        assert 'Ngày 2' in p.inner_text('#rank')
         p.close()
     browser.close()
