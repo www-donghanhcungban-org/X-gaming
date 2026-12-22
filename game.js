@@ -261,26 +261,10 @@ function explore() {
   if (index) el('huntTitle').setAttribute('aria-live','polite');
 }
 
-// Only expose pronunciation when the device has a local English voice.
-if (typeof speechSynthesis !== 'undefined') {
-  const localVoice = () => speechSynthesis.getVoices().find(v => v.localService && /^en(-|_)/i.test(v.lang));
-  const voicesChanged = () => { el('listen').hidden = !localVoice(); };
-  speechSynthesis.addEventListener('voiceschanged', voicesChanged);
-  voicesChanged();
-  el('listen').onclick = () => {
-    const voice = localVoice();
-    if (!voice || !deck[index]) return;
-    speechSynthesis.cancel();
-    const clip = new SpeechSynthesisUtterance(deck[index][0] + '. ' + deck[index][2]);
-    clip.voice = voice;
-    clip.lang = voice.lang;
-    clip.rate = 0.82;
-    speechSynthesis.speak(clip);
-  };
-}
-
+el('listen').hidden=false;
+el('listen').onclick=()=>speechBook.say(deck[index][0]);
 function advance() {
-  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  if(typeof speechBook!=='undefined')speechBook.stop();
   if (exploring) explore();
   else question();
 }
@@ -296,6 +280,7 @@ function shuffle(items) {
 
 function voyage(review) {
   stopHunt();
+  if(typeof speechBook!=='undefined')speechBook.stop();
   excursion = topic.value === 'island';
   exploring = excursion && !review;
   stamps.clear();

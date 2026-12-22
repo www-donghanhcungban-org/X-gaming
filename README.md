@@ -2,9 +2,26 @@
 
 [Tải bản chơi ngoại tuyến](https://github.com/www-donghanhcungban-org/X-gaming/raw/refs/heads/main/Dao-Tu-Vung.html) rồi mở tệp HTML trong trình duyệt. Nếu trình duyệt hiển thị mã, dùng Ctrl+S để lưu tệp với đuôi .html. Trong bản mã nguồn có thể mở index.html trực tiếp.
 
-## Thám hiểm
+## Đảo Mầm Xanh
 
-Thiết kế cho trẻ mới học tiếng Anh, khoảng 6–10 tuổi. Mỗi chuyến có 5 lượt. Bé chọn bắt thú, hái rau quả hoặc khám phá thiên nhiên. Chạm một trong ba làn hoặc nhấn phím 1–3 để đặt lưới, giỏ hay túi vào đường đi của mục tiêu. Nếu hụt, mục tiêu xuất hiện lại. Khi bật giảm chuyển động, mục tiêu đứng yên.
+Chạm một vật trên bản đồ để nhân vật đi tới và tương tác. Có thể dùng phím mũi tên để đi và E để tương tác với vật gần nhất. Dấu chấm than chỉ nhiệm vụ gợi ý. Không có giới hạn thời gian.
+
+1. Hái trái cây, tìm bạn thú và chạm khi bạn ấy chạy qua. Có thể dừng chuyển động để dễ bắt. Bạn thú được thả về rừng.
+2. Chọn luống đất để gieo hạt, múc nước ở suối, quay lại tưới và thu hoạch.
+3. Câu cá, đợi phao báo rồi kéo cần. Cho chó hoặc mèo ăn rồi ghé lại vuốt ve.
+4. Tìm quà, hoàn tất 9 nhiệm vụ rồi về nhà mở quà để sang ngày mới. Ngày trong game do bé tự chuyển. Mỗi ngày đổi một số cây, thú và vật phẩm.
+
+Sổ tay ghi lại 26 mục khám phá từ chương trình DHCB, có nghĩa tiếng Việt, câu mẫu song ngữ và âm thanh tiếng Anh. Bật hoặc tắt tự đọc trong sổ tay. Nút nghe lại hoạt động độc lập với nút hiệu ứng âm thanh. Giọng đọc tổng hợp CMU US SLT tạo qua FFmpeg Flite, có sẵn trong sounds.js. Chạy python voices.py để tạo lại với FFmpeg hỗ trợ Flite. Các nhiệm vụ, từ đã gặp và lựa chọn âm thanh lưu trên thiết bị. Không đồng bộ giữa các trình duyệt.
+
+Chọn **Thử thách** để vào phần ôn từ. **Về đảo** quay về trang trại. Chuyến thử thách chưa hoàn thành sẽ bắt đầu lại khi mở lại.
+
+## Thử thách
+
+Thiết kế cho trẻ mới học tiếng Anh, khoảng 6–10 tuổi. Mỗi chuyến có 5 lượt. Bé chọn bắt thú, hái rau quả hoặc khám phá thiên nhiên. Mỗi vùng có một cách chơi riêng.
+
+- Rừng xanh — Ghi nhớ hình bên kính lúp rồi tìm bạn thú giống hình đang núp trong ba bụi cây.
+- Vườn nắng — Chạm vào làn có rau quả đang rơi hoặc dùng phím trái và phải để di chuyển giỏ. Nếu hụt, mục tiêu sẽ xuất hiện lại. Khi bật giảm chuyển động, chạm đúng làn có mục tiêu đứng yên.
+- Đồi trăng — Tìm và chạm lần lượt ①, ②, ③ để mở ba ngôi sao. Nhấn nhầm không làm mất ngôi sao đã thắp sáng.
 
 Bắt được mục tiêu sẽ mở câu hỏi có 3 lựa chọn. Các lượt chẵn dùng câu điền khuyết nếu từ phù hợp với câu mẫu. Chọn bằng chuột, cảm ứng hoặc phím 1–3. Nếu nhầm, bé được gợi ý và thử lại mà không bị trừ sao. Nhấn Enter để tiếp tục sau khi trả lời đúng. Mỗi lượt hoàn thành tặng một sao. Mở sổ tay để xem lại các mục đã sưu tầm trong bộ 56 mục. Cuối chuyến chọn **Cùng ôn lại** để luyện những từ đã cần gợi ý.
 

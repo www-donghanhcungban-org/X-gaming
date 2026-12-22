@@ -249,11 +249,53 @@ header{height:54px}.isleBar{padding:8px;font-size:13px;gap:4px}
 #actions button:disabled{opacity:.65}
 #map #hero svg{overflow:visible}
 @media(prefers-reduced-motion:reduce){#catch{animation:none;left:40%}}
+header{height:64px}
+#zones{display:grid;grid-template-columns:repeat(4,1fr);padding:7px;gap:6px;background:#153f46}
+#zones button{padding:7px 2px;font-size:15px;min-height:40px;background:#28626a;color:#fff;border:0}
+#zones button[aria-pressed=true]{background:#ffe084;color:#49380a;box-shadow:inset 0 -4px #e8a851}
+#map{height:clamp(390px,56vw,506px)}
+#map:not([data-zone=village]) #villageScene{display:none}
+#map[data-zone=coast] .thing b{background:#19558b}
+#map[data-zone=ranch] .thing b{background:#7b3647}
+#map[data-zone=garden] .thing b{background:#6b4327}
+#map[data-zone=garden] .thing i{filter:drop-shadow(0 3px 3px #713611)}
+#buddy{position:absolute;bottom:0;right:83%;font-size:clamp(28px,4vw,42px);filter:drop-shadow(0 4px 2px #19403a44)}
+#tools{gap:7px;padding:10px 6px}
+#tools button{padding:9px 13px}
+#tools #lexicon{background:#a9471f;box-shadow:0 4px #7f3011}
+#info input,#info select{display:block;width:100%;max-width:100%;margin:7px auto;padding:10px;font:inherit;border:2px solid #9ccac0;border-radius:12px}
+#actions .entry{background:white;color:#174432;box-shadow:0 2px #c2dec8;flex:1 1 100%;text-align:left;justify-content:flex-start}
+#voiceTip{position:fixed;bottom:6px;background:#fff;padding:10px;border-radius:12px}
+#card{max-height:85svh}
+#dismiss{top:8px}
+#info h2{padding:0 26px;overflow-wrap:anywhere}
+#task button{padding:6px 12px;min-height:36px}
+@media(prefers-reduced-motion:no-preference){
+.blades{animation:spinmill 13s linear infinite}
+.breeze{animation:drift 15s ease-in-out infinite alternate}
+#map[data-zone=coast] .thing i,#buddy{animation:float 3s infinite ease-in-out}
+#map[data-zone=ranch] .thing i{animation:peek 3s ease-in-out infinite alternate}
+#map .thing:nth-child(even) i{animation-delay:-1.4s}
+@keyframes spinmill{to{transform:rotate(360deg)}}@keyframes drift{to{transform:translateX(55px)}}
+}
+@media(max-width:620px){
+header{height:50px}
+#zones{padding:4px 5px 8px;gap:4px}
+#zones button{font-size:12px;flex-direction:column;gap:2px;padding:5px 0}
+#map{height:clamp(332px,49svh,450px)}
+#tools button{padding:9px 8px;font-size:13px}
+#tools{gap:5px}
+#task{padding:8px}
+#hero{width:42px}
+.thing i{font-size:36px}
+#help{font-size:11px}
+}
 </style>
 <main>
 <header><div class="logo"><b>DHCB</b>Đảo Từ Vựng</div><div class="stats"><span class="gold" id="score"></span><span id="best"></span><button id="sound" aria-label="Bật âm thanh"></button></div></header>
 <div id="island">
 <div class="isleBar"><b id="rank"></b><span id="stock"></span><button id="journal">📖 Sổ tay</button></div>
+<div id="zones"><button data-zone="village">🏡 Làng</button><button data-zone="garden">🌱 Vườn</button><button data-zone="ranch">🐑 Đồng cỏ</button><button data-zone="coast">🐬 Vịnh</button></div>
 <div id="map" aria-label="Đảo Mầm Xanh" tabindex="0">
 <svg viewBox="0 0 900 600" preserveAspectRatio="none" aria-hidden="true">
 <defs>
@@ -285,7 +327,7 @@ header{height:54px}.isleBar{padding:8px;font-size:13px;gap:4px}
 <g id="fence" stroke-linecap="round"><path d="M0 0h186m-186 17h186" stroke="#a65832" stroke-width="10"/><path d="M0-11v38m46-38v38m47-38v38m46-38v38m47-38v38" stroke="#ffcf7d" stroke-width="13"/></g>
 <g id="meadow"><g fill="#fff9e1"><circle r="6"/><circle cx="19" cy="-11" r="5"/><circle cx="34" cy="5" r="7"/></g><path d="M-10 10l-9-14 11 5 6-10-1 18" fill="#4ca554"/><circle r="3" fill="#ffab00"/><circle cx="34" cy="5" r="3" fill="#ffa600"/></g>
 </defs>
-<path d="M0 0h900v600H0Z" fill="url(#lawn)"/>
+<g id="villageScene"><path d="M0 0h900v600H0Z" fill="url(#lawn)"/>
 <path d="M0 300Q150 343 276 300T518 300H900M430 120Q500 248 369 322T468 622" stroke="#eabd69" stroke-width="82" fill="none"/>
 <path d="M0 300Q150 343 276 300T518 300H900M430 120Q500 248 369 322T468 622" stroke="#ffe09a" stroke-width="67" fill="none"/>
 <path id="course" d="M650-20Q570 115 630 229T630 442Q597 505 653 640" stroke="#319571" stroke-width="131" fill="none"/>
@@ -307,7 +349,7 @@ header{height:54px}.isleBar{padding:8px;font-size:13px;gap:4px}
 <use href="#oak" transform="translate(850 166) scale(1.05)"/>
 <use href="#oak" transform="translate(745 137) scale(.72)"/>
 <use href="#meadow" x="335" y="167"/><use href="#meadow" x="506" y="394"/><use href="#meadow" x="72" y="259"/><use href="#meadow" x="745" y="249"/>
-</svg>
+</g><g id="otherScene"></g></svg>
 <div id="things"></div>
 <div id="hero" aria-label="Nhà thám hiểm">
 <svg viewBox="0 0 90 110" aria-hidden="true">
@@ -323,11 +365,11 @@ header{height:54px}.isleBar{padding:8px;font-size:13px;gap:4px}
 <g fill="#412937"><ellipse cx="32" cy="45" rx="4" ry="6"/><ellipse cx="58" cy="45" rx="4" ry="6"/></g>
 <path d="M40 52q5 7 10 0" fill="none" stroke="#8e3f38" stroke-width="3" stroke-linecap="round"/>
 <path d="M22 52h5m36 0h5" stroke="#f28f75" stroke-width="5" stroke-linecap="round"/>
-</svg></div>
+</svg><span id="buddy"></span></div>
 <div id="spark" hidden></div>
 </div>
-<div id="task"><b id="story"></b><span id="goalText"></span></div>
-<div id="tools"><button id="near">🖐 Tương tác</button><button id="quests">🏆 Thử thách</button></div>
+<div id="task"><b id="story"></b><span id="goalText"></span><button id="herd" hidden>Đổi đàn ⇄</button><button id="coastVoice" hidden>🔊 Nghe lại</button></div>
+<div id="tools"><button id="near">🖐 Tương tác</button><button id="lexicon">📚 Kho từ</button><button id="quests">🏆 Thử thách</button></div>
 <small id="help">Chạm để đi hoặc dùng phím mũi tên. Chạm vào vật để đến gần và khám phá.</small>
 <dialog id="card"><button id="dismiss" aria-label="Đóng">✕</button><div id="info"></div><div id="actions"></div></dialog>
 </div>
@@ -433,13 +475,16 @@ header{height:54px}.isleBar{padding:8px;font-size:13px;gap:4px}
 <section id="play">
 <div class="line"><span id="count"></span><progress id="bar"></progress><span id="combo"></span></div>
 <h1 id="prompt"></h1><small id="clue"></small><div id="answers"></div><div id="hint" aria-live="polite"></div>
-<div id="feedback" hidden><div aria-live="polite"><strong id="result"></strong><div id="example"></div><small id="translation"></small><button id="listen" hidden>🔊 Nghe từ và câu</button></div><button class="primary" id="next">Tiếp tục →</button></div>
+<div id="feedback" hidden><div aria-live="polite"><strong id="result"></strong><div id="example"></div><small id="translation"></small><button id="listen" hidden>🔊 Nghe phát âm</button></div><button class="primary" id="next">Tiếp tục →</button></div>
 </section>
 <section id="end" hidden><h1 id="summary"></h1><div id="reward"></div><p id="total"></p><button class="primary" id="again">Chơi tiếp</button><button id="retry">Cùng ôn lại</button><div id="review"></div></section>
 </article>
 <details id="grown"><summary>Chọn bài cùng bố mẹ</summary><select id="library" aria-label="Tất cả chủ đề"></select></details><footer>Chạm vào hình để chơi. Dùng phím 1–3 để chọn đáp án. Đổi chủ đề hoặc chiều học sẽ bắt đầu lại.</footer></div>
 </main>
 <script src="words.js"></script>
+<audio id="reader" hidden></audio><small id="voiceTip" hidden></small>
+<script src="voice.js"></script>
+<script src="landscapes.js"></script>
 <script src="game.js"></script>
 <script src="sounds.js"></script>
 <script src="island.js"></script>

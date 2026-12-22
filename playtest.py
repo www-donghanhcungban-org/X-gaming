@@ -33,6 +33,48 @@ with sync_playwright() as pw:
         p.click('#tomorrow')
         p.reload()
         assert 'Ngày 2' in p.inner_text('#rank')
+        def go(zone):
+            p.click(f'#zones [data-zone="{zone}"]')
+            assert p.evaluate('document.body.scrollWidth<=innerWidth')
+        go('garden')
+        report('garden')
+        p.click('[data-id=garden0]')
+        assert p.locator('[data-seed]').count()==20
+        p.click('[data-seed=watermelon]')
+        p.wait_for_function("document.querySelector('#reader').currentTime>0")
+        p.click('#continue')
+        for i in range(3):
+            p.click('[data-id=garden0]')
+            p.click('#continue')
+        go('ranch')
+        report('ranch')
+        p.click('#herd')
+        for i in range(3):
+            p.click('[data-id=ranch1]')
+            p.click('#care')
+            p.click('#continue')
+        p.click('[data-id=ranch1]')
+        p.click('#adopt')
+        assert p.inner_text('#buddy')=='🐇'
+        go('coast')
+        p.click('#coastVoice')
+        p.wait_for_function("document.querySelector('#reader').currentTime>0")
+        report('coast')
+        for i in range(6):
+            p.click('[data-id=coast'+str(i)+']')
+            p.wait_for_function("!document.querySelector('#hero').classList.contains('walk')")
+            if p.locator('#card').is_visible():break
+        p.click('#continue')
+        p.click('#lexicon')
+        p.fill('#lookup','dolphin')
+        p.click('[data-word=dolphin]')
+        p.click('#hear')
+        p.wait_for_function("document.querySelector('#reader').currentTime>0")
+        report('dictionary')
+        p.click('#continue')
+        p.reload()
+        assert p.inner_text('#buddy')=='🐇'
+        assert 'Ngày 2' in p.inner_text('#rank')
         p.click('#quests')
         report("start")
         for i in range(5):
@@ -64,3 +106,4 @@ with sync_playwright() as pw:
         assert 'Ngày 2' in p.inner_text('#rank')
         p.close()
     browser.close()
+

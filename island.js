@@ -2,10 +2,12 @@
 (() => {
   const map=el('map'), hero=el('hero'), card=el('card'), info=el('info'), actions=el('actions');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const rows=new Map([...courses.food[1], ...wildlife.keys()].map(r=>[r[0],r]));
+  const rows=new Map([...Object.values(courses).flatMap(c=>c[1])].map(r=>[r[0],r]));
   const icons=new Map([...wildlife].map(([r,v])=>[r[0],v.icon]));
   icons.set('fish','🐟'); icons.set('water','💧');
-  const state=Object.assign({day:1,stage:0,fish:0,feed:0,food:0,xp:0,done:[],book:[],auto:true},read('farm2',{}));
+  for(const [i,r] of courses['animals-extended'][1].entries())icons.set(r[0],Array.from('🦁🐻🐺🦊🦌🦆🐐🐑🐸🐢🐝🦋🕷🦈🐋🐬')[i]);
+  icons.set('sea','🏝️');icons.set('sand','🏖️');
+  const state=Object.assign({beds:Array(6).fill(null),hearts:{},buddy:'',harvest:{},shells:0,day:1,stage:0,fish:0,feed:0,food:0,xp:0,done:[],book:[],auto:true},read('farm2',{}));
   const saveFarm=()=>save('farm2',state);
   const cycle=items=>items[(state.day-1)%items.length];
   const tasks=[
@@ -15,26 +17,11 @@
   ];
   const complete=id=>state.done.includes(id);
   const nextTask=()=>tasks.find(([id])=>!complete(id));
-  let objects=[], x=46,y=52, walking=0, playing, timer, actionTimer;
+  let objects=[], x=46,y=52, walking=0, actionTimer;
   const garden=()=>cycle(['carrot','corn','pumpkin','tomato']);
   const pet=()=>cycle(['cat','dog']);
-  function stopVoice(){
-    if(playing) playing.pause();
-    if(typeof speechSynthesis!=='undefined') speechSynthesis.cancel();
-  }
-  function speak(word){
-    stopVoice();
-    const clip=new Audio('data:audio/mpeg;base64,'+islandVoices[word]);
-    playing=clip;
-    clip.play().catch(()=>{
-      if (clip!==playing || !card.open) return;
-      const voice=window.speechSynthesis?.getVoices().find(v=>v.localService && v.lang.startsWith('en'));
-      if(voice){
-        const u=new SpeechSynthesisUtterance(word+'. '+rows.get(word)[2]);
-        u.voice=voice; u.rate=.85; speechSynthesis.speak(u);
-      } else el('hear').textContent='🔊 Chạm để nghe lại';
-    });
-  }
+  const stopVoice=speechBook.stop;
+  const speak=word=>speechBook.say(word,true);
   function append(box,tag,text,cls=''){
     const node=document.createElement(tag);
     node.textContent=text; node.className=cls; box.append(node);
@@ -61,7 +48,7 @@
     open();
     if(!state.book.includes(word)){state.book.push(word);saveFarm();}
     const row=rows.get(word);
-    append(info,'div',icons.get(word),'specimen');
+    append(info,'div',icons.get(word)||'📗','specimen');
     append(info,'h2',word);
     append(info,'div',row[1],'translation');
     append(info,'p',row[2]);
@@ -80,15 +67,143 @@
   function journal(){
     open();
     append(info,'h2','Sổ tay của bé');
-    append(info,'p',state.book.length+' / 26 khám phá · '+state.xp+' sao');
+    append(info,'p',state.book.length+' / '+rows.size+' khám phá · '+state.xp+' sao');
     append(info,'small','Chạm vào một từ để xem nghĩa và nghe lại.');
     button((state.auto?'🔊 Tắt':'🔇 Bật')+' tự đọc',()=>{state.auto=!state.auto;saveFarm();journal();},'autoRead');
-    for(const w of state.book){
-      const b=button(icons.get(w)+' '+w,()=>{wordCard(w);button('Sổ tay',journal);});
+    for(const w of state.book.slice().reverse()){
+      const b=button((icons.get(w)||'📗')+' '+w,()=>{wordCard(w);button('Sổ tay',journal);});
       b.className='pageWord';
     }
   }
-  el('journal').onclick=journal;
+
+  let zone='village', herdPage=0, coastal=[], wanted='', shelf='fruits-veggies';
+  const crops=courses['fruits-veggies'][1].map(r=>r[0]);
+  const pets=['cow','horse','chicken','goat','sheep','duck','pig','rabbit','cat','dog','bird','turtle'];
+  const shore=['shark','whale','dolphin','turtle','frog','fish','duck','bird','wave','sand','rock','sea'];
+
+  function bonus(points=2){state.xp+=points;saveFarm();render();bells([523,784]);}
+  function patch(n){
+    const pot=state.beds[n];
+    if(!pot){
+      open();
+      append(info,'h2','Luống '+(n+1));
+      append(info,'small','Chọn một giống để trồng. Mỗi luống lớn lên riêng.');
+      crops.forEach(word=>{
+        const b=button(icons.get(word)+' '+word,()=>{
+          state.beds[n]={word,step:1};saveFarm();render();
+          wordCard(word,'Đã gieo giống. Quay lại luống này để tưới nước.');
+        });
+        b.dataset.seed=word;b.className='pageWord';
+      });
+      return;
+    }
+    const w=pot.word;
+    if(pot.step<3){
+      pot.step++;saveFarm();render();
+      wordCard(w,pot.step===2?'Đã tưới nước! Bón phân để cây lớn.':'Cây đã lớn. Chạm vào luống để thu hoạch.');
+      return;
+    }
+    state.food++;state.harvest[w]=(state.harvest[w]||0)+1;state.beds[n]=null;
+    bonus(4);wordCard(w,'Thu hoạch +4 ★ · Đã cất vào giỏ. Bé có thể trồng giống mới!');
+  }
+  function care(word){
+    const level=state.hearts[word]||0;
+    open();
+    append(info,'div',icons.get(word)||'📗','specimen');
+    append(info,'h2',word);
+    append(info,'p',rows.get(word)[1]+' · '+'❤️'.repeat(level)+'🤍'.repeat(3-level));
+    append(info,'small',level===3?'Bạn đã thân với bé! Chọn bạn để cùng đi khắp đảo.':'Hãy chăm bạn ba lần để cùng đi khám phá.');
+    button('🔊 Nghe',()=>speechBook.say(word),'sayPet');
+    if(level===3){
+      button(state.buddy===word?'Nghỉ ở trại':'Đi cùng bé',()=>{
+        state.buddy=state.buddy===word?'':word;saveFarm();render();close();
+      },'adopt');
+    }else{
+      const activity=level===0?'Cho uống nước':level===1?'Chơi cùng':'Cho ăn';
+      button(activity,()=>{
+        if(level===2 && !state.food){
+          append(info,'small','Giỏ hết đồ ăn. Hái quả ở làng hoặc thu hoạch trong vườn nhé!');
+          return;
+        }
+        if(level===2)state.food--;
+        state.hearts[word]=level+1;bonus();
+        wordCard(word,level===2?'Đã đủ 3 tim! Chọn lại bạn để đi cùng.':'Bạn rất vui! +1 tim');
+      },'care');
+    }
+    if(state.auto)speechBook.say(word);
+  }
+  function waveRound(){
+    coastal=shuffle(shore).slice(0,6);wanted=coastal[0];coastal=shuffle(coastal);
+    speechBook.load(wanted).catch(()=>{});
+  }
+  function treasure(w){
+    if(w!==wanted){
+      el('goalText').textContent='Chưa đúng rồi. Nghe lại và thử tiếp nhé!';
+      speechBook.say(wanted);return;
+    }
+    state.shells++;waveRound();bonus(3);
+    wordCard(w,'Đúng rồi! +1 vỏ sò · +3 ★');
+    button('🔊 Nghe từ tiếp',()=>{close();speechBook.say(wanted);},'againCoast');
+  }
+  function dictionary(){
+    open();
+    append(info,'h2','Kho từ DHCB');
+    append(info,'small','Chọn chủ đề hoặc tìm bằng tiếng Anh, tiếng Việt.');
+    const list=append(info,'select','');list.id='shelf';list.setAttribute('aria-label','Chủ đề từ điển');
+    for(const [k,[title]] of Object.entries(courses)) list.add(new Option(title,k));
+    list.value=shelf;
+    const input=append(info,'input','');input.placeholder='Tìm từ…';input.id='lookup';input.type='search';
+    const all=[...rows.values()];
+    const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
+    function draw(){
+      actions.replaceChildren();
+      const term=normalize(input.value.trim());
+      const results=term?all.filter(r=>normalize(r[0]+' '+r[1]).includes(term)).sort((a,b)=>Number(b[0]===term)-Number(a[0]===term)):courses[shelf][1];
+      if(!results.length)append(actions,'small','Chưa có từ này. Bé thử từ khác nhé.');
+      if(results.length>60)append(actions,'small','Đang hiện 60 kết quả đầu. Gõ thêm để tìm chính xác hơn.');
+      for(const [w,v] of results.slice(0,60)){
+        const b=button('🔊 '+w+' · '+v,()=>{
+          wordCard(w);if(!state.auto)speechBook.say(w);
+          button('Trở lại kho từ',dictionary);
+        });
+        b.className='entry';b.dataset.word=w;
+      }
+    }
+    list.onchange=()=>{shelf=list.value;input.value='';draw();};input.oninput=draw;draw();
+  }
+  function expansion(){
+    const field=zone==='garden',ranch=zone==='ranch';
+    el('story').textContent=field?'Vườn bốn mùa':ranch?'Đồng cỏ · '+(herdPage+1)+'/2':'Vịnh San Hô · 🐚 '+state.shells;
+    el('goalText').textContent=field?'Gieo hạt → Tưới → Bón phân → Thu hoạch':ranch?'Chăm đủ 3 tim để có bạn đi cùng.':'Nghe tiếng Anh rồi chạm vào hình tương ứng.';
+    return Array.from({length:6},(_,i)=>{
+      let icon,label,fn;
+      if(field){
+        const pot=state.beds[i],step=pot?.step||0;
+        icon=step?icons.get(pot.word):'🌱';
+        label=['Gieo hạt','💧 Tưới','🌿 Bón','Thu hoạch'][step];fn=()=>patch(i);
+      }else if(ranch){
+        const w=pets[herdPage*6+i];icon=icons.get(w);label=w+' ♥'+(state.hearts[w]||0);fn=()=>care(w);
+      }else{
+        const w=coastal[i];icon=icons.get(w);label='✦ '+(i+1);fn=()=>treasure(w);
+      }
+      return [zone+i,17+(i%3)*33,(i<3?43:80),icon,label,fn];
+    });
+  }
+  function enter(next){
+    cancelWalk();stopVoice();zone=next;x=50;y=58;place();
+    if(zone==='coast'&&!wanted)waveRound();
+    map.dataset.zone=zone;
+    el('otherScene').innerHTML=zone==='village'?'':landscape(zone);
+    for(const b of el('zones').children)b.setAttribute('aria-pressed',String(b.dataset.zone===zone));
+    el('herd').hidden=zone!=='ranch';el('coastVoice').hidden=zone!=='coast';
+    render();
+    if(zone==='coast')speechBook.say(wanted);
+  }
+  el('lexicon').onclick=()=>{cancelWalk();dictionary();};
+  for(const b of el('zones').children)b.onclick=()=>enter(b.dataset.zone);
+  el('herd').onclick=()=>{cancelWalk();herdPage=1-herdPage;render();};
+  el('coastVoice').onclick=()=>speechBook.say(wanted);
+
   function endDay(){
     open();
     append(info,'div','🎁','specimen');
@@ -161,6 +276,8 @@
       ['flower',42,83,icons.get(gift),'Nhặt quà',()=>reward('flower',gift,'Món quà của khu rừng!')],
       ['home',45,28,goal?'🏡':'🎁',goal?'Nhà':'Mở quà',()=>goal?journal():endDay()]
     ];
+    if(zone!=='village')objects=expansion();
+    el('buddy').textContent=icons.get(state.buddy)||'';
     el('things').replaceChildren(...objects.map(o=>{
       const [id,a,b,icon,name]=o;
       const node=document.createElement('button');
@@ -178,8 +295,8 @@
     cancelAnimationFrame(walking);
     a=Math.max(6,Math.min(94,a));b=Math.max(18,Math.min(95,b));
     const route=[];
-    if((x<=72)!==(a<=72))route.push([x<=72?61:83,52],[a<=72?61:83,52]);
-    if(a>61&&a<80&&(b<46||b>57)){a=a<73?59:81;}
+    if(zone==='village'&&(x<=72)!==(a<=72))route.push([x<=72?61:83,52],[a<=72?61:83,52]);
+    if(zone==='village'&&a>61&&a<80&&(b<46||b>57)){a=a<73?59:81;}
     route.push([a,b]);
     hero.className='walk';
     let t0;
@@ -231,5 +348,5 @@
   }
   el('grove').innerHTML=trees.join('');
   el('best').hidden=true;
-  render();place();
+  enter('village');
 })();
