@@ -342,7 +342,7 @@
       },'','',set);
       if(key===V.voice)b.className='picked';
     }
-    node(info,'small','Bật kho để tải từ và giọng đã chọn từ DHCB qua Internet. Nếu không tải được, game dùng giọng dự phòng. Câu mẫu dùng giọng tổng hợp.');
+    node(info,'small','Bật kho để nghe giọng DHCB đọc từ. Nếu thiếu bản thu hoặc mất mạng, game dùng giọng dự phòng. Câu mẫu dùng giọng tổng hợp.');
     const toggle=button('',()=>{s.auto=!s.auto;saveIt();update();},'autoRead','alt');
     const update=()=>toggle.textContent=(s.auto?'Tắt':'Bật')+' tự đọc thẻ';
     update();button('Sổ tay',()=>journal());
