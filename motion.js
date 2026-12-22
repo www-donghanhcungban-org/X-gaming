@@ -3,6 +3,8 @@
 // on both axes, so diagonal movement and portrait screens get the same speed.
 function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   const held=new Set(), taps=new Map(), stick=el('stick'), pin=el('waypoint'), pace=el('pace');
+  const terrain=el('terrain');
+  const pad=el('thumbPad'),knob=pad.querySelector('i'),use=el('touchUse');
   const keys={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],
     w:[0,-1],a:[-1,0],s:[0,1],d:[1,0]};
   const modes=[['Đi bộ',.36],['Chạy',.61],['Lướt',.86]];
@@ -34,10 +36,10 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
     }
   }
   function resize(){
-    width=map.clientWidth||1;height=map.clientHeight||1;place();
+    width=terrain.clientWidth||1;height=terrain.clientHeight||1;place();
   }
   resize();
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(map);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(terrain);
   else window.addEventListener('resize',resize);
   function idle(){
     hero.classList.remove('walk');
@@ -46,7 +48,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   }
   function stop(){
     cancelAnimationFrame(frame);frame=0;
-    path=[];done=null;held.clear();taps.clear();pointer=null;stick.hidden=true;idle();
+    path=[];done=null;held.clear();taps.clear();clearPointer();idle();
   }
   function reset(a=45,b=55){
     stop();x=a;y=b;facing=1;hero.style.setProperty('--face',1);place();
@@ -151,10 +153,56 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
     const key=e.key.toLowerCase();
     if(held.delete(key)&&taps.has(key)&&!blocked())request();
   });
+  // A fixed origin makes it possible to steer before the first move event.
+  // Capture only the steering finger. The other thumb can still interact.
+  function clearPointer(){
+    pointer=null;stick.hidden=true;
+    pad.classList.remove('steering');
+    knob.style.transform='';
+  }
+  function steer(e){
+    if(!pointer?.pad||pointer.id!==e.pointerId)return;
+    const dx=e.clientX-pointer.sx,dy=e.clientY-pointer.sy;
+    const length=Math.hypot(dx,dy),radius=pointer.radius;
+    const power=clamp((length-5)/(radius-5),0,1);
+    pointer.x=length?dx/length*power:0;
+    pointer.y=length?dy/length*power:0;
+    knob.style.transform='translate('+pointer.x*radius+'px,'+pointer.y*radius+'px)';
+    manual();
+  }
+  pad.addEventListener('pointerdown',e=>{
+    if(e.button!==0||blocked()||pointer?.pad)return;
+    e.preventDefault();
+    stop();
+    const box=pad.firstElementChild.getBoundingClientRect();
+    pointer={pad:true,drag:true,id:e.pointerId,sx:box.left+box.width/2,
+      sy:box.top+box.height/2,radius:box.width*.36};
+    pad.setPointerCapture(e.pointerId);
+    pad.classList.add('steering');
+    steer(e);
+  });
+  pad.addEventListener('pointermove',steer);
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+    pad.addEventListener(event,e=>{
+      if(!pointer?.pad||pointer.id!==e.pointerId)return;
+      clearPointer();
+      if(!path.length&&!held.size)stop();
+    });
+  }
+  pad.oncontextmenu=e=>e.preventDefault();
+  // Secondary touches do not reliably generate a click on mobile browsers.
+  use.onpointerdown=e=>{
+    if(e.button===0&&!blocked()){
+      e.preventDefault();
+      nearby();
+    }
+  };
+  use.onclick=e=>{if(!e.detail&&!blocked())nearby();};
+  window.addEventListener('orientationchange',stop);
   window.addEventListener('blur',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   map.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||blocked())return;
+    if(pointer?.pad||!e.isPrimary||e.button!==0||blocked())return;
     ignoreTap=false;
     pointer={id:e.pointerId,sx:e.clientX,sy:e.clientY,drag:false};
   });
@@ -164,7 +212,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
     const length=Math.hypot(dx,dy);
     if(!pointer.drag){
       if(length<8)return;
-      const box=map.getBoundingClientRect();
+      const box=terrain.getBoundingClientRect();
       stick.style.left=(pointer.sx-box.left)+'px';
       stick.style.top=(pointer.sy-box.top)+'px';
       stick.hidden=false;pointer.drag=true;ignoreTap=true;
@@ -184,7 +232,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   },true);
   map.onclick=e=>{
     if(blocked())return;
-    const box=map.getBoundingClientRect();
+    const box=terrain.getBoundingClientRect();
     walk(100*(e.clientX-box.left)/box.width,100*(e.clientY-box.top)/box.height);
   };
   return {stop,reset,place,walk,dist};

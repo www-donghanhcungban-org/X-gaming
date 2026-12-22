@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 PAGES = 'https://www-donghanhcungban-org.github.io/X-gaming/'
 MEASURE = """() => {
-  const m=document.getElementById('map').getBoundingClientRect();
+  const m=document.getElementById('terrain').getBoundingClientRect();
   const h=document.getElementById('hero').getBoundingClientRect();
   return [(h.left+h.width*.5-m.left)/m.width, (h.top+h.height*.91-m.top)/m.height];
 }"""
@@ -20,7 +20,7 @@ def exercise(page, url, mobile):
     rest = lambda: page.wait_for_function("!document.getElementById('hero').classList.contains('walk') && document.getElementById('waypoint').hidden")
     key = page.keyboard
     pointer = page.mouse
-    m = page.locator('#map').bounding_box()
+    m = page.locator('#terrain').bounding_box()
 
     def xy(a,b):
         return (m['x']+a*m['width'],m['y']+b*m['height'])

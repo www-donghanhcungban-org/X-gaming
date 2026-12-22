@@ -277,7 +277,7 @@ aside{display:flex;flex-direction:column;gap:17px}
 #near{background:#fff9e8;color:#246357;box-shadow:0 4px #58a190}
 #help{text-align:center;grid-column:1/-1;font-size:14px;color:#22594f}
 #home{margin:0 auto 12px}
-#tools button:hover,#task button:hover,#actions button:hover,#zones button:hover,#near:hover{filter:brightness(1.06);translate:0 -2px}
+#tools button:hover,#task button:hover,#zones button:hover,#near:hover{filter:brightness(1.06);translate:0 -2px}
 #island button:active:enabled{translate:0 2px}
 #card{position:fixed;width:min(465px,94vw);max-height:90svh;padding:24px 20px;color:var(--ink);background:var(--cream);border:5px solid #fff;border-radius:28px;text-align:center;box-shadow:0 8px #22554344,0 20px 80px #122d3555;overscroll-behavior:contain}
 #card.wide{width:min(650px,95vw)}
@@ -295,6 +295,7 @@ aside{display:flex;flex-direction:column;gap:17px}
 #actions .alt,#actions #hear{background:#ffdb77;color:#683c15;box-shadow:0 4px #d49840}
 #actions .muted{background:white;color:#264e44;box-shadow:0 3px #d4cbaf}
 #actions .picked{background:#624cab;box-shadow:0 4px #3d3372}
+#actions button:hover{filter:brightness(1.06)}
 #actions button:disabled{opacity:.6}
 #voiceStatus,#arcadeVoice{font-weight:600;min-height:18px;font-size:13px;color:#36695f}
 .toolLine{flex-wrap:wrap;justify-content:center;margin:10px 0}
@@ -675,6 +676,7 @@ aside{display:flex;flex-direction:column;gap:17px}
 .castPlay[data-active=yes]{background:#146745;color:white}
 .castStatus:not(:empty){display:block}
 .roles{margin:10px auto;max-width:410px}
+.deviceVoices select{max-width:100%;min-width:0;text-overflow:ellipsis}
 .roles label{justify-content:space-between;text-align:left;padding-bottom:8px;border-bottom:1px dashed #e1cfad}
 .roles b{flex:1;color:#225848;font-size:16px}
 .castTags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:13px auto}
@@ -685,6 +687,55 @@ aside{display:flex;flex-direction:column;gap:17px}
  #role small{font-size:11px}
  #visit b{max-width:86px;font-size:11px}
 }
+
+/* The artwork fills the stage. Keep targets clear of the floating controls. */
+#terrain{position:absolute;inset:0;container-type:inline-size}
+#thumbPad,#touchUse{display:none}
+@media (any-pointer:coarse),(max-width:820px){
+  #near{display:none}
+  .stageBox{--dial:clamp(78px,22vw,94px);--gap:clamp(12px,4vw,28px)}
+  #map{aspect-ratio:1.18}
+  #terrain{bottom:calc(var(--dial) - 12px)}
+  #thumbPad,#touchUse{
+    display:grid;position:absolute;z-index:6;place-items:center;bottom:14px;
+    border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+  }
+  #thumbPad{left:var(--gap);width:var(--dial);height:var(--dial);cursor:grab}
+  .dial{
+    display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle,#24585366 42%,#07353a99 44%,#125253ad);
+    border:2px solid #ffffffe6;box-shadow:0 0 0 3px #103a4259,inset 0 3px 8px #062f3966;
+    pointer-events:none;
+  }
+  .dial span,.dial i{grid-area:1/1}
+  .dial span{width:100%;height:100%;background:#b2ebd5;
+    clip-path:polygon(50% 4%,57% 11%,43% 11%,50% 4%,50% 50%,96% 50%,89% 43%,89% 57%,96% 50%,50% 50%,50% 96%,43% 89%,57% 89%,50% 96%,50% 50%,4% 50%,11% 43%,11% 57%,4% 50%,50% 50%)}
+  .dial i{width:48%;aspect-ratio:1;border-radius:50%;border:3px solid #fff9da;
+    background:radial-gradient(circle at 40% 26%,#fffbd9,#ffce54 66%,#ed9b26);
+    box-shadow:0 4px 0 #a96a27,0 6px 8px #062c39aa}
+  .steering .dial{border-color:#ffdc78;box-shadow:0 0 0 5px #ffe59033}
+  #pace{min-height:38px}
+  #island #touchUse{
+    right:var(--gap);bottom:18px;width:calc(var(--dial) - 8px);height:calc(var(--dial) - 8px);padding:0;gap:1px;align-content:center;border-radius:50%;
+    font-size:12px;font-weight:850;color:#55330b;background:linear-gradient(#fff5bcf5,#ffc537df);
+    border:3px solid #fff7d5;box-shadow:0 4px 0 #b66c20,0 0 0 5px #113d4677;
+  }
+  #island #touchUse:active{background:#ffbd39;box-shadow:0 1px 0 #b66c20,0 0 0 7px #ffe59055}
+}
+@media (max-width:580px){
+  #map{aspect-ratio:.88;min-height:370px;max-height:62svh}
+}
+@media (any-pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  main{max-width:1000px;padding-inline:8px}
+  header{height:54px}
+  #task,#storyMission{order:0}
+  .brand{width:40px}
+  #map .thing b{font-size:11px;padding:2px 5px}
+  #island{display:flex;flex-direction:column}
+  .stageBox{--gap:clamp(12px,3vw,26px);--dial:clamp(76px,11vw,96px);height:max(245px,100svh - 68px);flex:none}
+  #map{height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+  #terrain{inset:0 calc(var(--gap) + var(--dial) - 6px)}
+}
 </style>
 <main>
 <header>
@@ -694,14 +745,24 @@ aside{display:flex;flex-direction:column;gap:17px}
 <div id="island">
   <div class="worldBox">
     <div class="stageBox">
+    <div id="thumbPad" role="group" aria-label="Kéo cần để di chuyển, thả để dừng">
+      <div class="dial"><span aria-hidden="true"></span><i></i></div>
+    </div>
+    <button type="button" id="touchUse" aria-label="Tương tác với vật gần nhất">
+      <svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="currentColor"><path d="M13 2Q15 12 24 14Q15 16 13 27Q11 16 2 14Q11 12 13 2M25 1L27 6L32 8L27 10L25 15L23 10L18 8L23 6ZM24 19L26 23L30 25L26 27L24 31L22 27L18 25L22 23Z"/></svg>
+      Tương tác
+    </button>
     <button id="pace" type="button" title="Đổi tốc độ di chuyển"></button>
     <div id="map" class="land" role="group" aria-label="Vườn nhà" tabindex="0">
-      <div id="magic" aria-hidden="true"></div><div id="trail" aria-hidden="true"></div><div id="things"></div>
+      <div id="magic" aria-hidden="true"></div>
+      <div id="terrain">
+      <div id="trail" aria-hidden="true"></div><div id="things"></div>
       <span id="raceClock" hidden></span>
       <div id="waypoint" aria-hidden="true" hidden></div>
       <div id="stick" aria-hidden="true" hidden><i></i></div>
       <div id="toast" role="status"></div>
       <div id="hero" aria-label="Nhà thám hiểm"><div id="escort"></div><div id="avatar"></div></div>
+      </div>
     </div>
     </div>
     <div id="tools">
@@ -1715,6 +1776,8 @@ voyage();
 // on both axes, so diagonal movement and portrait screens get the same speed.
 function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   const held=new Set(), taps=new Map(), stick=el('stick'), pin=el('waypoint'), pace=el('pace');
+  const terrain=el('terrain');
+  const pad=el('thumbPad'),knob=pad.querySelector('i'),use=el('touchUse');
   const keys={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],
     w:[0,-1],a:[-1,0],s:[0,1],d:[1,0]};
   const modes=[['Đi bộ',.36],['Chạy',.61],['Lướt',.86]];
@@ -1746,10 +1809,10 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
     }
   }
   function resize(){
-    width=map.clientWidth||1;height=map.clientHeight||1;place();
+    width=terrain.clientWidth||1;height=terrain.clientHeight||1;place();
   }
   resize();
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(map);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(terrain);
   else window.addEventListener('resize',resize);
   function idle(){
     hero.classList.remove('walk');
@@ -1758,7 +1821,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   }
   function stop(){
     cancelAnimationFrame(frame);frame=0;
-    path=[];done=null;held.clear();taps.clear();pointer=null;stick.hidden=true;idle();
+    path=[];done=null;held.clear();taps.clear();clearPointer();idle();
   }
   function reset(a=45,b=55){
     stop();x=a;y=b;facing=1;hero.style.setProperty('--face',1);place();
@@ -1863,10 +1926,56 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
     const key=e.key.toLowerCase();
     if(held.delete(key)&&taps.has(key)&&!blocked())request();
   });
+  // A fixed origin makes it possible to steer before the first move event.
+  // Capture only the steering finger. The other thumb can still interact.
+  function clearPointer(){
+    pointer=null;stick.hidden=true;
+    pad.classList.remove('steering');
+    knob.style.transform='';
+  }
+  function steer(e){
+    if(!pointer?.pad||pointer.id!==e.pointerId)return;
+    const dx=e.clientX-pointer.sx,dy=e.clientY-pointer.sy;
+    const length=Math.hypot(dx,dy),radius=pointer.radius;
+    const power=clamp((length-5)/(radius-5),0,1);
+    pointer.x=length?dx/length*power:0;
+    pointer.y=length?dy/length*power:0;
+    knob.style.transform='translate('+pointer.x*radius+'px,'+pointer.y*radius+'px)';
+    manual();
+  }
+  pad.addEventListener('pointerdown',e=>{
+    if(e.button!==0||blocked()||pointer?.pad)return;
+    e.preventDefault();
+    stop();
+    const box=pad.firstElementChild.getBoundingClientRect();
+    pointer={pad:true,drag:true,id:e.pointerId,sx:box.left+box.width/2,
+      sy:box.top+box.height/2,radius:box.width*.36};
+    pad.setPointerCapture(e.pointerId);
+    pad.classList.add('steering');
+    steer(e);
+  });
+  pad.addEventListener('pointermove',steer);
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+    pad.addEventListener(event,e=>{
+      if(!pointer?.pad||pointer.id!==e.pointerId)return;
+      clearPointer();
+      if(!path.length&&!held.size)stop();
+    });
+  }
+  pad.oncontextmenu=e=>e.preventDefault();
+  // Secondary touches do not reliably generate a click on mobile browsers.
+  use.onpointerdown=e=>{
+    if(e.button===0&&!blocked()){
+      e.preventDefault();
+      nearby();
+    }
+  };
+  use.onclick=e=>{if(!e.detail&&!blocked())nearby();};
+  window.addEventListener('orientationchange',stop);
   window.addEventListener('blur',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   map.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||blocked())return;
+    if(pointer?.pad||!e.isPrimary||e.button!==0||blocked())return;
     ignoreTap=false;
     pointer={id:e.pointerId,sx:e.clientX,sy:e.clientY,drag:false};
   });
@@ -1876,7 +1985,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
     const length=Math.hypot(dx,dy);
     if(!pointer.drag){
       if(length<8)return;
-      const box=map.getBoundingClientRect();
+      const box=terrain.getBoundingClientRect();
       stick.style.left=(pointer.sx-box.left)+'px';
       stick.style.top=(pointer.sy-box.top)+'px';
       stick.hidden=false;pointer.drag=true;ignoreTap=true;
@@ -1896,7 +2005,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   },true);
   map.onclick=e=>{
     if(blocked())return;
-    const box=map.getBoundingClientRect();
+    const box=terrain.getBoundingClientRect();
     walk(100*(e.clientX-box.left)/box.width,100*(e.clientY-box.top)/box.height);
   };
   return {stop,reset,place,walk,dist};
@@ -3041,7 +3150,7 @@ function distributeVoices(actors,voices,gender,previous=[],random=Math.random){
 const StoryVoice=(()=>{
   const dhcb='https://www.donghanhcungban.org';
   window.speechSynthesis?.getVoices();
-  let port,allowed=[],pending,serial=0,opening=false;
+  let port,allowed=[],pending,serial=0,opening=false,check,connect;
   const changed=()=>window.dispatchEvent(new Event('storyvoices'));
   const local=lang=>(window.speechSynthesis?.getVoices()||[])
     .filter(v=>v.localService&&v.lang.slice(0,2).toLowerCase()===lang.slice(0,2))
@@ -3057,6 +3166,11 @@ const StoryVoice=(()=>{
     const picks=distributeVoices(storyActors[book][0],pool,gender,old);
     if(JSON.stringify(picks)!==JSON.stringify(old))save(key,picks);
     return picks;
+  }
+  function device(book,lang){
+    const pool=local(lang);
+    const picks=pool.length?slots(book,pool.map(v=>v.voiceURI),lang,{}):[];
+    return {pool,picks,key:'cast.v1.'+book+'.'+lang};
   }
   function remote(book){
     // Remember a separate assignment for each set of permissions. Switching
@@ -3084,6 +3198,8 @@ const StoryVoice=(()=>{
   }
   function disconnect(){
     stop();
+    clearInterval(check);
+    if(connect)window.removeEventListener('message',connect);
     port?.postMessage({type:'disconnect'});
     port?.close();port=null;allowed=[];opening=false;
     changed();
@@ -3102,7 +3218,7 @@ const StoryVoice=(()=>{
   if(location.origin==='https://www-donghanhcungban-org.github.io'&&window.opener&&
     new URLSearchParams(location.search).get('dhcb')==='1'){
     opening=true;
-    const connect=e=>{
+    connect=e=>{
       if(e.origin!==dhcb||e.source!==window.opener||e.data?.type!=='ready'||e.data.v!==1||
         !Array.isArray(e.data.voices)||!e.ports[0])return;
       const ids=Object.keys(voiceRoster).filter(v=>e.data.voices.includes(v));
@@ -3114,8 +3230,16 @@ const StoryVoice=(()=>{
     window.addEventListener('message',connect);
     window.opener.postMessage({type:'xgame:hello',v:1},dhcb);
     setTimeout(()=>{if(opening){opening=false;changed();}},6000);
-    window.addEventListener('pagehide',()=>{stop();port?.close();});
-    const check=setInterval(()=>{
+    window.addEventListener('pagehide',()=>{
+      // Keep the host available for a fresh handshake on reload.
+      stop();
+      port?.close();
+      port=null;allowed=[];opening=false;
+      clearInterval(check);
+      window.removeEventListener('message',connect);
+    });
+    window.addEventListener('pageshow',e=>{if(e.persisted)changed();});
+    check=setInterval(()=>{
       if(!window.opener||window.opener.closed){clearInterval(check);disconnect();}
     },2000);
   }
@@ -3134,12 +3258,12 @@ const StoryVoice=(()=>{
       },35000);
       return;
     }
-    const pool=local(lang);
+    const {pool,picks}=device(book,lang);
     if(!pool.length){
       finish('Máy chưa có giọng '+(lang==='vi-VN'?'Việt':'Anh')+'. Mở Phân vai để kết nối DHCB.');
       return;
     }
-    const picked=slots(book,pool.map(v=>v.voiceURI),lang,{})[role];
+    const picked=picks[role];
     const u=new SpeechSynthesisUtterance(text);
     u.lang=lang;u.voice=pool.find(v=>v.voiceURI===picked);
     // Vary delivery even on devices with only one installed local voice.
@@ -3150,7 +3274,7 @@ const StoryVoice=(()=>{
     u.onerror=()=>{if(pending?.id===id)finish('Máy không phát được câu này.');};
     window.speechSynthesis.speak(u);
   }
-  return {actor,play,stop,remote,voiceFor,dhcb,disconnect,get allowed(){return allowed;},get opening(){return opening;}};
+  return {actor,play,stop,device,remote,voiceFor,dhcb,disconnect,get allowed(){return allowed;},get opening(){return opening;}};
 })();
 
 function storyVoiceControls({node,button,info,open}){
@@ -3185,7 +3309,8 @@ function storyVoiceControls({node,button,info,open}){
       btn.dataset.lang=langs[n];
     }
   }
-  let render;
+  let render,refreshDevice;
+  window.speechSynthesis?.addEventListener('voiceschanged',()=>refreshDevice?.());
   function badge(b,back,parent){
     const btn=button('',()=>panel(b,back),'storyCast','alt',parent);
     const refresh=()=>{btn.textContent=voice.allowed.length?'Phân vai · '+voice.allowed.length+' giọng DHCB':
@@ -3195,6 +3320,7 @@ function storyVoiceControls({node,button,info,open}){
   }
   window.addEventListener('storyvoices',()=>{if(render?.anchor.isConnected)render.refresh();});
   function panel(b,back){
+    refreshDevice=null;
     open('Phân vai',b.cover,true);
     const actors=storyActors[b.id][0];
     const label=node(info,'b',excerpts[b.id].title,'roleTag');
@@ -3216,8 +3342,28 @@ function storyVoiceControls({node,button,info,open}){
       button('Dùng giọng máy',()=>{voice.disconnect();},'disconnectVoice','muted');
     }else{
       node(info,'small','Đang dùng giọng có sẵn trên máy. Kết nối để nghe giọng DHCB theo gói và hạn mức. Câu mới có thể dùng lượt.');
-      const tags=node(info,'div','','castTags');
-      for(const [name] of actors)node(tags,'span',name);
+      const settings=node(info,'div','','deviceVoices');
+      function listVoices(){
+        settings.replaceChildren();
+        for(const [lang,title] of [['vi-VN','Việt'],['en-US','Anh']]){
+          const {pool,picks,key}=voice.device(b.id,lang);
+          const rows=node(settings,'div','','roles');
+          node(rows,'b','Tiếng '+title);
+          if(!pool.length){
+            node(rows,'small','Máy chưa có giọng tiếng '+title+'.');
+            continue;
+          }
+          for(const [i,[name]] of actors.entries()){
+            const row=node(rows,'label');
+            node(row,'b',name);
+            choose(row,'Giọng tiếng '+title+' của '+name,pool.map(v=>[v.voiceURI,v.name]),picks[i],v=>{
+              picks[i]=v;save(key,picks);
+            });
+          }
+        }
+      }
+      listVoices();
+      refreshDevice=()=>{if(settings.isConnected)listVoices();};
       const link=node(info,'a','Kết nối với DHCB ↗','connectVoice');
       link.href=voice.dhcb+'/goc-hoc-tap/english/truyen?xgame=voice&story='+encodeURIComponent(b.id);
       link.target='_blank';link.rel='noopener noreferrer';
@@ -3369,7 +3515,7 @@ function createStories({map,hero,motion,reduced,open,close,clean,node,button,pic
     if(saved.won)button('Đọc lại',()=>reader(b),'readAgain','alt');
     cast.badge(b,()=>details(b));
     button('Kho truyện',library,'allBooks','muted');
-    button('Đọc nguyên tác',()=>fullReader(b),'fullBook','muted');
+    readingButtons(b,'muted');
   }
   function excerpt(parent,b,i){
     const [vi,en]=chapter(b).lines[i];
@@ -3395,11 +3541,17 @@ function createStories({map,hero,motion,reduced,open,close,clean,node,button,pic
       node(info,'p','Lối đã chọn · '+choice[3],'routeLog');
     }
     if(completed(b)&&chapter(b).moral)node(info,'p',chapter(b).moral);
-    button('Đọc nguyên tác',()=>fullReader(b),'fullBook','alt');
+    readingButtons(b,'alt');
     cast.badge(b,()=>reader(b));
     const source=chapter(b).source;
     node(info,'small','Trích kho truyện DHCB · '+[source.vi,source.en].filter(Boolean).join(' · '),'credits');
     button(book===b?'Trở lại màn chơi':'Chọn màn',()=>book===b?close():details(b),'backPage');
+  }
+  function readingButtons(b,style){
+    const page=read('bookmark.'+b.id,0);
+    const resume=Number.isSafeInteger(page)&&page>0&&page<1000;
+    if(resume)button('Đọc tiếp · Trang '+(page+1),()=>fullReader(b,page),'resumeBook','alt');
+    button(resume?'Đọc từ đầu':'Đọc nguyên tác',()=>fullReader(b),'fullBook',style);
   }
   let loadingBook;
   function fullReader(b,page=0){
@@ -3410,6 +3562,8 @@ function createStories({map,hero,motion,reduced,open,close,clean,node,button,pic
     function display(){
       if(!guard.isConnected||!card.open)return;
       const rows=dhcbReader[b.id],size=8,pages=Math.ceil(rows.length/size);
+      if(page>=pages)page=0;
+      save('bookmark.'+b.id,page);
       guard.textContent='Bản đầy đủ DHCB · Trang '+(page+1)+'/'+pages+' · '+rows.length+' dòng';
       const nav=node(info,'div','','flipShelf');
       button('‹ Trước',()=>fullReader(b,page-1),'readPrev','',nav).disabled=page===0;

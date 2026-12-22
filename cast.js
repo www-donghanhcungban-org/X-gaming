@@ -16,7 +16,7 @@ function distributeVoices(actors,voices,gender,previous=[],random=Math.random){
 const StoryVoice=(()=>{
   const dhcb='https://www.donghanhcungban.org';
   window.speechSynthesis?.getVoices();
-  let port,allowed=[],pending,serial=0,opening=false;
+  let port,allowed=[],pending,serial=0,opening=false,check,connect;
   const changed=()=>window.dispatchEvent(new Event('storyvoices'));
   const local=lang=>(window.speechSynthesis?.getVoices()||[])
     .filter(v=>v.localService&&v.lang.slice(0,2).toLowerCase()===lang.slice(0,2))
@@ -32,6 +32,11 @@ const StoryVoice=(()=>{
     const picks=distributeVoices(storyActors[book][0],pool,gender,old);
     if(JSON.stringify(picks)!==JSON.stringify(old))save(key,picks);
     return picks;
+  }
+  function device(book,lang){
+    const pool=local(lang);
+    const picks=pool.length?slots(book,pool.map(v=>v.voiceURI),lang,{}):[];
+    return {pool,picks,key:'cast.v1.'+book+'.'+lang};
   }
   function remote(book){
     // Remember a separate assignment for each set of permissions. Switching
@@ -59,6 +64,8 @@ const StoryVoice=(()=>{
   }
   function disconnect(){
     stop();
+    clearInterval(check);
+    if(connect)window.removeEventListener('message',connect);
     port?.postMessage({type:'disconnect'});
     port?.close();port=null;allowed=[];opening=false;
     changed();
@@ -77,7 +84,7 @@ const StoryVoice=(()=>{
   if(location.origin==='https://www-donghanhcungban-org.github.io'&&window.opener&&
     new URLSearchParams(location.search).get('dhcb')==='1'){
     opening=true;
-    const connect=e=>{
+    connect=e=>{
       if(e.origin!==dhcb||e.source!==window.opener||e.data?.type!=='ready'||e.data.v!==1||
         !Array.isArray(e.data.voices)||!e.ports[0])return;
       const ids=Object.keys(voiceRoster).filter(v=>e.data.voices.includes(v));
@@ -89,8 +96,16 @@ const StoryVoice=(()=>{
     window.addEventListener('message',connect);
     window.opener.postMessage({type:'xgame:hello',v:1},dhcb);
     setTimeout(()=>{if(opening){opening=false;changed();}},6000);
-    window.addEventListener('pagehide',()=>{stop();port?.close();});
-    const check=setInterval(()=>{
+    window.addEventListener('pagehide',()=>{
+      // Keep the host available for a fresh handshake on reload.
+      stop();
+      port?.close();
+      port=null;allowed=[];opening=false;
+      clearInterval(check);
+      window.removeEventListener('message',connect);
+    });
+    window.addEventListener('pageshow',e=>{if(e.persisted)changed();});
+    check=setInterval(()=>{
       if(!window.opener||window.opener.closed){clearInterval(check);disconnect();}
     },2000);
   }
@@ -109,12 +124,12 @@ const StoryVoice=(()=>{
       },35000);
       return;
     }
-    const pool=local(lang);
+    const {pool,picks}=device(book,lang);
     if(!pool.length){
       finish('Máy chưa có giọng '+(lang==='vi-VN'?'Việt':'Anh')+'. Mở Phân vai để kết nối DHCB.');
       return;
     }
-    const picked=slots(book,pool.map(v=>v.voiceURI),lang,{})[role];
+    const picked=picks[role];
     const u=new SpeechSynthesisUtterance(text);
     u.lang=lang;u.voice=pool.find(v=>v.voiceURI===picked);
     // Vary delivery even on devices with only one installed local voice.
@@ -125,7 +140,7 @@ const StoryVoice=(()=>{
     u.onerror=()=>{if(pending?.id===id)finish('Máy không phát được câu này.');};
     window.speechSynthesis.speak(u);
   }
-  return {actor,play,stop,remote,voiceFor,dhcb,disconnect,get allowed(){return allowed;},get opening(){return opening;}};
+  return {actor,play,stop,device,remote,voiceFor,dhcb,disconnect,get allowed(){return allowed;},get opening(){return opening;}};
 })();
 
 function storyVoiceControls({node,button,info,open}){
@@ -160,7 +175,8 @@ function storyVoiceControls({node,button,info,open}){
       btn.dataset.lang=langs[n];
     }
   }
-  let render;
+  let render,refreshDevice;
+  window.speechSynthesis?.addEventListener('voiceschanged',()=>refreshDevice?.());
   function badge(b,back,parent){
     const btn=button('',()=>panel(b,back),'storyCast','alt',parent);
     const refresh=()=>{btn.textContent=voice.allowed.length?'Phân vai · '+voice.allowed.length+' giọng DHCB':
@@ -170,6 +186,7 @@ function storyVoiceControls({node,button,info,open}){
   }
   window.addEventListener('storyvoices',()=>{if(render?.anchor.isConnected)render.refresh();});
   function panel(b,back){
+    refreshDevice=null;
     open('Phân vai',b.cover,true);
     const actors=storyActors[b.id][0];
     const label=node(info,'b',excerpts[b.id].title,'roleTag');
@@ -191,8 +208,28 @@ function storyVoiceControls({node,button,info,open}){
       button('Dùng giọng máy',()=>{voice.disconnect();},'disconnectVoice','muted');
     }else{
       node(info,'small','Đang dùng giọng có sẵn trên máy. Kết nối để nghe giọng DHCB theo gói và hạn mức. Câu mới có thể dùng lượt.');
-      const tags=node(info,'div','','castTags');
-      for(const [name] of actors)node(tags,'span',name);
+      const settings=node(info,'div','','deviceVoices');
+      function listVoices(){
+        settings.replaceChildren();
+        for(const [lang,title] of [['vi-VN','Việt'],['en-US','Anh']]){
+          const {pool,picks,key}=voice.device(b.id,lang);
+          const rows=node(settings,'div','','roles');
+          node(rows,'b','Tiếng '+title);
+          if(!pool.length){
+            node(rows,'small','Máy chưa có giọng tiếng '+title+'.');
+            continue;
+          }
+          for(const [i,[name]] of actors.entries()){
+            const row=node(rows,'label');
+            node(row,'b',name);
+            choose(row,'Giọng tiếng '+title+' của '+name,pool.map(v=>[v.voiceURI,v.name]),picks[i],v=>{
+              picks[i]=v;save(key,picks);
+            });
+          }
+        }
+      }
+      listVoices();
+      refreshDevice=()=>{if(settings.isConnected)listVoices();};
       const link=node(info,'a','Kết nối với DHCB ↗','connectVoice');
       link.href=voice.dhcb+'/goc-hoc-tap/english/truyen?xgame=voice&story='+encodeURIComponent(b.id);
       link.target='_blank';link.rel='noopener noreferrer';

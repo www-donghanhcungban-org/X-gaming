@@ -139,7 +139,7 @@ function createStories({map,hero,motion,reduced,open,close,clean,node,button,pic
     if(saved.won)button('Đọc lại',()=>reader(b),'readAgain','alt');
     cast.badge(b,()=>details(b));
     button('Kho truyện',library,'allBooks','muted');
-    button('Đọc nguyên tác',()=>fullReader(b),'fullBook','muted');
+    readingButtons(b,'muted');
   }
   function excerpt(parent,b,i){
     const [vi,en]=chapter(b).lines[i];
@@ -165,11 +165,17 @@ function createStories({map,hero,motion,reduced,open,close,clean,node,button,pic
       node(info,'p','Lối đã chọn · '+choice[3],'routeLog');
     }
     if(completed(b)&&chapter(b).moral)node(info,'p',chapter(b).moral);
-    button('Đọc nguyên tác',()=>fullReader(b),'fullBook','alt');
+    readingButtons(b,'alt');
     cast.badge(b,()=>reader(b));
     const source=chapter(b).source;
     node(info,'small','Trích kho truyện DHCB · '+[source.vi,source.en].filter(Boolean).join(' · '),'credits');
     button(book===b?'Trở lại màn chơi':'Chọn màn',()=>book===b?close():details(b),'backPage');
+  }
+  function readingButtons(b,style){
+    const page=read('bookmark.'+b.id,0);
+    const resume=Number.isSafeInteger(page)&&page>0&&page<1000;
+    if(resume)button('Đọc tiếp · Trang '+(page+1),()=>fullReader(b,page),'resumeBook','alt');
+    button(resume?'Đọc từ đầu':'Đọc nguyên tác',()=>fullReader(b),'fullBook',style);
   }
   let loadingBook;
   function fullReader(b,page=0){
@@ -180,6 +186,8 @@ function createStories({map,hero,motion,reduced,open,close,clean,node,button,pic
     function display(){
       if(!guard.isConnected||!card.open)return;
       const rows=dhcbReader[b.id],size=8,pages=Math.ceil(rows.length/size);
+      if(page>=pages)page=0;
+      save('bookmark.'+b.id,page);
       guard.textContent='Bản đầy đủ DHCB · Trang '+(page+1)+'/'+pages+' · '+rows.length+' dòng';
       const nav=node(info,'div','','flipShelf');
       button('‹ Trước',()=>fullReader(b,page-1),'readPrev','',nav).disabled=page===0;

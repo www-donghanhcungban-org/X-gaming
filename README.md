@@ -14,14 +14,16 @@ Chạm vào nhân vật cạnh lời dẫn hoặc quyển sách trên bản đ�
 
 ### Giọng kể và nhân vật
 
-1. Chọn truyện rồi mở **Phân vai → Kết nối với DHCB**. Tại trang truyện DHCB, bấm **Mở game có giọng DHCB**, giữ thẻ DHCB mở và chơi trong thẻ mới. [Mở trực tiếp từ DHCB](https://www.donghanhcungban.org/goc-hoc-tap/english/truyen?xgame=voice&story=vn-cay-khe).
+1. Chọn truyện rồi mở **Phân vai → Kết nối với DHCB**. Tại trang truyện DHCB, bấm **Mở X-gaming**, giữ thẻ DHCB mở và chơi trong thẻ mới. [Mở trực tiếp từ DHCB](https://www.donghanhcungban.org/goc-hoc-tap/english/truyen?xgame=voice&story=vn-cay-khe).
 2. Bấm **Việt** hoặc **Anh** để nghe từng dòng. Mỗi lần bấm có thể dùng lượt theo tài khoản. DHCB kiểm tra quyền, lấy câu trong kho gốc và phát ở thẻ DHCB. Game chỉ gửi mã truyện, vị trí dòng, ngôn ngữ, mã giọng và số yêu cầu. Dữ liệu đăng nhập và âm thanh mã hóa nằm ở DHCB.
 3. Game bốc giọng theo vai từ danh sách được phép và nhớ riêng theo truyện trên máy. Danh mục có 14 Chirp, 6 Gemini, 6 ElevenLabs và 2 Studio. Studio chỉ đọc tiếng Anh, câu tiếng Việt dùng Kore hoặc Puck tương ứng. Có thể chọn lại giọng từng vai hoặc bốc lại cả truyện. Đổi gói sẽ dùng bộ phân vai tương ứng.
 4. Mỗi dòng có một người đọc chính, kể cả khi có nhiều nhân vật cùng nói. Chọn tên bên cạnh nút nghe để sửa người đọc cho dòng đó. Khi chơi độc lập, game dùng giọng cục bộ nếu đã cài. Bốn giọng đọc từ trong Sổ tay vẫn dùng kho MP3.
 
 ## Đảo Mầm Xanh
 
-Chạm vào một điểm để đi, chạm đồ vật để tới gần và tương tác, hoặc nhấn giữ rồi kéo trên bản đồ để lái. Đổi giữa **Đi bộ**, **Chạy** và **Lướt** bằng nút ở góc trái bản đồ. Trên máy tính, dùng WASD hoặc phím mũi tên để đi, giữ Shift để tăng tốc, nhấn E để tương tác, nhấn 1–4 để đổi vùng trên đảo. Nhấn **Đi ngay** để tới nhiệm vụ gợi ý. Bé tự do chọn thứ tự và không bị giới hạn thời gian.
+Trên điện thoại, kéo cần tròn bên trái theo hướng muốn đi. Kéo nhẹ để đi chậm, kéo xa để đạt tốc độ đã chọn. Thả tay để dừng. Dùng ngón cái bên phải bấm **Tương tác** để đến vật gần nhất. Hai nút nổi ở hai góc dưới trong bản đồ khi chơi dọc hoặc ngang.
+
+Chạm vào một điểm để đi, chạm đồ vật để tới gần và tương tác, hoặc nhấn giữ rồi kéo trên bản đồ để lái. Đổi giữa **Đi bộ**, **Chạy** và **Lướt** bằng nút tốc độ. Trên máy tính, dùng WASD hoặc phím mũi tên để đi, giữ Shift để tăng tốc, nhấn E để tương tác, nhấn 1–4 để đổi vùng trên đảo. Nhấn **Đi ngay** để tới nhiệm vụ gợi ý. Bé tự do chọn thứ tự và không bị giới hạn thời gian.
 
 - **Vườn nhà** có 3 luống, 37 giống cây, suối và bếp. Chọn hạt, múc nước, tưới rồi thu hoạch. Mỗi bình đủ tưới 3 lần. Chạm vào nhà hoặc mở giỏ để làm 8 món. Hái táo rồi làm nước ép là cách nhanh nhất cho ngày đầu.
 - **Đồng cỏ** có mèo, chó, thỏ, vịt, cừu, bò, ngựa, dê, gà và lợn. Chọn thức ăn, chải lông và rủ một bạn đi theo. Một số bạn tặng trứng, sữa hoặc len. Số tim thể hiện số ngày đã chăm sóc.
@@ -59,12 +61,19 @@ Mục **Chọn bài cùng bố mẹ** mở 88 chủ đề luyện dịch hai chi
 
 Người chơi tự chọn mục tiêu, trả lời rồi mới xem cặp câu song ngữ. Vòng ôn yêu cầu trả lời lại từ đã sai. Cơ sở tham khảo về luyện truy hồi từ vựng là [Karpicke và Roediger, Science, 2008](https://pubmed.ncbi.nlm.nih.gov/18276894/). Hiệu quả riêng của trò chơi chưa được đo trên học viên.
 
+## Đọc tiếp và chọn giọng trên máy
+
+Khi bạn lật trang trong **Đọc nguyên tác**, game nhớ trang gần nhất theo từng truyện trên trình duyệt này. Mở lại truyện rồi chọn **Đọc tiếp** hoặc **Đọc từ đầu**. Đọc từ đầu đặt lại vị trí đọc và giữ nguyên sao, màn chơi cùng các vai đã chọn.
+
+Trong **Phân vai**, chọn giọng tiếng Việt và tiếng Anh cho từng vai. Danh sách phụ thuộc vào giọng đã cài trên máy. Nếu thiếu giọng, bạn vẫn có thể đọc văn bản song ngữ. Chọn giọng và lật trang không tự phát âm thanh.
+
 ## Nguồn và kiểm thử
 
 1.498 mục ở phần FOUNDATION_BASE thủ công trong [curriculum.ts](https://github.com/www-donghanhcungban-org/dhcb/blob/main/apps/dhcb/src/data/curriculum.ts), blob d6f6d3ccec958f10444dcce0d407ba52b7f52a90. Xem DHCB-LICENSE.txt. Bỏ phần bảng chữ cái và các bộ CEFR sinh tự động. Bổ sung 10 tệp [từ điển DHCB](https://github.com/www-donghanhcungban-org/dhcb/tree/main/apps/dhcb/public/data/dictionary), gồm 12.153 mục. Khi trùng từ tiếng Anh, dùng nghĩa và câu của giáo trình. Sau khi gộp còn 12.301 từ/cụm từ riêng biệt. Dữ liệu là bản trích tĩnh.
 
 - [Kho truyện DHCB](https://github.com/www-donghanhcungban-org/dhcb/tree/f0a6c6da5ced89146e3a6dad9c2c56578b6b0552/apps/dhcb/public/data/stories) cung cấp 5.881 dòng song ngữ. Chạy `python sync-stories.py ../dhcb/apps/dhcb/public/data/stories` để dựng `excerpts.js`, `library-text.js` và `actors.js` từ `story-data.js`, `journeys.txt`, `sidepaths.txt` và `cast.txt`. Mỗi dòng phân vai dùng mã truyện, tên vai với giới tính m/f/n, rồi các chỉ số dòng tính từ 0. Vai đầu tiên lấy tên từ nhân vật người chơi. Chạy `python bundle.py` để cập nhật bản gọn.
 - Chạy `node check-paths.cjs` để kiểm tra lời giải. Chạy `python check-cast.py` để thử cả 28 mã và quyền rút gọn với máy chủ giả lập, không gọi TTS thật.
+- Chạy `python check-pad.py --offline` để thử cần điều khiển và thao tác hai ngón trên Chromium với màn hình dọc và ngang.
 - Chạy `python check-stories.py` để chơi đủ 581 màn và 129 lối rẽ, thử đáp án sai, lưu giữa màn, chơi lại, kiểm tra sao và báu vật. Thêm `--offline` để kiểm tra bản HTML gọn. Chạy `python check-motion.py` để thử bàn phím, chạm, kéo, qua cầu và đua ở tốc độ bình thường. Cả hai lệnh hỗ trợ `--pages` và `--chromium`.
 - Chạy `python sync.py ../dhcb/apps/dhcb/src/data/curriculum.ts` để cập nhật words.js. Khi thứ tự từ thay đổi, đối chiếu lại biểu tượng trong game.js.
 - Chạy `python voices.py ../dhcb/apps/dhcb/public/data/dictionary` sau khi cập nhật từ. Cần Python 3.10+, libflite 2.x và libmp3lame. Tùy chọn `--cache` nhận JSON ánh xạ văn bản sang đường dẫn MP3 cục bộ được phép phân phối. Các gói w chứa tối đa 144 từ và các gói s tối đa 48 câu.

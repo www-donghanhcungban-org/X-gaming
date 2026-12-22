@@ -73,6 +73,22 @@ with sync_playwright() as pw:
     spoken=index.evaluate('spoken')
     assert spoken[0]==spoken[1] and spoken[0][0]!=spoken[2][0]
     assert spoken[0][1]=='vi-VN' and 'Ăn một quả' in spoken[0][2]
+    index.click('#storyCast')
+    assert index.locator('.deviceVoices select').count()==6
+    index.locator('.deviceVoices select').first.select_option('vi-VN3')
+    index.locator('.deviceVoices select').nth(3).select_option('en-US2')
+    index.click('#backCast')
+    index.click('#backOriginal')
+    assert 'Trang 2' in index.inner_text('#resumeBook')
+    index.click('#resumeBook')
+    assert not index.locator('#readPrev').is_disabled()
+    index.click('#backOriginal')
+    index.click('#fullBook')
+    for lang in ('vi-VN','en-US'):
+        index.locator('.speakLine').first.locator(f'[data-lang="{lang}"]').click()
+    assert index.evaluate('spoken.slice(-2).map(x=>x[0])')==['vi-VN3','en-US2']
+    index.click('#backOriginal')
+    assert not index.locator('#resumeBook').count()
     index.close()
     for ids in (all_ids,['Kore','Aoede','Puck','Charon'],all_ids):
         h.evaluate('ids=>{voices=ids;log.length=0}',ids)
@@ -129,7 +145,13 @@ with sync_playwright() as pw:
             row.locator('[data-lang="en-US"]').click()
             h.wait_for_function('i=>log.at(-1)?.index===i',arg=8*page+n)
             assert h.evaluate('log.at(-1).voice')==saved[2]
-        h.evaluate("port.postMessage({type:'closed'})")
+        if len(ids)==4:
+            p.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))")
+            h.wait_for_function("log.at(-1)?.type==='stop'")
+            p.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+            assert 'Kết nối DHCB' in p.inner_text('#storyCast')
+        else:
+            h.evaluate("port.postMessage({type:'closed'})")
         p.wait_for_function('StoryVoice.allowed.length===0')
         p.close()
         print(len(ids),'available voices, persistence, Studio, same bird across three pages, disconnect OK',flush=True)

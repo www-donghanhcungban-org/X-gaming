@@ -199,7 +199,7 @@ nav{z-index:2}
 
 #field.nature #lanes b{visibility:hidden}
 </style>
-<link rel="stylesheet" href="island.css?v=9">
+<link rel="stylesheet" href="island.css?v=12">
 <main>
 <header>
   <div class="logo"><span class="brand" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#285e55" d="M6 34q14-13 36 0l-1 4H7z"/><path fill="#90cf4f" d="M22 27Q6 27 6 10q17-1 16 17"/><path fill="#178558" d="M24 34Q18 7 42 5q1 18-14 18l-1 11Z"/></svg></span><div>Đảo Từ Vựng<small>ĐỒNG HÀNH CÙNG BẠN</small></div></div>
@@ -208,14 +208,24 @@ nav{z-index:2}
 <div id="island">
   <div class="worldBox">
     <div class="stageBox">
+    <div id="thumbPad" role="group" aria-label="Kéo cần để di chuyển, thả để dừng">
+      <div class="dial"><span aria-hidden="true"></span><i></i></div>
+    </div>
+    <button type="button" id="touchUse" aria-label="Tương tác với vật gần nhất">
+      <svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="currentColor"><path d="M13 2Q15 12 24 14Q15 16 13 27Q11 16 2 14Q11 12 13 2M25 1L27 6L32 8L27 10L25 15L23 10L18 8L23 6ZM24 19L26 23L30 25L26 27L24 31L22 27L18 25L22 23Z"/></svg>
+      Tương tác
+    </button>
     <button id="pace" type="button" title="Đổi tốc độ di chuyển"></button>
     <div id="map" class="land" role="group" aria-label="Vườn nhà" tabindex="0">
-      <div id="magic" aria-hidden="true"></div><div id="trail" aria-hidden="true"></div><div id="things"></div>
+      <div id="magic" aria-hidden="true"></div>
+      <div id="terrain">
+      <div id="trail" aria-hidden="true"></div><div id="things"></div>
       <span id="raceClock" hidden></span>
       <div id="waypoint" aria-hidden="true" hidden></div>
       <div id="stick" aria-hidden="true" hidden><i></i></div>
       <div id="toast" role="status"></div>
       <div id="hero" aria-label="Nhà thám hiểm"><div id="escort"></div><div id="avatar"></div></div>
+      </div>
     </div>
     </div>
     <div id="tools">
@@ -376,12 +386,12 @@ nav{z-index:2}
 <script src="pronunciations/index.js?v=1"></script>
 <script src="sounds.js?v=7"></script>
 <script src="game.js?v=4"></script>
-<script src="motion.js?v=1"></script>
+<script src="motion.js?v=3"></script>
 <script src="excerpts.js?v=3"></script>
 <script src="story-data.js?v=1"></script>
 <script src="trials.js?v=2"></script>
 <script src="actors.js?v=1"></script>
-<script src="cast.js?v=1"></script>
-<script src="stories.js?v=3"></script>
+<script src="cast.js?v=2"></script>
+<script src="stories.js?v=4"></script>
 <script src="island.js?v=8"></script>
 </html>
