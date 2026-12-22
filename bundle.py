@@ -43,7 +43,7 @@ def inline(match):
 index_recordings()
 html = text('index.html')
 css = text('island.css')
-for image in ['world.webp','friends.webp','stride.webp','realms.webp','relics.webp','horizons.webp','props.webp']:
+for image in ['world.webp','friends.webp','realms.webp','relics.webp','horizons.webp','props.webp']:
     css = css.replace('"'+image+'"','"data:image/webp;base64,'+data(image)+'"')
 html = re.sub(r'<link rel="stylesheet" href="island.css[^"]*">',lambda _: '<style>'+css+'</style>',html)
 html = re.sub(r'<script src="([^"?]+)(?:\\?[^"]*)?"></script>',inline,html)

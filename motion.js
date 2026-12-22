@@ -11,7 +11,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   let mode=read('islandPace',1);
   if(!Number.isInteger(mode)||!modes[mode])mode=1;
   let x=45,y=55,width=1,height=1,vx=0,vy=0,frame=0,last=null,stride=0;
-  let path=[],done=null,pointer=null,ignoreTap=false,pose='',facing=1;
+  let path=[],done=null,pointer=null,ignoreTap=false,pose='';
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   const edge=()=>map.dataset.zone==0?77:map.dataset.zone==3?70:94;
   const bridge=b=>b>=49&&b<=56;
@@ -42,6 +42,7 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(terrain);
   else window.addEventListener('resize',resize);
   function idle(){
+    IslandCast.rest();
     hero.classList.remove('walk');
     pose='';stride=0;last=null;vx=vy=0;
     pin.hidden=true;place();
@@ -51,23 +52,23 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
     path=[];done=null;held.clear();taps.clear();clearPointer();idle();
   }
   function reset(a=45,b=55){
-    stop();x=a;y=b;facing=1;hero.style.setProperty('--face',1);place();
+    stop();x=a;y=b;IslandCast.rest(true);place();
   }
   function request(){
     if(!frame)frame=requestAnimationFrame(step);
   }
   function animate(dx,dy,d){
-    if(reduced||d<.0001)return;
+    if(d<.000001)return;
     stride+=d;
     const side=Math.abs(dx)>Math.abs(dy)*.78;
     const dir=side?'side':dy<0?'back':'front';
-    const face=side&&dx<0?-1:1;
+    const face=dx<0?'left':'right';
     const next=dir+Math.floor(stride/.044)%4;
-    if(next!==pose||face!==facing){
+    if(next!==pose||face!==hero.dataset.facing){
       hero.classList.add('walk');
       hero.dataset.pose=next;
-      hero.style.setProperty('--face',face);
-      pose=next;facing=face;
+      hero.dataset.facing=face;
+      pose=next;
     }
   }
   function step(now){
@@ -115,12 +116,13 @@ function islandMotion({map,hero,reduced,blocked,nearby,change,onTravel}){
     if(!target&&((!length&&Math.hypot(vx,vy)<.01)||(!d&&length))){
       idle();return;
     }
+    IslandCast.travel(dx,dy,dt);
     animate(dx,dy,d);request();
   }
   function walk(a,b,after){
     const limit=edge();
     b=clamp(b,30,93);a=clamp(a,6,bridge(b)?94:limit);
-    if(reduced){stop();x=a;y=b;place();if(after)after();else onTravel(x,y);return;}
+    if(reduced){stop();IslandCast.travel((a-x)/100,(b-y)*height/width/100,1);IslandCast.rest();x=a;y=b;place();if(after)after();else onTravel(x,y);return;}
     held.clear();taps.clear();path=[];done=after;
     // Route both ways through the footbridge instead of cutting across water.
     if((x>limit&&!bridge(b))||(a>limit&&!bridge(y)))path.push([limit,53]);

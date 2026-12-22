@@ -21,6 +21,8 @@ Chạm vào nhân vật cạnh lời dẫn hoặc quyển sách trên bản đ�
 
 ## Đảo Mầm Xanh
 
+Nhà thám hiểm và các vai thú quay theo hướng di chuyển, giữ hướng khi dừng và thay đổi nhịp bước theo tốc độ. Trên bản đồ, thú đồng hành chạy theo bạn. Các con vật quanh đảo có thể đi lại trong phạm vi ô của mình. Khi thiết bị bật giảm chuyển động, game giữ hướng nhìn và hạn chế hoạt ảnh.
+
 Trên điện thoại, kéo cần tròn bên trái theo hướng muốn đi. Kéo nhẹ để đi chậm, kéo xa để đạt tốc độ đã chọn. Thả tay để dừng. Dùng ngón cái bên phải bấm **Tương tác** để đến vật gần nhất. Hai nút nổi ở hai góc dưới trong bản đồ khi chơi dọc hoặc ngang.
 
 Chạm vào một điểm để đi, chạm đồ vật để tới gần và tương tác, hoặc nhấn giữ rồi kéo trên bản đồ để lái. Đổi giữa **Đi bộ**, **Chạy** và **Lướt** bằng nút tốc độ. Trên máy tính, dùng WASD hoặc phím mũi tên để đi, giữ Shift để tăng tốc, nhấn E để tương tác, nhấn 1–4 để đổi vùng trên đảo. Nhấn **Đi ngay** để tới nhiệm vụ gợi ý. Bé tự do chọn thứ tự và không bị giới hạn thời gian.
@@ -73,6 +75,7 @@ Trong **Phân vai**, chọn giọng tiếng Việt và tiếng Anh cho từng va
 
 - [Kho truyện DHCB](https://github.com/www-donghanhcungban-org/dhcb/tree/f0a6c6da5ced89146e3a6dad9c2c56578b6b0552/apps/dhcb/public/data/stories) cung cấp 5.881 dòng song ngữ. Chạy `python sync-stories.py ../dhcb/apps/dhcb/public/data/stories` để dựng `excerpts.js`, `library-text.js` và `actors.js` từ `story-data.js`, `journeys.txt`, `sidepaths.txt` và `cast.txt`. Mỗi dòng phân vai dùng mã truyện, tên vai với giới tính m/f/n, rồi các chỉ số dòng tính từ 0. Vai đầu tiên lấy tên từ nhân vật người chơi. Chạy `python bundle.py` để cập nhật bản gọn.
 - Chạy `node check-paths.cjs` để kiểm tra lời giải. Chạy `python check-cast.py` để thử cả 28 mã và quyền rút gọn với máy chủ giả lập, không gọi TTS thật.
+- Chạy `python check-creatures.py` để kiểm tra khung hình nhân vật, thú đồng hành, đồng cỏ và trò bắt thú trên bản HTML ngoại tuyến.
 - Chạy `python check-pad.py --offline` để thử cần điều khiển và thao tác hai ngón trên Chromium với màn hình dọc và ngang.
 - Chạy `python check-stories.py` để chơi đủ 581 màn và 129 lối rẽ, thử đáp án sai, lưu giữa màn, chơi lại, kiểm tra sao và báu vật. Thêm `--offline` để kiểm tra bản HTML gọn. Chạy `python check-motion.py` để thử bàn phím, chạm, kéo, qua cầu và đua ở tốc độ bình thường. Cả hai lệnh hỗ trợ `--pages` và `--chromium`.
 - Chạy `python sync.py ../dhcb/apps/dhcb/src/data/curriculum.ts` để cập nhật words.js. Khi thứ tự từ thay đổi, đối chiếu lại biểu tượng trong game.js.

@@ -24,11 +24,11 @@ header{height:86px;gap:6px;color:#125452}
 @keyframes mote{0%{transform:translate(0,0) scale(.4)}45%{opacity:.9}100%{transform:translate(14px,-62px) scale(.6);opacity:0}}
 #hero,.thing{position:absolute;transform:translate(-50%,-80%)}
 #hero{z-index:1;pointer-events:none;transform:translate(-50%,-91%);width:clamp(54px,11cqw,103px)}
-#avatar{scale:var(--face,1) 1}
+
 #hero .sprite{width:100%;height:auto}
 #escort{width:56%;position:absolute;left:-52%;bottom:0}
-#hero.walk .sprite{animation:stride .18s ease-in-out infinite alternate}
-@keyframes stride{to{translate:0 -6px;rotate:-6deg}}
+
+
 .sprite{display:inline-block;position:relative;width:1.15em;height:1.15em;aspect-ratio:1;vertical-align:middle;flex-shrink:0;line-height:1.1;text-align:center;filter:drop-shadow(0 3px 1px #50361935);font-style:normal}
 .sprite::before{background-image:var(--sheet);content:"";position:absolute;inset:var(--inset);background-size:var(--size);background-position:var(--pos);background-repeat:no-repeat}
 .sprite.emoji::before{display:none}
@@ -157,7 +157,7 @@ aside{display:flex;flex-direction:column;gap:17px}
 #map .thing[data-id="visitor"] b{font-size:0;padding:0;border:none}
 
 /* Movement, including the directional walk cycle and touch stick. */
-:root{--realms:url("realms.webp");--relics:url("relics.webp");--stride:url("stride.webp")}
+:root{--realms:url("realms.webp");--relics:url("relics.webp")}
 .stageBox{position:relative;display:flex;flex-direction:column;flex:auto}
 #map{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 #pace{position:absolute;z-index:5;top:10px;left:10px;min-height:36px;padding:6px 13px;border-radius:22px;background:#fff9e8f5;color:#286152;font-size:13px;font-weight:850;box-shadow:0 2px 4px #31432d40;border:2px solid #fff;gap:6px}
@@ -165,18 +165,14 @@ aside{display:flex;flex-direction:column;gap:17px}
 #hero{left:0;top:0;transform-origin:center bottom}
 #hero::before{content:'';position:absolute;bottom:4%;height:12%;left:23%;right:23%;background:#4b3e2966;filter:blur(2px);border-radius:50%}
 #avatar{position:relative;aspect-ratio:1;display:flex;align-items:flex-end}
-#avatar:after{content:"";display:block;position:absolute;inset:-3%;background:var(--stride) var(--step,2.1%) var(--row,0%)/400% 300% no-repeat;opacity:0}
-#hero.walk:not(.animal) #avatar:after{opacity:1}
-#hero.walk:not(.animal) #avatar .sprite{visibility:hidden;animation:none}
-#hero:not(.walk,.animal) #avatar{scale:calc(-1 * var(--face,-1)) 1}
-#hero:not(.walk) #avatar .sprite{filter:none}
-#hero[data-pose^=front]{--row:50%}
-#hero[data-pose^=back]{--row:100%}
-#hero[data-pose$="1"]{--step:34.25%}
-#hero[data-pose$="2"]{--step:66.4%}
-#hero[data-pose$="3"]{--step:99.2%}
-#hero.walk.animal #avatar .sprite{animation:hop .25s ease-in-out infinite alternate}
-@keyframes hop{to{translate:0 -7%;rotate:3deg}}
+#hero #avatar .puppet,#hero #escort .puppet{display:block;width:100%;height:auto;aspect-ratio:1}
+#map .sprite.puppet{animation:none!important;pointer-events:none}
+#map .sprite.puppet::before,#catch .puppet::before{display:none}
+.puppet canvas{display:block;width:100%;height:100%;pointer-events:none}
+#things .sprite.puppet canvas{scale:1.24;transform-origin:50% 90%}
+#hero #avatar .puppet{scale:1.15;transform-origin:50% 90%}
+#hero #escort .puppet{scale:1.25;transform-origin:50% 90%}
+#hero.walk #avatar .puppet{filter:drop-shadow(0 2px 1px #492c2630)}
 #hero.walk[data-pace="2"]::after{content:"";position:absolute;bottom:0;left:21%;right:21%;height:7%;border-radius:50%;box-shadow:0 1px 6px #fff,0 2px 9px 4px #51ffff;background:#cafffa}
 #escort{transition:left .25s ease}
 #stick,#waypoint{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}

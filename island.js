@@ -90,6 +90,7 @@
   function picture(parent,key,cls=''){
     const id=sprites.indexOf(key), item=node(parent,'i','', 'sprite '+cls);
     item.setAttribute('aria-hidden','true');
+    if(IslandCast.attach(item,key,parent))return item;
     const prop=props.includes(key)?props.indexOf(key):relics.indexOf(key);
     if(props.includes(key))item.classList.add('newProp');
     if(prop!==-1){
@@ -106,6 +107,7 @@
     item.style.setProperty('--pos',pct(left/(1536-w))+' '+pct(top/(1024-h)));
     return item;
   }
+  card.addEventListener('close',IslandCast.schedule);
   picture($('avatar'),'hero');
   function button(label,fn,id='',cls='',parent=actions){
     const b=node(parent,'button',label,cls);
