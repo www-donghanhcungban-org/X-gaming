@@ -1,0 +1,129 @@
+ch-alphabet|f:2|mTegumai:3
+ch-armadillos|m|fBáo mẹ:3|mBáo Gấm:5
+ch-benjamin-bunny|m:4|mPeter:5
+ch-butterfly-stamped|m|mBướm đực:3,5
+ch-camel-hump|m:16,19-20|mLạc Đà:4,6,8,10,17|mNgựa:5|mChó:7|mBò:9|mCon người:11|nCả ba:14
+ch-cat-walked|m
+ch-crab-played-sea|m
+ch-first-letter|f
+ch-flopsy-bunnies|f
+ch-jemima-puddleduck|f
+ch-jeremy-fisher|m
+ch-johnny-town-mouse|m
+ch-leopard-spots|m:8|mNgười Ethiopia:6,9
+ch-mrs-tiggy-winkle|f
+ch-old-man-kangaroo|m:2,6|mThần Nqong:3,5,8
+ch-peter-rabbit|m:15|fMẹ Thỏ:2|mÔng McGregor:8
+ch-rhinoceros-skin|m
+ch-squirrel-nutkin|m
+ch-tom-kitten|m
+ch-whale-throat|m:19|mCá Voi:5,7,9,16,18|nCá Nhỏ:6,8,10,17
+fb-banyan-deer|m:19-22,32,36-37|fHươu mẹ:27-28|mNhà vua:35,38-40
+fb-blind-men-elephant|m|mÔng thứ nhất:3|mÔng thứ hai:4|mÔng thứ ba:5|mÔng thứ tư:6|mÔng thứ năm:7
+fb-boy-cried-wolf|m:0,2
+fb-crab-crane|n:28,30-31,38,42|mSếu:5-6,8-9,11,27,29,34,37,39|fCá nhỏ:4,7,10|mCá lớn:12,15-16
+fb-fox-grapes|m:2
+fb-frog-in-well|n:5
+fb-golden-goose|f:11|nNgỗng:3,6|fMẹ:5,10
+fb-monkey-crocodile|m:9,13,15-16,18,20,22,25,35-36,38-39,42,44,49|fCá sấu mẹ:2,4|mCá sấu con:3,6,8,10,12,14,17,19,21,31,40-41,43,48
+fb-ox-won-forfeit|m:3,10,15,20,26,29|mBò:18,21-22|nDân làng:5,25,34
+fb-penny-wise-monkey|m:9,11
+fb-prince-wicked|m:28-29,50-51,53-54,56-57,59,67,69,78,81,83|mHoàng tử:36,46,62-63|mVua cha:9|nDân chúng:3,70-71|mNgười hầu:5-7,11|mRắn:39-40,52,77|nChuột:42,80|fVẹt:43,58,82
+fb-quarrel-quails|n:8,11|fVợ người bẫy chim:19|mNgười bẫy chim:21,26|nCút thứ nhất:24,27|nCút thứ hai:23,28
+fb-sandy-road|m:31,33,36-37,41-42|mNgười dẫn đường:18,20,26|nĐoàn buôn:30
+fb-stolen-plow|m:19,21,24,29|mNgười buôn ở làng:6-7,10-12,20,22-23,25,28|mNgười buôn ở thị trấn:5,9,13-16,18
+fb-talkative-turtle|n:4,6,10|nĐôi ngỗng:3,5,7|nTrẻ làng:9|nDân làng:11
+fb-three-fishes|n:3,5,9|nHai bạn cá:14
+fb-timid-rabbit|n:1,4,7,9,29-31|nThỏ bạn:6|mSư Tử:20,22,28,32,37|nMuông thú:21,26|mVoi:23|nCáo:24|fHươu:25
+fb-tortoise-hare|n|mThỏ:0
+fb-turtle-saved-life|n:14,16|nBọn trẻ:6|nQuần thần:10-11|mÔng lão:13
+fb-woodpecker-turtle-deer|n:7,9,17,22|mThợ săn:4,15|nHươu:38,41,44
+ft-beauty-beast|f:21,24,85-86,93,113,116,127,134-136,147,153,155,157,164,174,180,188,191,193,201,210,216,218,221-222|mCha:20,44,51,54,56,59,79,101,115|mQuái vật:50,53,58,60-63,67,73-74,100,102,104-105,107-109,124-126,128,152,154,156,159,167,173,179,182-185,190,192,209,219,223,228|fBà tiên:130,211,231|fHoàng hậu:229
+ft-cinderella|f:17,28-29,35,37,43,56,68|fMẹ:0|fHai chị:6-7,9,15,25|mCha:16,54,66,92|fMẹ kế:27,34,36,41,79,86|mHoàng tử:49,51,60,65,71,75,91,93,97|nĐàn chim:82,88,99
+ft-emperor-clothes|n:54|mHoàng đế:6,10,13,35,39,43,49|mLão thần:15,19,21|mHai kẻ bịp:20,22,27,42,45|mSứ giả:28,30,34|nĐám đông:2,37-38,44,47,51,56|mChưởng lễ:48|mCha:55
+ft-hansel-gretel|f:9,31,91,98,102,110-111,113|mHansel:10,14,21,32,43,48,55,57,64,68,106-107,109|mCha:3,5,7,20,24,26,38,47,52|fMẹ kế:4,6,15-16,22,35,37,49|fPhù thủy:67,72,79-80,83,86,89,92,94,96,99
+ft-jack-beanstalk|m:4,6,9,11,13,16,18,20,23,25,38,41,53,57,59,69,89|fMẹ:3,5,22,24,26-27|mÔng lão:8,10,12,14-15,17,19|fVợ yêu tinh:39-40,44,48,50,58,67,76|mYêu tinh:45,62-63,66,75,77-79|fĐàn thần:82,86
+ft-little-mermaid|f:68,73,142,149,151,167-168,193,198,203,206,228,244,250-254,315,326|fBà nội:30,70,74,76,143-148,150,152-154,156|fCác chị:126,301-305|fPhù thủy biển:184-185,187-192,194-197,199-202,204-205,208,213,215|mHoàng tử:245-249,260-262,264,278-279|fNàng tiên không khí:316-322,327-330
+ft-little-red-cap|f:3,7,9,11,13,16,25-26,28,30,32,34,42,45,47|fMẹ:2|mSói:6,8,10,12,14-15,20,29,31,33,35,49|fBà ngoại:19,21,48,52|mThợ săn:38,40
+ft-match-girl|f:16,28,30|nNgười qua đường:36
+ft-momotaro|m:32,34,42,44,46,48,50,54,59,64-65,71,75,77,83,85,87-88,90,92,100,104,106,109-110,118,127,140,143-144,155,158,167|fBà lão:11,14,21,23,26,29,63|mÔng lão:22,24,28,30,43,45,47,49,58|mChó:69,73-74,76,78,86,105,107,120,125|mKhỉ:81,89,91,121,123|nChim trĩ:102-103,122,124|mChúa quỷ:146,165|fHai cô gái:156
+ft-puss-in-boots|m:8,17,22,24,27,29,36,41,48,52,58|mCậu chủ:6,39|mNhà vua:18,59,63|nNông dân:38,43|mYêu tinh:49,53
+ft-rumpelstiltzkin|f:8,10,16,21,23,28,30,36,38,40|mNhà vua:2-3,18-19|mNgười tí hon:7,9,15,20,22,25,27,32,34-35,37,39,41|mSứ giả:33
+ft-sleeping-beauty|m:51,91,109|fCông chúa:22,24,64,107|fBà lão:23|fBà tiên:17-18|fHoàng thái hậu:90,92,97,102
+ft-snow-white|f:47,51,60,62,76,94,96,122|fHoàng hậu:2|fHoàng hậu kế:7,11,16,54,59,61,63,66,70,73,75,77,79,81,86,89,95,97,101-102,126|nGương thần:8,12,55,71,87,103,127|mThợ săn:17-19|mBảy chú lùn:32-40,43,48,50,53,69,109,116|mHoàng tử:115,117,123
+ft-tam-cam|f:23,29,54,80,86,92|fDì ghẻ:8-9,34,48,77,81|fCám:14-15|fBà lão giúp Tấm:21,25-26,40,42,55|fBà hàng nước:96,103|mVua:109
+ft-three-bears|n:35,45,55|mGấu lớn:28,39,49|fGấu nhỡ:32,42,52
+ft-three-little-pigs|m:20,24,29,31,35,38,44,48,53|mLợn cả:3,8|mLợn thứ:13,16|mSói:6,10,15,17,23,25,28,30,32,34,37,39,43,47,49
+ft-thumbelina|f:91,95,104,112,137-139,148,159,165,168|fMẹ:1,4,6|fBà tiên:2-3|fCóc mẹ:16,20-22,29|mCóc con:19,30|nCá:34|nBọ cánh cứng:46-48|fChuột đồng:67-68,70-72,75,88-89,119-121,130,132-134|mChuột chũi:86-87|mChim én:103,113,116,140,144-147,157-158,173,175|mThần hoa:172|nChim nhỏ:36
+ft-tongue-cut-sparrow|m:25,34-35,39,69,76|fChim sẻ:12,91,113|fBà lão:18,27,31-32,74,81,84,94,99
+ft-ugly-duckling|m:55,75,98,102,109,147-148,151,164|fVịt mẹ:9,12-13,15-16,21,25-26,28,30-32,34-38,41,44-46,48|fVịt già:14,17-20,22,43,47|nĐàn vịt:8,11,23,39,42,50,52,59,61|nNgỗng trời:64-66|mMèo:84,91,93-94|fGà mái:85,96-97,99-101,103-108,110|fBà lão:88-89|nTrẻ con:157-159|nQuạ:114
+ft-urashima-taro|m:8,15,17-18,21,24,26,39,42,44,47,49-50,53,56,62,64,82,99-100,104,106,109-110,122-124,127,130,133,139-140|nBọn trẻ:11,16,19|nRùa:34,41,43,46,48,52,54,58,63,65,67|mNgười gác cổng:70-71|fCông chúa:78-80,102,107,111|mNgười đàn ông:126,128,132,134
+hm-nasreddin-01|m:2,8|mHoja:3,7,9
+hm-nasreddin-02|m:3-4|nDân làng:2
+hm-nasreddin-03|m:4|mHoja:5
+hm-nasreddin-04|m:1,3,6,9|nĐám đông:2,5,8
+hm-nasreddin-05|m:4|mHoja:3,6
+hm-nasreddin-06|m:2,8
+hm-nasreddin-07|m:6|fVợ Hoja:5
+hm-nasreddin-08|m:12|mThợ may thứ nhất:2,4,6,8|mHoja:5,7,11
+hm-nasreddin-09|m:3,10|mNgười lạ:4|mKhách:7,9
+hm-nasreddin-10|m:5,7-8|nKhách:6
+hm-nasreddin-11|m:3-4,6-7
+hm-nasreddin-12|m:6
+hm-nasreddin-13|m:1,4,6|mHoja:2,5,7
+hm-nasreddin-14|m:4,7,10
+hm-nasreddin-15|m:3-5|mVị khách:2
+hm-vn-deo-cay-giua-duong|m|mNgười thứ nhất:3|nNgười thứ hai:6|mNgười thứ ba:9
+hm-vn-lon-cuoi|m:5,8|mAnh chủ lợn:6,10
+hm-vn-mua-kinh|m:9|mNgười mua kính:1,5,11
+hm-vn-tam-dai-con-ga|m:3,7,12|mBác nông dân:10
+hm-vn-treo-bien|m|mKhách thứ nhất:3|nKhách thứ hai:6|mKhách thứ ba:9|nKhách thứ tư:12
+my-apollo-daphne|f:12,30|mApollo:2-3,15,19-22,35-36|mCupid:4|mCha:11,13
+my-arachne|f:15,20|fMinerva:18,21,51
+my-baucis-philemon|f:33,37|mPhilemon:31|mHai vị thần:26
+my-building-wall|m:35-36,53,57,59|mOdin:8,10,25,83,86|mNgười xây thành:3,9,11,27,84|nCác vị thần:23,30-31|mSvadilfari:56,58
+my-cupid-psyche|f:25,29,59,127|mCupid:49-50,53,76,80,130-131|fVenus:6,9,11,90-91,94,97-98,104,106,108|mLời sấm:21,23|nTiếng nói:39,42|fCác chị:66,70|fCeres:83,86|mThần sông:110-112,115|nNgọn tháp:118-119,121|mJupiter:134
+my-daedalus-icarus|m:4,11,20
+my-iduna-apples|m:45,47,58,80,82,87-88,91,109-110,112,116-117,162,164,166|mThiassi:44,46,52,65-66,72,79,81,83,85-86,89-90,130,132,134,138|fIduna:111,115,118,129,131,133|mOdin:31|mThor:163,165
+my-midas|m|mThần:18
+my-narcissus-echo|f:11,13,38|mNarcissus:10,12,15,34,36|fJuno:5
+my-orpheus-eurydice|m:12,20|fEurydice:31|fCô gái dự lễ:36
+my-perseus-1|f:40,44-45|mDictys:35,37,41-42,47,49|mVua:6,8
+my-perseus-2|m:20,30,34,45,47-48,59,64,69,71,81,83,92,96,103|fAthené:19,21,25,29,31,35,37,80,82,85,91,93,95,101,104|mNhà vua:9,57-58,60-61,66|nKhách:63|mHermes:97,99
+my-perseus-3|m:4,10,12,15,19,35-36,38,45,47,58,69,71,73|fBa bà lão:11,13-14,22|fCác tiên nữ:37,39-41,44,46,66,72|mAtlas:75
+my-perseus-4|m:14,17,21,29,39,47,50-53,60,64,67,80,87|fAndromeda:44,49,55,59,63,66|mCepheus:79,81,89|mPhineus:83,86|fAthené:94,97|nDân chúng:28
+my-perseus-5|m:23,26-28,30,35|mNhà vua:11-12,29
+my-phaeton|m:5,24,27|mBạn của Phaeton:3|fClymene:6,9|mThần Mặt Trời:25,30,52,56,66,74|fĐất Mẹ:117,126
+my-prometheus|n
+my-proserpine|f:22,38-39,44|fVenus:5-7|fCon gái người nông dân:20|mNgười nông dân:25|fArethusa:47-57
+my-pygmalion|m:13
+my-pyramus-thisbe|f:9,32,35-37|mPyramus:23,25
+my-sif-golden-hair|m|fSif:20-21,23|mThor:22,26,33|mOdin:34,38|mLoki:32,41,52-53,68
+my-theseus-1|m:26,28,32,35,37,42|fAithra:10-11,15-17,19,23,25,27,29,36,38|mAegeus:5
+my-theseus-3|m:15,17,20,26-28,30,34,48|mMinos:16,18-19,21|fAriadne:23,25,29,31,33
+my-theseus-4|n
+my-thor-thrym|m:12,18-19,21,23,25,27,29,33,43,45,49,51,53,55,57-59,61,63,76,87,96|fFrigga:13|mThrym:22,24,26,28,30,88,95,97|mThor:50,52,54,56,60,62|nCác thần:44,46|fMẹ Thrym:77|nĐám khổng lồ:86,93
+vn-anh-nong-dan-va-ba-dieu-uoc|m:11,19,28|mBụt:6,8,29
+vn-banh-chung-banh-giay|m|mVua Hùng:3,20|mThần:11
+vn-cay-khe|m:8|nChim thần:10,21,25
+vn-cay-tre-tram-dot|m:27,32|mPhú ông:3,10,26|mBụt:16,18-19,22
+vn-chu-cuoi|m:17|mÔng lão:10-11|fVợ Cuội:23
+vn-coc-kien-troi|m:4,11,23|mNgọc Hoàng:28
+vn-con-rong-chau-tien|f|mLạc Long Quân:19-20,23
+vn-luu-binh-duong-le|m:4|fChâu Long:20,22|mDương Lễ:32-33
+vn-my-chau-trong-thuy|n|nRùa Vàng:7,34|mTrọng Thủy:22|fMỵ Châu:23,37|mAn Dương Vương:27
+vn-nguoi-con-gai-nam-xuong|m:14-15,26|fVũ Nương:5,11,23,31,34|fBà nội:8
+vn-so-dua|f|fMẹ Sọ Dừa:5|mSọ Dừa:8|fHai cô chị:23
+vn-son-tinh-thuy-tinh|m|mVua Hùng:9|mThủy Tinh:16
+vn-su-tich-cay-vu-sua|m
+vn-su-tich-chim-quoc|m:23
+vn-su-tich-con-muoi|m:10,21,23|mÔng lão:9,11,13
+vn-su-tich-dua-hau|m:4,11,17|mVua Hùng:6,28|fVợ An Tiêm:10
+vn-su-tich-ho-guom|n|mLê Lợi:18|nRùa Vàng:25
+vn-su-tich-tao-quan|f
+vn-thach-sanh|m:14|mLý Thông:7,11
+vn-than-tru-troi|m
+vn-thanh-giong|m:9|fMẹ Gióng:10
+vn-trau-cau|n|mVua Hùng:31
+vn-tri-khon-cua-ta-day|m:14,16,18,24|mHổ:7,9,12,15|mTrâu:8,10
+vn-tro-cuoi-trang-quynh|m:7,23|fBà góa:13|mNhà vua:18|nHàng xóm:28

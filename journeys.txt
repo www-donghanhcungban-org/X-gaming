@@ -1,0 +1,742 @@
+ch-alphabet|Taffy|Bảng âm trên vỏ cây
+1gC scroll Trải vỏ cây bên sông:tree=Vỏ cây/rock=Than/scroll=Tấm vẽ
+2gW fish Vẽ miệng cá thành chữ A:729046~H fish Ghép tiếng cá chép:CÁ CHÉP
+4gJ snake Đổi hình vẽ thành âm:Rắn=S/Chạc cây=Y/Hũ nước=U
+6hH scroll Ghi lại phát minh của cha con:BẢNG CHỮ CÁI
+
+ch-armadillos|Nhím Xù Xì*hedgehog|Mai giáp Amazon
+4fG hedgehog Khép những hàng gai trước Báo
+7fT turtle Muốn tránh cả móng lẫn nước?:Học cách của Rùa/Chỉ cuộn tròn/Báo vẫn có thể thả bạn xuống sông.
+8uM turtle Tập bơi qua đá ngầm~W leaf Xếp gai thành lớp vảy:123654789
+10fX shell Hé lộ bộ giáp Báo không nhận ra
+
+ch-benjamin-bunny|Benjamin*rabbit|Mũ hành của dì Thỏ
+2aQ rabbit Đợi xe đi khuất rồi vượt tường
+7aM tree Tìm đường đến bù nhìn~U basket Đẩy giỏ sát tường để trèo
+8aE onion Cân hành cho vừa chiếc mũ:9
+10aG basket Khép những khe sáng dưới giỏ
+
+ch-butterfly-stamped|Vua Suleiman*king|Nhẫn gọi cung điện
+3pZ butterfly Nghe Bướm khoe tài:Giậm chân/Cung điện/Biến mất
+6pT king Bạn sẽ giúp Bướm bằng cách nào?:Dùng nhẫn thần/Bắt Bướm nâng cung điện/Đôi chân Bướm quá nhỏ để lay chuyển cung điện.
+8pB butterfly Ra hiệu cùng cú giậm chân~Y drum Gọi tiếng sấm đáp lời
+11pG crown Thắp sáng cung điện trở lại
+
+ch-camel-hump|Thần Djinn|Bướu dự trữ ba ngày
+10bL horse Nghe tên ba bạn phải làm thay:horse dog cow
+14bJ plow Nghe từng lời phàn nàn:Ngựa=Chạy/Chó=Tha đồ/Bò=Kéo cày
+18bW camel Vẽ đường cong chiếc bướu:742369~Y camel Biến tiếng Hùm thành bùa
+20bD hay Chia sức cho ba ngày làm việc:3
+
+ch-cat-walked|Mèo hoang*cat|Dấu chân tự do
+2fQ cat Lẻn đến cửa hang
+5gJ cow Nhớ ai đến trước:Đầu=Chó/Thứ hai=Ngựa/Thứ ba=Bò
+7hY yarn Chọc em bé cười bằng cuộn len~Z cat Gợi ba lời khen:Khen ngợi/Chơi đùa/Được khen
+9nM moon Tự tìm lối đi dưới trăng
+
+ch-crab-played-sea|Pau Amma*crab|Vỏ cua theo thủy triều
+3uU crab Dời đá mở hang riêng
+4sN wave Điều tiết nước khi ra vào hang~B wave Canh nhịp triều lên xuống
+7uX crab Tìm Cua mềm dưới lớp mai
+9sG shell Ghép kín chiếc mai mới
+
+ch-first-letter|Taffy|Bức thư bằng hình
+1gS fish Nhắm ngọn giáo theo đàn cá
+5gW scroll Khắc hình giáo gãy:789523~J feather Dùng hình thay lời:Cha=Người câu/Giáo gãy=Trục trặc/Giáo khác=Cần mang
+8fR scroll Theo người đưa thư về hang
+10gT fish Làm sao hóa giải hiểu lầm?:Chỉ cho mẹ thấy cha đang câu cá/Gọi thêm người tới/Mọi người tưởng cha con mình gặp nạn.
+
+ch-flopsy-bunnies|Chuột Thomasina*mouse|Chiếc bao đánh tráo
+2aL lettuce Nghe tiếng động quanh luống rau:lettuce rabbit mouse
+3aQ sack Chờ ông chủ đi lấy xe
+4aW mouse Gặm một cửa thoát dưới bao:78963214~M rabbit Dẫn đàn thỏ qua lỗ thủng
+5aE pumpkin Bù cân bằng bí ngô và bắp cải:12
+
+ch-jemima-puddleduck|Jemima*duck|Tổ trứng trong rừng
+2fR feather Bay tìm nơi ấp trứng
+5hE egg Xếp vừa chín quả vào ổ:9
+6fL onion Tìm nguyên liệu Cáo đòi:onion leaf egg~T fox Ai có thể giúp nhận ra bẫy?:Chó Kepler/Cáo chủ kho/Kepler đã nghi ngờ lời mời của Cáo.
+9fM dog Theo đàn chó trở về an toàn
+
+ch-jeremy-fisher|Jeremy*frog|Đôi ủng đi mưa
+2sC leaf Ra khơi dưới mưa:drop=Áo mưa/shoe=Ủng/leaf=Thuyền lá
+3sB fishing Kéo dây đúng lúc cá đớp~S fishing Thả mồi giữa ao
+5uI fish Trượt khỏi miệng Cá Hồi
+6sM frog Bơi về nhà kịp bữa
+
+ch-johnny-town-mouse|Timmy Willie*mouse|Giỏ rau hai miền
+1aU basket Đẩy giỏ rau lên xe
+3bY horse Phân biệt tiếng phố xá~Q mouse Luồn im qua chân ngựa
+5aM basket Tìm giỏ trở về đồng
+8gJ house Chọn nhà hợp từng người:Timmy=Làng quê/Johnny=Thành phố
+
+ch-leopard-spots|Báo Gấm*tiger|Áo đốm rừng già
+2gL grass Nghe động tĩnh trên cao nguyên:grass deer animal
+5fX deer Tìm bóng thú lẫn trong tán cây~Q tiger Rón rén qua vùng sáng
+9fG leaf In đốm dưới vòm lá
+12fW tiger Dệt vệt đốm ngụy trang:157359
+
+ch-mrs-tiggy-winkle|Lucie|Khăn tay phẳng phiu
+1aX yarn Lục tìm khăn tay thất lạc
+2gM house Tới cánh cửa tí hon trên đồi
+5hI yarn Đưa bàn là qua nếp nhăn~B needle Ủi khăn đúng nhịp
+6gT hedgehog Ai dưới chiếc mũ thợ giặt?:Một bà nhím/Một chú thỏ/Hãy nhìn những chiếc gai sau lưng.
+
+ch-old-man-kangaroo|Kangaroo*kangaroo|Đôi chân nhảy xa
+3gT sky Thần nhỏ từ chối rồi, đi đâu?:Tìm vị thần lớn hơn/Quay về ngủ/Bạn vẫn muốn thay đổi trước khi trời tối.
+6gZ star Gõ đúng cửa thần:Lớn/Cực kỳ lớn
+9gR dog Chạy khỏi chó Dingo~M kangaroo Lách qua bụi gai
+11gW kangaroo Bật xa bằng hai chân sau:7258369
+
+ch-peter-rabbit|Peter*rabbit|Cúc áo vườn rau
+4aQ rabbit Chui qua cổng vườn
+6aL radish Nghe tên rau đã nếm:lettuce bean radish
+11aW yarn Tháo cúc áo mắc lưới:147852369~G net Gỡ từng mắt lưới
+17aM house Tìm đường về với mẹ
+
+ch-rhinoceros-skin|Người làm bánh|Vụn bánh trên đảo
+2sE grape Đong bột và nho khô:10
+6sS cake Theo dấu bánh trên sừng
+10sQ wave Chờ Tê Giác xuống biển~X sand Tìm tấm da trên cát
+15sG bread Rắc vụn bánh vào các nếp gấp
+
+ch-squirrel-nutkin|Nutkin*squirrel|Quả phỉ Đảo Cú
+4sM squirrel Dùng đuôi làm buồm
+6fY owl Gõ câu đố gọi Cú Nâu~H owl Gọi đúng tên chủ đảo:CÚ NÂU
+8fD seed Đếm sáu ngày dâng quà:6
+12fQ feather Thoát khỏi móng vuốt Cú
+
+ch-tom-kitten|Mèo Tom*cat|Chiếc cúc ngày hội
+1hK yarn Xếp đồ đẹp mẹ vừa sửa soạn
+3aW rock Trèo hòn non bộ:7854123~U rock Dịch hòn đá mở lối leo
+4aL duck Lần theo quần áo thất lạc:duck cat garden
+6hQ house Rón rén lên gác khi khách tới
+
+ch-whale-throat|Người thủy thủ|Tấm phên bằng bè
+12sS boat Ra hiệu từ chiếc bè
+15uY drum Nhảy điệu thủy thủ trong bụng Cá~B boat Dậm chân khiến Cá đổi hướng
+18sR wave Theo sóng về bờ
+20sG net Đan chiếc bè thành phên chắn
+
+fb-banyan-deer|Vua Hươu*deer|Lệnh tha dưới cây đa
+10gM deer Tìm đường cho đàn vào vườn
+22gD leaf Chia lượt giữa hai đàn:2
+32fT deer Ai thay Hươu mẹ?:Chính ta/Bắt một bạn khác/Kẻ khác cũng sợ mất mạng như nàng.~Q deer Lặng lẽ đến trước đầu bếp
+39pH tree Xin tha cho muôn loài:BÌNH AN
+
+fb-blind-men-elephant|Người quản voi|Bức tranh toàn thể
+2bE coins Góp đủ tiền xem voi:5
+5bJ elephant Đối chiếu ba lời đầu:Vòi=Đỉa/Ngà=Giáo/Tai=Quạt~W elephant Phác chiếc tai xòe như quạt:743698
+7bT elephant Cái chổi cùn là phần nào?:Đuôi/Chân/Người sờ chân lại nghĩ đến cột nhà.
+10bX elephant Ghép lời kể để thấy cả con voi
+
+fb-boy-cried-wolf|Cậu bé chăn cừu|Tiếng còi cảnh tỉnh
+0gY sheep Bắt chước tiếng gọi dân làng
+1fX wolf Soi bóng sói thật sau bụi cây~L wolf Nhận tiếng động ven rừng:wolf sheep tree
+2gR house Chạy tìm sự giúp đỡ
+3gT sheep Vì sao không ai tới?:Đã quá nhiều lần báo giả/Làng không nuôi cừu/Mọi người từng bỏ việc chạy đến giúp bạn.
+
+fb-crab-crane|Cua*crab|Đôi càng cảnh giác
+5uN drop Đo nước còn lại trong ao
+20fQ feather Bám theo đường bay của Sếu~X fish Tìm dấu tích đàn cá
+31sT crab Bám vào đâu để Sếu giữ lời?:Dùng càng bám cổ/Nằm yên trong mỏ/Sếu có thể thả bạn xuống rừng.
+38sM crab Buộc Sếu trở lại bờ hồ
+
+fb-fox-grapes|Cáo*fox|Chùm nho ngoài tầm với
+0gX grape Tìm chùm nho dưới tán lá
+1gS grape Lấy đà nhảy với chùm nho~W grape Vạch cung nhảy cao nhất:74269
+2gZ fox Ghép lời chữa ngượng:Nho chua thôi/Chẳng chín/như ta tưởng đâu
+
+fb-golden-goose|Con gái người góa phụ|Lông vũ của lòng tốt
+4hL feather Nhận ra vị khách lạ:goose feather bird
+8hC feather Gom từng món quà:feather=Lông vàng/coins=Tiền/bread=Bữa ăn
+12hT goose Khuyên mẹ thế nào?:Đừng nhổ hết lông/Hãy lấy thật nhiều/Ngỗng vẫn tự nguyện giúp cả nhà.~Q goose Mở cửa cho Ngỗng trốn
+16gX feather Khám phá màu lông mọc lại
+
+fb-monkey-crocodile|Khỉ*monkey|Trái tim trên cây
+12sI monkey Sang sông trên lưng Cá Sấu
+19sT tree Nói gì để được quay lại?:Tôi để tim trên cây/Tôi đang cầm tim/Hãy khiến Cá Sấu tự đưa bạn lên bờ.~Z monkey Ghép kế hoãn binh:Trở về cây/Lấy tim/Mang cho mẹ anh
+35sX rock Phát hiện tảng đá cao bất thường
+41nY rock Gọi đá cho đến khi nó đáp
+47sS tree Bật qua đầu Cá Sấu lên cây
+
+fb-ox-won-forfeit|Người nuôi bò|Ách xe tin cậy
+8bK hay Xếp đoàn xe chở hàng
+12bQ cow Ngừng thúc khi Bò đứng yên
+20aT cow Nói gì sau lần thua?:Ta xin lỗi bạn/Kéo đi ngay/Bò buồn vì chưa từng bị đối xử tệ như vậy.~H cow Tìm tiếng gọi dịu dàng:BẠN HIỀN
+30bB plow Cùng Bò kéo đoàn xe
+
+fb-penny-wise-monkey|Khỉ giữ đậu*monkey|Hạt đậu đắt giá
+3fQ horse Chờ ngựa rời máng
+4fE bean Ôm số đậu vừa hai tay:11~K bean Xếp đậu trước khi trèo
+5fX bean Tìm hạt đậu vừa rơi
+10fZ monkey Nhận ra điều đã mất:Đuổi một hạt/Bỏ cả nắm/Trắng tay
+
+fb-prince-wicked|Người cứu nạn|Lồng vàng của Vẹt
+20sL snake Tìm bạn nhỏ trên khúc gỗ:snake mouse parrot
+30sU tree Đẩy gỗ dạt vào bờ~M drop Bơi qua dòng xiết
+43fJ parrot Nhớ lời hứa của ba bạn:Rắn=Vàng/Chuột=Tiền/Vẹt=Gạo
+69pZ scroll Kể sự thật với dân:Cơn bão/Khúc gỗ/Cứu hoàng tử
+87pG cage Lắp cửa lồng vàng cho Vẹt
+
+fb-quarrel-quails|Cút đầu đàn*bird|Chiếc lưới bỏ lại
+3fY bird Nhận ra tiếng gọi giả
+9fG net Chia từng mắt lưới cho cả đàn~W net Vạch chỗ đặt đầu qua lưới:14789632
+15fB feather Cùng vỗ cánh nhấc lưới
+27fT leaf Điều gì giữ lưới dưới đất?:Mải cãi nhau/Thiếu hạt giống/Lần trước cả đàn đã cùng nâng lưới lên.
+
+fb-sandy-road|Người lái buôn|Mạch nước giữa cát
+9nW star Nối sao dẫn đường xe bò:816357
+26bM cow Tìm lối ra khỏi đường vòng
+36bX grass Quét cát tìm bụi cỏ~Y rock Áp tai nghe tiếng nước
+47bB hammer Nện vỡ đá bằng búa
+50bN drop Chia nước cho đoàn người
+
+fb-stolen-plow|Vị quan xử kiện|Chiếc cày trở về
+5bX plow Tìm vật được gửi lại
+12bJ mouse Ghép hai lời khai khó tin:Chuột=Ăn cày/Chim=Tha trẻ
+21pT plow Điểm chung của hai lời khai?:Đều khó tin/Đều có người thấy/Hãy so sức con vật với vật được mang đi.~Z scroll Hỏi ngược để lộ mâu thuẫn:Chuột ăn sắt/Thì chim/Cũng tha người
+29bU plow Đưa lại cày cho chủ
+
+fb-talkative-turtle|Rùa*turtle|Cành cây giữ lời
+2sP goose Ghi nhớ đôi bạn:goose turtle fish
+5sH feather Lời hẹn trước chuyến bay:IM LẶNG
+7cD bamboo Giữ thăng bằng giữa hai bạn:2~B goose Canh đều hai nhịp cánh
+10cQ turtle Thử giữ miệng khi có người trêu
+
+fb-three-fishes|Cá Rất Biết Nghĩ*fish|Mắt lưới thoát hiểm
+3uI fish Bơi xuôi dòng đến làng
+8uX net Phát hiện hai bạn trong lưới
+10uB wave Quẫy nước giả tiếng thoát thân~W wave Bơi vòng hai đầu lưới:123698741
+14uM fish Đưa cả nhóm trở lại sông sâu
+
+fb-turtle-saved-life|Rùa trong hồ*turtle|Kế ngược dòng
+4uQ turtle Ẩn mình giữa bầy cá
+8pX turtle Nhìn kỹ con quỷ trong lời kể
+13pT wave Giả vờ sợ điều gì?:Bị ném xuống nước/Bị nhốt trên cạn/Họ sẽ chọn chính điều bạn kêu sợ.~Z turtle Giả giọng cầu xin:Xin đừng/Ném tôi/Xuống sông
+16uI wave Lặn mất trong dòng nước
+
+ft-beauty-beast|Người đẹp|Hồng của lòng trắc ẩn
+47pX rose Lần theo bông hồng cha hái
+85fM house Tìm lâu đài để thay cha
+159pG mirror Đánh thức phép trong phòng~Y bird Hòa nhạc cùng đàn chim
+210nW crown Mở đường về bằng chiếc nhẫn:123698741
+215pT rose Thấy Quái vật kiệt sức, bạn làm gì?:Ở lại bên chàng/Đòi thêm quà/Bạn đã hiểu lòng tốt của chủ lâu đài.
+
+ft-cinderella|Cô bé Lọ Lem|Hài vàng vừa chân
+21gC tree Trồng cành cây cha mang về:leaf=Cành non/drop=Nước/tree=Cây phỉ
+30hE bean Giúp bồ câu nhặt đậu khỏi tro:12~X bean Xua tro tìm từng hạt
+45pY shoe Hòa nhịp vào vũ hội
+73pQ hourglass Tránh bậc thang dính nhựa
+98hJ shoe Nhận vật đã mất:Cành cây=Cha tặng/Váy đẹp=Cây phỉ/Hài vàng=Hoàng tử giữ
+
+ft-emperor-clothes|Đứa trẻ xem diễu hành|Tiếng nói thật
+8pW yarn Lần theo khung cửi trống:147852369
+17pX mirror Xem quan già nhìn thấy gì~G yarn Soi những ô dệt ngược sáng
+41pZ needle Bóc từng trò giả vờ:Dệt/Cắt/May
+54bT crown Đám đông đang chờ, bạn nói gì?:Ngài có mặc gì đâu!/Vải đẹp quá!/Hãy tin vào chính mắt mình.
+
+ft-hansel-gretel|Gretel|Đá cuội dưới trăng
+13nF rock Nhặt sỏi trắng cùng anh:Sỏi
+33nW moon Nối dấu sỏi về nhà:7485263
+56fT bird Vì sao đường bánh biến mất?:Chim ăn vụn bánh/Sỏi tan hết/Chuyến đi thứ hai, anh dùng bánh thay cho đá.~M bread Tìm lối khác giữa rừng
+102hG key Mở cửa cứu Hansel
+113sD duck Chia lượt để vịt không chở nặng:2
+
+ft-little-mermaid|Công chúa út|Hương hoa trên gió
+47uX flower Khám phá khu vườn dưới biển
+102sM wave Đỡ hoàng tử qua sóng dữ~B boat Canh nhịp sóng để vào bờ
+189uJ shell Cân nhắc giao ước:Đánh đổi=Giọng hát/Nhận được=Đôi chân
+309sS wave Ném dao thật xa ra biển
+320cR flower Theo làn gió mang hương hoa
+
+ft-little-red-cap|Cô bé quàng khăn đỏ|Giỏ bánh của bà
+3vC basket Soạn giỏ mang thăm bà:cake=Bánh/basket=Giỏ/house=Nhà bà
+16fF flower Hái hoa bên đường:Hoa~L bird Lắng nghe rừng cây:bird flower tree
+31hJ wolf Nhìn kỹ người trên giường:Tai=Nghe/Mắt=Nhìn
+43hE rock Chọn đá mang cho bác thợ săn:10
+52vN drop Đong nước đổ vào máng lần gặp sau
+
+ft-momotaro|Cậu bé quả đào|Cờ đảo Quỷ
+28vX peach Khám phá bí mật trong quả đào
+61vK cake Xếp bánh kê mang đi
+111gL dog Nghe tiếng ba bạn đồng hành:dog monkey bird~E cake Chia bánh kê cho đoàn:8
+141sQ bird Cho chim trĩ bay thám thính
+152pU key Mở đường qua cổng thành
+171vC treasure Đưa của cải về làng:treasure=Châu báu/boat=Thuyền/house=Nhà
+
+ft-puss-in-boots|Mèo đi hia*cat|Đôi hia của đại quan
+11gQ sack Nấp trong bao chờ thỏ
+24sY cat Kêu cứu để xe vua dừng lại~S shoe Ném quần áo chủ vào chỗ khuất
+37gZ king Dặn người gặt trả lời:Đồng này/thuộc về/Hầu tước/Carabas
+52pT mouse Xin yêu tinh hóa thành gì cho dễ bắt?:Chuột/Sư tử/Hãy chọn con vật mèo bắt được.
+57pR crown Đón xe vua vào lâu đài
+
+ft-rumpelstiltzkin|Con gái bác thợ xay|Ống suốt vàng
+6hK hay Chồng rơm trong căn phòng khóa
+12hW yarn Quay rơm thành sợi vàng:123698745~B coins Canh vòng quay ống suốt
+29pM scroll Theo sứ giả đi tìm tên lạ
+34nY fire Ghi nhớ bài ca bên lửa
+40pH crown Gọi tên để giữ con:RUMPELSTILTZKIN
+
+ft-sleeping-beauty|Người giữ cung điện|Chìa khóa trăm năm
+18pT needle Tiên út sửa lời nguyền thế nào?:Ngủ trăm năm/Biến tất cả thành đá/Lời nguyền đã được làm dịu thành giấc ngủ.
+35pG hourglass Đưa cả cung vào giấc ngủ
+53fM rose Dẫn hoàng tử qua bụi gai~W rose Khơi lối xuyên rừng:14758963
+67pY harp Tấu nhạc khi công chúa tỉnh dậy
+103hQ key Giúp quản bếp giấu hoàng hậu và các con
+
+ft-snow-white|Bạch Tuyết|Gương bên bảy núi
+12pX mirror Tìm người trong gương
+20fM tree Tìm mái nhà giữa rừng
+38hD pot Kiểm lại phần của bảy chú lùn:7~P pot Ghép vật dụng trong nhà:pot bread shoe
+84hQ key Chờ các bạn về gỡ lược
+120fB apple Lắc cáng để mảnh táo rơi ra
+
+ft-tam-cam|Tấm|Miếng trầu cánh phượng
+16gX basket Kiểm tra giỏ tép bên bờ
+28vY fish Hát gọi Bống lên ăn~C rice Dành cơm mang tới giếng:rice=Cơm/basket=Giỏ/fish=Bống
+52vE rice Nhặt gạo lẫn thóc cùng chim sẻ:11
+65vM shoe Tìm hài rơi chỗ voi dừng
+97hG apple Mở lớp vỏ quả thị
+107hW leaf Têm trầu hình cánh phượng:153695741
+
+ft-three-bears|Gấu Con*bear|Chiếc bát bé xíu
+9fR house Trở về sau buổi đi dạo
+36hN pot Xem còn bao nhiêu cháo~J pot Ghép mỗi gấu với đồ dùng:Gấu lớn=Bát to/Gấu nhỡ=Bát vừa/Gấu con=Bát nhỏ
+45hU rock Kiểm tra chiếc ghế gãy
+54hX blanket Tìm vị khách trong chăn
+
+ft-thumbelina|Cô bé tí hon|Đôi cánh xứ hoa
+6gX flower Mở nụ hoa đầu tiên
+32sI leaf Thoát khỏi Cóc trên lá nổi
+75hQ mouse Lần theo đường hầm của Chuột Chũi
+101hC bird Sưởi ấm cho Én:leaf=Lá/yarn=Chăn/bird=Én~B bird Lắng nghe nhịp tim Én
+150cR feather Bay về phương ấm
+169gW butterfly Mở đôi cánh mới:15369741
+
+ft-tongue-cut-sparrow|Ông lão|Giỏ nhẹ tình sâu
+33vM bird Tìm Chim Sẻ đã mất
+49fQ bamboo Theo Sẻ tới nhà trong rừng trúc~L bamboo Nhận ra tiếng bạn cũ:bird tree forest
+56hY drum Đáp điệu múa đón khách
+62hT basket Mang giỏ nào về qua núi?:Giỏ nhẹ/Giỏ nặng/Đường xa và tuổi đã cao.
+82vX coins Hé mở món quà của Sẻ
+
+ft-urashima-taro|Urashima Taro|Dây lụa hộp ngọc
+21sE coins Đổi tiền cứu Rùa:7
+63uI turtle Cưỡi Rùa tới cổng thủy cung~M turtle Tìm lối qua rặng san hô
+84uY fish Hòa nhịp đàn cá múa
+126vD hourglass So lại thời gian xa quê:7
+142sW gift Gỡ dây lụa đỏ trên hộp:789632145
+
+hm-nasreddin-01|Người hàng xóm|Nồi con của Hoja
+1hK pot Xếp nồi con vào nồi lớn
+5bC pot Cho Hoja mượn lần thứ hai:pot=Nồi/house=Nhà/hat=Hoja
+7hX pot Tìm chiếc nồi mãi chưa trả~D hourglass Đếm ngày chờ nồi về:5
+9bT hat Đã tin nồi sinh con thì sao?:Cũng phải tin nồi có thể chết/Nồi sống mãi/Hoja dùng chính lời bạn đã tin để đáp.
+
+hm-nasreddin-02|Hoja|Yên lừa còn trống
+0bM donkey Tìm Lừa lạc giữa chợ
+2bY hat Hát lời cảm ơn khiến cả trấn ngạc nhiên~H hat Đoán điều Hoja thấy may:MAY MẮN
+4bZ donkey Ghép lý lẽ ngược đời:Nếu cưỡi lừa/Tôi cũng/đi lạc
+
+hm-nasreddin-03|Quan thuế|Dấu móng qua ải
+0bR donkey Theo đoàn lừa tới trạm gác
+2bX hay Tìm hàng giấu trong rơm~E hay Cân thử từng bó rơm:13
+4hZ pot Hỏi lại khi đã nghỉ hưu:Bác đã/buôn gì/qua biên giới
+5hT donkey Thứ gì ngày nào cũng qua trạm?:Lừa/Vàng/Rơm chỉ là thứ chất trên lưng nó.
+
+hm-nasreddin-04|Hoja trên bục giảng|Khăn của người biết nghe
+1pY hat Nghe cả hội đường đáp lời
+5pH scroll Lần thứ hai họ đã biết chưa?:ĐÃ BIẾT
+8pD carpet Chia hai nhóm ngang nhau:4~J scroll Phân vai cho giáo đoàn:Biết=Kể/Chưa biết=Nghe
+9pZ hat Chốt bài giảng:Người biết/Hãy kể cho/Người chưa biết
+
+hm-nasreddin-05|Người mang thư|Khăn quấn biết đọc
+1bC scroll Mang thư nhờ đọc:scroll=Thư/hat=Hoja
+3hG scroll Dò nét chữ khó đọc~W feather Chép lại nét lạ:321478956
+5bU hat Chuyển khăn sang người nhờ đọc
+6bT scroll Điều gì giúp đọc được thư?:Học chữ/Đội khăn to/Hãy thử đội khăn rồi nhìn lại lá thư.
+
+hm-nasreddin-06|Hoja bên giếng|Trăng được cứu
+1nX moon Tìm bóng trăng đáy giếng
+3nS fishing Thả móc xuống giếng~W yarn Nối dây vào móc:14785236
+5nB rock Giật dây khỏi tảng đá
+7nT moon Ngã ngửa rồi thấy gì?:Trăng trên trời/Trăng trong túi/Bạn đang nằm nhìn thẳng lên cao.
+
+hm-nasreddin-07|Hoja thức giấc|Tấm chăn biến mất
+0nY house Phân biệt tiếng cãi nhau
+2nQ blanket Rón rén quấn chăn ra cửa~M house Lách qua sân tối
+4nR blanket Lần dấu người vừa chạy
+6hH blanket Hoja đùa họ tranh nhau thứ gì?:CHIẾC CHĂN
+
+hm-nasreddin-08|Người thợ may thứ hai|Năm chiếc mũ tí hon
+1bD yarn Đo độ dài tấm vải:6
+7bE hat Cắt phần vải cho năm chiếc mũ:5~K hat Chồng mũ theo kích cỡ
+10hW needle May đường viền áo tí hon:41536987
+12bJ hat Vì sao áo không vừa?:Vải=Chỉ một tấm/Mũ=Tới năm chiếc/Áo=Phải thu nhỏ
+
+hm-nasreddin-09|Hoja đãi khách|Bát súp đời thứ ba
+1hC duck Nấu bữa đầu tiên:duck=Vịt/pot=Nồi/soup=Súp
+5hD soup Bớt dần phần súp còn lại:3
+8hN drop Pha thêm nước cho khách mới~J pot Truy nguồn món ăn:Khách đầu=Con vịt/Khách sau=Súp còn/Khách cuối=Nước
+10hZ pot Đặt tên món cuối:Súp của/súp của/súp con vịt
+
+hm-nasreddin-10|Hoja dự tiệc|Ống tay áo được mời
+0bQ shoe Thử vào tiệc với áo thường
+3hP yarn Thay đồ sang trọng:hat yarn shoe~C hat Diện đồ đi dự tiệc:shoe=Hài/hat=Khăn/house=Tiệc
+4pB soup Nhúng tay áo vào món ăn
+8pT needle Chủ nhà thật sự mời ai?:Chiếc áo khoác/Người đầu bếp/Chủ nhà chỉ chào đón sau khi bạn thay áo.
+
+hm-nasreddin-11|Hoja dưới bóng cây|Quả óc chó thức tỉnh
+1gL tree Nghe tên cây và quả:tree pumpkin seed
+4gJ pumpkin So sánh kích thước:Cây lớn=Quả nhỏ/Dây nhỏ=Quả lớn~E pumpkin Cân thử trái bí:14
+6gS seed Đánh dấu nơi hạt rơi
+7gT pumpkin Nếu bí mọc trên đầu thì sao?:Rơi xuống sẽ rất nguy hiểm/Sẽ thành óc chó/Thật may thứ rơi chỉ là một quả nhỏ.
+
+hm-nasreddin-12|Hoja soi gương|Gương kể chuyện tóc
+1hP mirror Phân biệt đồ chải tóc:mirror yarn feather
+3hJ yarn Hai người chọn tóc khác nhau:Vợ trẻ=Nhổ tóc bạc/Vợ lớn tuổi=Nhổ tóc đen~G mirror Dò các mảng tóc còn lại
+5hX mirror Lau gương xem mái đầu
+6hH hat Tìm thứ che được đầu trọc:KHĂN QUẤN
+
+hm-nasreddin-13|Người hàng xóm|Ánh đèn và chiếc nhẫn
+0nX crown Soi dưới ngọn đèn đường
+4nT house Cần hỏi gì trước khi tìm?:Bác đánh rơi ở đâu?/Nhẫn giá bao nhiêu?/Phải biết đúng chỗ mất trước đã.~M house Lần dấu từ đèn về nhà
+6hG fire Thử thắp sáng tầng hầm
+7nJ moon Nhìn ra sự trái khoáy:Chỗ mất=Tầng hầm/Chỗ tìm=Dưới đèn
+
+hm-nasreddin-14|Xạ thủ Hoja|Mũi tên ăn may
+3gW bow Theo đường tên bay lên cỏ:785236
+6gX tree Tìm mũi tên trên khung gỗ~B bow Giữ nhịp thở trước lần cuối
+9gS bow Nhắm trúng giữa bia
+10gZ bow Nhận công cú bắn cuối:Phát đó/thưa các bạn/là của tôi
+
+hm-nasreddin-15|Hoja cưỡi ngược|Dấu chân dẫn đường
+0bI donkey Để Lừa tự chọn lối
+3bW hat Vẽ hướng nhìn ngược đường đi:654827~Q donkey Quan sát người đi phía sau
+5bJ donkey Chia việc cho đôi bạn:Lừa=Nhớ đường/Hoja=Quan sát
+
+hm-vn-deo-cay-giua-duong|Bác thợ đẽo cày|Thanh gỗ cuối
+2vK tree Xếp gỗ bên đường
+4vB hammer Đẽo theo khách đầu
+6vD plow Thu chiếc cày thấp nhỏ:3~W plow Vẽ lại dáng cày:1254789
+11vX plow Kiểm kho sau những lần đổi ý
+12vT plow Lần tới nên hỏi ai?:Người thực sự dùng cày/Bất cứ ai đi qua/Mỗi ruộng và mỗi con vật cần một cỡ cày.
+
+hm-vn-lon-cuoi|Anh mặc áo mới|Vạt áo khoe của
+2vQ needle Chờ người chú ý đến áo
+4vR pig Theo anh đi tìm lợn
+6vH pig Nhận ra điều anh kia muốn khoe:LỢN CƯỚI~Y pig Bắt nhịp tiếng gọi tìm lợn
+8vZ needle Đáp sao để khoe được áo?:Từ lúc/tôi mặc/chiếc áo mới này
+
+hm-vn-mua-kinh|Người bán kính|Cặp kính vỡ lẽ
+2bX mirror Lau mắt kính đầu tiên
+6bD mirror Đổi liên tiếp từng cặp kính:5~P mirror Ghép kính theo cặp:mirror tome scroll
+9bH tome Thử xếp chữ trên sách:ĐỌC SÁCH
+11bT tome Vì sao kính nào cũng hỏng?:Khách chưa biết đọc/Sách không có chữ/Kính chỉ giúp nhìn rõ nét chữ.
+
+hm-vn-tam-dai-con-ga|Cậu học trò|Trang sách biết hỏi
+2vX scroll Dò chữ thầy không chắc
+6vB coins Gieo đủ ba đài âm dương~Y rooster Đọc theo tiếng thầy
+9vL chicken Nghe ba tiếng trong sân:rooster chicken chick
+12vZ chick Ghép lời thầy chữa ngượng:Gà trống/Gà mái/Gà con
+
+hm-vn-treo-bien|Chủ hàng cá|Tấm biển cất sau nhà
+1bZ fish Sơn đủ lời rao:Ở đây/Có bán/Cá/Tươi
+4bH feather Ghép từ bị xóa đầu tiên:TƯƠI~W feather Quét sơn lên chữ cuối:1236547
+10bT fish Xóa cả nơi và việc bán, còn gì?:Cá/Tươi/Chữ Tươi đã bị xóa đầu tiên.
+13hU scroll Cất biển vào gian sau
+
+my-apollo-daphne|Daphne|Vòng lá nguyệt quế
+6pJ bow Phân biệt tên của Cupid:Vàng=Gợi yêu/Chì=Xua tình
+11fQ deer Giữ cuộc sống tự do trong rừng
+27fR leaf Chạy về phía cha~M drop Tìm lối ra bờ sông
+31fW tree Để rễ bám sâu vào đất:25847963
+35pH leaf Tên cây được chọn làm vòng:NGUYỆT QUẾ
+
+my-arachne|Arachne|Sợi tơ đầu tiên
+15hT needle Thách ai thi tài dệt?:Minerva/Neptune/Đối thủ của bạn là nữ thần nghề dệt.
+23hX crown Nhận ra thần dưới dáng bà lão
+31pB yarn Đạp khung dệt~Y needle Theo tiếng thoi đưa
+39pW carpet Dệt tích các thần:123654789
+54fG net Nối tơ nhện thành lưới
+
+my-baucis-philemon|Baucis|Đôi cây trước đền
+11hC fire Đón hai lữ khách:tree=Củi/fire=Bếp/pot=Nồi
+16hU rock Kê lại chân bàn~E bread Sẻ bánh đãi khách:8
+22hN pot Thử bình rượu không vơi
+27gM house Theo hai vị khách lên đồi
+37pW tree Đan hai tán cây bên nhau:153698741
+
+my-building-wall|Loki|Viên đá cổng Asgard
+19iT horse Người thợ xin ai giúp?:Ngựa Svadilfare/Thor/Điều kiện là không được nhờ người khác.
+39iU rock Đưa đá lên tường thành
+48iK rock Kiểm chiều cao ở cổng~G house Tìm khoảng tường chưa khép
+64iR horse Dẫn ngựa kéo đá rời công trường
+79iD hourglass Đếm phần cổng còn thiếu:3
+
+my-cupid-psyche|Psyche|Hộp của Persephone
+39pY harp Nhớ tiếng nhạc không người chơi
+73nX fire Soi đèn nhận ra Cupid
+102hE seed Nhờ kiến chia đống hạt:13~J seed Tách ba loại hạt:Lúa=Bông/Đậu=Quả đậu/Nho=Chùm
+112gQ wool Chờ lấy lông cừu vàng
+124nM gift Tìm đường về với chiếc hộp
+129cG feather Đánh thức giấc ngủ trong hộp
+
+my-daedalus-icarus|Daedalus|Cánh lông sáp
+4pT feather Minos chưa kiểm soát nơi nào?:Bầu trời/Bến cảng/Đường bộ và đường biển đều bị chặn.
+7hK feather Xếp lông từ dài tới ngắn~W feather Kết cánh bằng sáp:7452369
+13cD sky Chọn độ cao giữa biển và nắng:5
+18sX feather Tìm dấu con trên sóng
+22sM boat Đến bờ Sicily
+
+my-iduna-apples|Loki|Táo trẻ mãi
+5iF apple Trông vườn của Iduna:Táo
+56fQ eagle Né cánh đại bàng
+113iZ basket Nhớ lời dụ ra ngoài thành:Táo khác/Mang giỏ/So thử
+167cM bird Cắp Iduna thoát về Asgard~R feather Bay vượt núi trong lốt chim
+189iB fire Ra hiệu nhóm lửa trước thành
+
+my-narcissus-echo|Echo|Hoa bên mặt suối
+5fY flower Chỉ được lặp lại âm vừa nghe
+12fH leaf Đáp tiếng gọi trong rừng:LẠI ĐÂY~Q tree Lẩn mình sau cành lá
+28gX mirror Khám phá người dưới mặt nước
+35gW drop Theo vòng nước mắt trên hồ:123698745
+41gG flower Kết cánh hoa bên suối
+
+my-orpheus-eurydice|Orpheus|Đàn lyre đoàn tụ
+6gB fire Nhìn lửa đuốc chập chờn
+13nY harp Gảy khúc nhạc thỉnh cầu~Z harp Cất lời với vua âm phủ:Xin trả lại/Eurydice/cho tôi
+26nT feather Điều kiện khi dẫn nàng về?:Không quay nhìn/Chạy trước thật xa/Phải ra khỏi cõi tối rồi mới được nhìn.
+30nQ moon Thử bước đi không ngoảnh lại
+44gM flower Tìm nàng trên cánh đồng hạnh phúc
+
+my-perseus-1|Danae|Lưới đảo Seriphos
+7pZ scroll Giải lời sấm:Con của/Danae/Đổi vận vua
+14sI wave Giữ rương nổi giữa sóng~B boat Dỗ Perseus giữa bão
+22sY bird Nghe tiếng chim biển an ủi
+33sW net Mắc rương vào lưới:1475369
+43sT house Đến đảo, cần xin gì?:Nơi nương náu/Ngai vàng/Hai mẹ con vừa trải qua chuyến trôi dạt.
+
+my-perseus-2|Perseus|Khiên sáng của Athene
+16pX mirror Nhận ra khách lạ qua chiếc khiên
+55pE horse Tính lễ vật vào tiệc:9
+62pH sword Thốt tên trong lời thề:MEDUSA~Z sword Xếp lời hứa mạo hiểm:Lên đường/Tìm Medusa/Mang đầu về
+77nY feather Lắng nghe hai vị thần
+93pG mirror Đánh bóng các mặt khiên
+
+my-perseus-3|Perseus|Kỷ vật ba bà già
+11nQ mirror Chờ ba bà chuyền mắt
+22nM star Lần theo lời chỉ đường~W star Nối các dấu đường chân trời:7415963
+38fC feather Sắm đồ cho chuyến đi:shoe=Dép/hat=Mũ/sack=Túi
+58sX mirror Tìm Medusa qua phản chiếu
+60sS sword Nhắm theo bóng trên khiên
+65cR feather Bay thoát khỏi hai chị em
+
+my-perseus-4|Perseus|Khóa xiềng Andromeda
+14sR feather Bay dọc bờ biển
+41sX key Phát hiện xiềng trên vách đá
+58sT wave Vì sao nàng phải ở đây?:Hiến cho quái vật/Đợi thuyền buôn/Nàng đang gánh tai họa thay dân.
+72sS sword Lao từ trên cao~M wave Vòng qua sóng lớn
+82sG key Gỡ khóa giải thoát Andromeda
+
+my-perseus-5|Perseus|Đĩa đồng định mệnh
+6pY harp Tìm bàn tiệc giữa tiếng đàn
+12pQ sack Quay mặt khi mở túi
+18sM boat Chèo về tìm quê ngoại~I wave Theo dòng nước hồi hương
+30gS mirror Theo đường bay đĩa thi đấu
+35pZ scroll Hiểu lời sấm:Trốn tránh/Trở về/Vẫn ứng nghiệm
+
+my-phaeton|Phaeton|Dây cương mặt trời
+19pT sky Xin cha cho mượn gì?:Xe mặt trời/Mũ tàng hình/Bạn muốn chứng tỏ nguồn gốc của mình.
+57pG fire Mở các chốt xe lửa
+75cD horse Chỉnh độ căng dây cương:6~W star Vạch đường giữa các chòm sao:412586
+95cI horse Ghìm cỗ xe mất lái
+115sN wave Đo lượng nước còn dưới biển
+
+my-prometheus|Người giữ lửa|Mầm hy vọng
+3gJ feather Chia quà cho các loài:Chim=Cánh/Cá=Vây/Rùa=Mai
+7cR fire Mang lửa xuống trần~Q fire Giữ lửa không bị phát hiện
+14pC gift Góp quà tạo Pandora:flower=Vẻ đẹp/feather=Lời nói/gift=Quà
+17hG key Đóng lại các chốt hộp
+21hH star Điều ở lại với người đời:HY VỌNG
+
+my-proserpine|Ceres|Hạt lựu của mùa
+10gF flower Lần theo hoa con hái:Hoa
+24nM fire Tìm con qua đêm dài
+49sX drop Nghe suối tiết lộ tung tích~Y wave Nghe lời nhắn theo dòng
+62nE seed Kiểm hạt lựu đã ăn:7
+64gJ leaf Ghép hai mùa đoàn tụ:Bên mẹ=Cây đâm chồi/Xa mẹ=Đồng vắng
+
+my-pygmalion|Pygmalion|Ngà voi ấm áp
+3hX statue Đẽo lộ nét ngà voi
+7hW necklace Xâu trang sức tặng tượng:1478963~P rose Ghép quà trang điểm:rose crown shoe
+13pZ fire Cầu nguyện với Venus:Xin bạn đời/Giống như/Pho tượng
+20hB statue Nhận nhịp mạch đầu tiên
+
+my-pyramus-thisbe|Thisbe|Dâu thẫm bên tường
+6hX rock Phát hiện khe nứt nhỏ
+11hY leaf Nhắn hẹn qua vách~H tree Ghi địa điểm hẹn:CÂY DÂU
+17nQ blanket Lẩn tránh sư tử
+29nM tree Quay lại nơi hẹn
+40nW leaf Vẽ cành dâu lưu chuyện:852469
+
+my-sif-golden-hair|Thợ rèn của các thần|Mái tóc vàng mới
+8iX yarn Khám phá tóc Sif đã mất
+41iZ hammer Nhận lệnh sửa sai:Tìm thợ/Rèn vàng/Trả tóc
+52hE coins Chia vàng thành từng lọn:12~B hammer Đánh vàng thật mảnh
+55hW yarn Dệt suối tóc thay cho Sif:147852369
+69iG star Làm tóc ánh lên trong đại sảnh
+
+my-theseus-1|Theseus|Hài và kiếm của cha
+7fM tree Theo mẹ vào rừng thiêng
+14fB rock Thử sức từng năm~D rock Tích sức những lần thử:6
+18fU rock Đẩy tảng đá khỏi hốc
+21fC sword Mang theo vật làm tin:shoe=Hài/sword=Kiếm/scroll=Dấu cha
+36pH scroll Ghi nhớ đích đến:ATHENS
+
+my-theseus-3|Theseus|Cuộn chỉ Ariadne
+15pT crown Ai sẽ đi đầu?:Ta sẽ đi trước/Bỏ mặc bạn/Chàng đến để cứu các bạn đồng hành.
+32pK yarn Chuẩn bị sợi chỉ của Ariadne~W yarn Buộc đầu chỉ ở cửa:145236
+38nM yarn Lần vào giữa mê cung
+42nS sword Canh lúc Minotaur lao tới
+47nW yarn Cuốn chỉ tìm lối ra:547896321
+49sR boat Đưa cả đoàn xuống thuyền
+
+my-theseus-4|Người giữ buồm|Buồm đen trở về
+2sG boat Kiểm dây kéo cánh buồm
+4sT moon Vua nhìn thấy màu gì?:Đen/Trắng/Dấu hiệu báo bình an đã bị quên.~X boat Soi bóng thuyền từ xa
+7pZ crown Xâu chuỗi ngày về:Quên đổi buồm/Vua hiểu nhầm/Theseus lên ngôi
+19nU key Cùng Heracles gỡ xiềng
+22sM house Tìm lối sống nơi đất khách
+
+my-thor-thrym|Loki|Búa trở về Asgard
+6iX hammer Soi dấu búa mất tích
+16cR feather Khoác lông chim vượt núi
+43iT crown Thrym đòi ai làm cô dâu?:Freyja/Sif/Gã muốn đổi búa lấy nữ thần.
+62iK blanket Xếp khăn cải trang cho Thor~Q hat Giấu bộ râu dưới khăn
+93hZ pot Chữa lời cho cô dâu ăn khỏe:Mong đám cưới/Đến mức/Quên cả ăn
+105hB hammer Chớp lúc búa trở về tay Thor
+
+vn-anh-nong-dan-va-ba-dieu-uoc|Rít|Chiếc kìm tự sắm
+4hC fire Mời khách lạ bên lò:tree=Củi/fire=Lò/house=Chỗ ngủ
+12vR horse Thử ngựa của điều ước đầu
+17vJ hammer Tính cái giá phải trả:Được=Ngựa/Mất=Bộ đồ nghề
+20vH horse Điều ước thứ hai đưa ngựa đi đâu?:CHỖ CŨ
+25vB hammer Rèn lại lưỡi cày~U plow Đẩy cày vừa sửa tới chủ
+30hT star Điều cuối cùng nên làm gì?:Để dành lúc cần/Ước ngay một con ngựa nữa/Lần ước đầu đã khiến bạn mất cả đồ nghề.
+
+vn-con-rong-chau-tien|Âu Cơ|Bọc trăm trứng
+6gM flower Theo Âu Cơ qua miền núi
+15vX egg Mở bọc trăm trứng
+21vE egg Chia năm mươi con về biển:50~D wave Chọn số con theo cha:50
+24sR boat Tiễn các con về phương nước
+28vH crown Gọi tên vị vua đầu tiên:HÙNG VƯƠNG
+
+vn-luu-binh-duong-le|Lưu Bình|Bảng vàng tri kỷ
+8vX scroll Tìm tên bạn trên bảng thi
+14hL rice Nhận bữa cơm đạm bạc:rice fish food
+19vM house Đến quán trọ Châu Long
+22hH tome Giữ lời thề đèn sách:THI ĐỖ~Y feather Đọc sách theo nhịp gõ canh
+32vT house Ai âm thầm nhờ Châu Long giúp bạn?:Dương Lễ/Quan chấm thi/Bạn cũ hiểu tính tự trọng của bạn.
+
+vn-my-chau-trong-thuy|Người giữ thành|Ngọc trai giếng cổ
+4vG house Khép các cửa thành Cổ Loa
+8vS bow Thử nỏ thần giữ thành
+17vX key Tìm lẫy nỏ bị đánh tráo~J bow Lần dấu bí mật:Rùa Vàng=Trao móng/Mỵ Châu=Cho xem nỏ/Trọng Thủy=Đổi lẫy
+35sW feather Theo dấu lông ngỗng:1496325
+44vN pearl Múc nước giếng rửa ngọc
+
+vn-nguoi-con-gai-nam-xuong|Bé Đản|Ngọn đèn trước sông
+10hX fire Tìm cha trong ánh đèn
+16vY house Gợi lại lời con đã nói~Z moon Kể về người đêm nào cũng đến:Mẹ đi/Cũng đi/Mẹ ngồi/Cũng ngồi
+26hT moon Cha Đản trên vách là ai?:Bóng mẹ/Người hàng xóm/Đèn chiếu người đứng trước vách.
+32sB boat Đếm ba đêm chờ thuyền hoa
+35sW wave Vẽ vệt sáng trên sông:154863
+
+vn-so-dua|Cô út|Tiếng gà ngoài đảo
+11gC rice Đem cơm ra đồng:rice=Cơm/basket=Giỏ/cow=Đồng
+14gY bamboo Học khúc sáo của Sọ Dừa
+21vK gift Xếp lễ vật ngày thứ mười
+27hJ rock Nhớ đồ chồng dặn:Đá lửa=Nhóm bếp/Dao=Cắt/Gà mái=Đẻ trứng~P egg Soạn đồ mang theo:rock chicken sword
+31sB rooster Báo hiệu bằng ba tiếng gáy
+
+vn-su-tich-cay-vu-sua|Người con xa nhà|Trái ngọt của mẹ
+8fR leaf Đi xa khỏi vòng tay mẹ
+15vM house Tìm lối về nhà~Y house Gọi mẹ trong sân vắng
+20vW tree Vẽ cây vươn cành:85241369
+26vB apple Xoay nhẹ cho trái mềm
+27vH milk Đặt tên theo dòng sữa ngọt:VÚ SỮA
+
+vn-su-tich-chim-quoc|Nhân|Tiếng gọi bạn
+7vC rice Đón Quắc về nhà:rice=Gạo/pot=Cơm/house=Nhà
+14hX scroll Tìm thư nơi bạn vừa đi
+19vM shoe Hỏi khắp quán trọ~R boat Chạy dọc những bến đò
+27fY bird Gọi tên Quắc trong mưa
+29gH bird Nhận ra loài chim trên ruộng:CHIM QUỐC
+
+vn-su-tich-con-muoi|Ngọc Tâm|Ba giọt đã cho
+11sD drop Ghi nhớ lời dặn ba giọt:3
+16sM boat Tìm thuyền sơn son nơi bến
+23sT drop Bạn chỉ xin trả lại gì?:Ba giọt máu/Thuyền của lái buôn/Ngọc Tâm không đòi của cải.~Z drop Nhắc lại lời nguyện:Ba giọt/Không hơn
+27sI wave Rời xa khúc sông cũ
+30nY insect Nhận tiếng vo ve đầu tiên
+
+vn-su-tich-tao-quan|Thị Nhi|Ba ông đầu rau
+8vM house Lần theo bước người bỏ nhà
+16vX rice Nhận ra người khách xin ăn
+20vQ hay Tìm chỗ khuất sau đống rơm~W hay Vạch lối ra sau vườn:4125879
+30cJ fire Nhận việc trông coi:Táo quân=Bếp lửa/Gia đình=Nếp nhà
+34hK pot Đặt ba chân bếp đỡ nồi
+
+vn-thach-sanh|Thạch Sanh|Niêu cơm hòa bình
+7nQ tree Canh miếu thay Lý Thông
+17cS bow Bắn dấu theo Đại Bàng
+22nM feather Lần xuống hang sâu~W yarn Buộc dây đưa công chúa lên:125478963
+25uG cage Mở cũi cứu con Long Vương
+28vY harp Gảy đàn giải nỗi oan
+34vD rice Dọn cơm cho mười tám đạo quân:18
+
+vn-than-tru-troi|Thần Trụ Trời|Dấu chân mở cõi
+4nX sky Nhìn trong khoảng hỗn mang
+13gK rock Xây trụ nâng bầu trời~U rock Đẩy khối đá làm chân trụ
+18cD sky Nâng vòm trời đến khi đủ cao:9
+23gW mountain Vạch ranh núi và đồng bằng:7485269
+28sJ wave Nhìn lại mặt đất:Đất cao=Núi/Chỗ trũng=Biển
+
+vn-thanh-giong|Gióng|Bụi tre đằng ngà
+7vY drum Đáp lời sứ giả rao
+10vZ horse Xin sắm đồ sắt:Ngựa/Roi/Áo giáp
+15vE rice Nhận gạo cả làng nuôi lớn:18~K rice Chồng cơm nuôi sức
+19gR horse Phi ngựa ra trận
+21gT bamboo Roi sắt đã gãy, dùng gì tiếp?:Nhổ tre bên đường/Quay về xin roi/Một bụi tre ở ngay tầm tay.
+23cW feather Bay từ núi Sóc lên trời:7854123
+
+vn-trau-cau|Người kể chuyện làng|Lá trầu quấn cau
+12vX house Tìm điều khiến hai anh em hiểu lầm
+19sW tree Theo thân cau vươn thẳng:85213~M tree Lần dấu Lang bên bờ
+23sU rock Đặt đá trắng dưới gốc cau
+26sG leaf Quấn dây trầu quanh thân
+29vJ leaf Nhớ ba hóa thân:Lang=Cau/Tân=Đá/Người vợ=Trầu
+
+vn-tri-khon-cua-ta-day|Anh nông dân|Vằn áo của Hổ
+3gL cow Nghe chuyện giữa ruộng:tiger cow grass
+16gT tiger Lấy cớ gì để Hổ chịu đợi?:Trí khôn để ở nhà/Trí khôn dưới sông/Bạn cần thời gian để giữ an toàn cho Trâu.
+19gW yarn Quấn dây quanh thân cây:1236987415~Q tree Chờ Hổ đứng yên
+25gG tiger Tháo từng vòng dây sém
+31gX tiger Tìm vằn trên lưng Hổ
+
+vn-tro-cuoi-trang-quynh|Trạng Quỳnh|Bát cơm ngon nhất
+7vX peach Tìm bằng chứng dưới gốc đào
+8vE coins Trả đúng mười hai đồng:12
+13vU rock Đào cột mốc hỏi chuyện~Z scroll Dạy bà góa một câu:Xin đào/cột mốc/lên hỏi nó
+20pQ hourglass Đợi tới khi bụng vua réo
+23pH rice Bật mí tên món ăn:ĐÓI
+
+ft-match-girl|Cô bé bán diêm|Ngôi sao đêm giao thừa
+5iQ shoe Bước qua phố trong đêm tuyết
+16iB fire Thắp ánh lửa đầu tiên~X pot Tìm chiếc lò trong ánh diêm
+21hC goose Dọn bàn tiệc trong mơ:blanket=Khăn bàn/pot=Bát đĩa/goose=Ngỗng
+26nG star Thắp những ngọn nến trên cây
+32cW star Nối sao để thấy bà hiền:1834921

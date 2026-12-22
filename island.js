@@ -20,6 +20,9 @@
     rain:'🌧️',rainbow:'🌈',feed:'🥣',brush:'🪮','water plants':'🚿',clean:'🫧',listen:'🎧',book:'📖',seedling:'🌿',bucket:'🪣'});
   const relics='starfruit sack bamboo drum watermelon cakeleaf sword boat drop coins scroll feather sage king eagle wolf swan fish rice bean house leaf star tome'.split(' ');
   Object.assign(icons,{rock:'🪨',brick:'🧱',tree:'🌳',sky:'🌤️',moon:'🌙',elephant:'🐘',crab:'🦀'});
+  const props='pot donkey hat bow mirror bread carpet crown yarn harp statue fire plow shoe needle key hammer rose apple tree cage flower hourglass moon'.split(' ');
+  Object.assign(icons,{camel:'🐪',kangaroo:'🦘',blanket:'🧣',necklace:'📿',insect:'🦟',mountain:'⛰️',
+    mouse:'🐭',tiger:'🐅',monkey:'🐒',snake:'🐍',grape:'🍇',onion:'🧅',lettuce:'🥬',pumpkin:'🎃'});
   const paths={
     tales:'M12 2l2.6 6.4 7 .6-5.3 4.6 1.6 7-5.9-3.8-5.9 3.8 1.6-7L2.4 9l7-.6Z',
     hint:'M9 18h6m-5 4h4m-5-7C2 9 7 2 12 2s10 7 3 13',
@@ -87,7 +90,8 @@
   function picture(parent,key,cls=''){
     const id=sprites.indexOf(key), item=node(parent,'i','', 'sprite '+cls);
     item.setAttribute('aria-hidden','true');
-    const prop=relics.indexOf(key);
+    const prop=props.includes(key)?props.indexOf(key):relics.indexOf(key);
+    if(props.includes(key))item.classList.add('newProp');
     if(prop!==-1){
       item.classList.add('relic');
       item.style.setProperty('--pos',(prop%6)*20+'% '+Math.floor(prop/6)*100/3+'%');
@@ -516,7 +520,7 @@
   }
   function approach(o){
     if(storyMode.active()){
-      const beside=['ally','beat','talk','pairs','listen','order'].includes(map.dataset.action);
+      const beside=!['find','carry','race'].includes(map.dataset.action);
       const a=beside?o.a+(o.a<46?12:-12):o.a;
       const b=beside?Math.min(90,o.b+12):o.b;
       motion.walk(a,b,()=>{if(objects.includes(o))o.fn();});

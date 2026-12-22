@@ -1,0 +1,16 @@
+vn-cay-khe 4 E coins Cân vàng vừa túi ba gang:3
+vn-coc-kien-troi 4 N drop Chia nước mưa cho cánh đồng
+vn-chu-cuoi 4 W tree Bám theo rễ đa tới mặt trăng:789632145
+vn-su-tich-dua-hau 4 H watermelon Khắc tên lên vỏ dưa:MAI AN TIÊM
+vn-cay-tre-tram-dot 3 G bamboo Khép các mắt tre bằng phép Bụt
+vn-banh-chung-banh-giay 3 K rice Xếp lớp bánh đất vuông
+vn-su-tich-ho-guom 3 U sword Đưa lưỡi gươm vào đúng chuôi
+vn-son-tinh-thuy-tinh 4 D mountain Dâng núi gấp đôi ba gang nước:6
+fb-tortoise-hare 2 M turtle Tìm đường ngắn qua bãi cỏ
+fb-woodpecker-turtle-deer 4 W sack Dùng sừng xé đường may trên bao:159632
+fb-timid-rabbit 3 X coconut Vén lá tìm nguyên nhân tiếng động
+fb-frog-in-well 3 I drop Nổi lên theo mực nước
+ft-jack-beanstalk 3 Q leaf Núp trong lá đậu khi trèo
+ft-three-little-pigs 4 S apple Ném quả táo thật xa để thoát Sói
+ft-ugly-duckling 4 X swan Soi bóng thấy đôi cánh trắng
+my-midas 4 N wave Đong nước suối gột phép vàng

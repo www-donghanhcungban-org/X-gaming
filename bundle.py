@@ -43,7 +43,7 @@ def inline(match):
 index_recordings()
 html = text('index.html')
 css = text('island.css')
-for image in ['world.webp','friends.webp','stride.webp','realms.webp','relics.webp']:
+for image in ['world.webp','friends.webp','stride.webp','realms.webp','relics.webp','horizons.webp','props.webp']:
     css = css.replace('"'+image+'"','"data:image/webp;base64,'+data(image)+'"')
 html = re.sub(r'<link rel="stylesheet" href="island.css[^"]*">',lambda _: '<style>'+css+'</style>',html)
 html = re.sub(r'<script src="([^"?]+)(?:\\?[^"]*)?"></script>',inline,html)
@@ -56,7 +56,7 @@ island = {i for i,w in enumerate(words) if re.search(r'(?<![A-Za-z])'+re.escape(
 # All in-story listening prompts use the public word set.
 island.update(i for i,w in enumerate(words) if (Path('pronunciations')/(w+'-female.mp3')).exists())
 assert len(island)>90
-extra = [text('family.js')]
+extra = [text('family.js'),text('library-text.js')]
 for file in sorted(Path('voice').glob('*.js')):
     if '--full' in sys.argv:
         extra.append(text(file))

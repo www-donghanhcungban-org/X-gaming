@@ -41,6 +41,7 @@ const DHCBVoice = (() => {
     return rows;
   }
   function stop(){
+    if(typeof StoryVoice!=="undefined")StoryVoice.stop();
     turn++;
     if(cancelMedia)cancelMedia();
     if(speaker) { speaker.pause(); speaker.removeAttribute('src'); speaker.load(); }
