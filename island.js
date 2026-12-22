@@ -50,7 +50,15 @@
   const s=state;
   const saveIt=()=>save('farm2',s);
   const has=id=>s.done.includes(id);
-  const next=()=>goals.find(([id])=>!has(id));
+  function next(){
+    const goal=goals.find(([id])=>!has(id));
+    // Plants can stay in the soil overnight. Help clear space before sowing.
+    if(goal?.[0]==='plant'&&s.plots.every(Boolean)){
+      if(s.plots.some(p=>p.ready))return ['crop',0,'Thu hoạch để trống một luống'];
+      return s.watering?['grow',0,'Tưới cây từ hôm qua']:['water',0,'Múc nước bên suối'];
+    }
+    return goal;
+  }
   const stock=w=>s.bag[w]||0;
   const add=(w,n=1)=>{s.bag[w]=stock(w)+n;};
   const cycle=(list,ix=0)=>list[(s.day-1+ix)%list.length];
@@ -259,7 +267,8 @@
   ];
   function lesson(list,treasure=false){
     const missed=new Set(), count=Math.min(3,list.length);
-    const priority=w=>s.stars.includes(w)?2:!s.book.includes(w)?1:0;
+    const review=new Set(s.stars),seen=new Set(s.book);
+    const priority=w=>review.has(w)?2:!seen.has(w)?1:0;
     const questions=shuffle(list).sort((a,b)=>priority(b)-priority(a)).slice(0,count);
     let round=0;
     function challenge(){
@@ -303,10 +312,15 @@
     note('Chọn vùng và tìm đúng 3 từ được đọc. Nếu chưa nghe rõ, bé có thể nghe lại.');
     const box=grid();
     zones.forEach((z,i)=>tile(box,['seed','cow','fox','turtle'][i],z,()=>lesson(regional[i])));
-    if(s.stars.length)button('Ôn lại '+s.stars.length+' từ',()=>practiceStars());
+    if(s.stars.length)button('Ôn lại '+s.stars.length+' từ',practiceStars);
     button('Giọng đọc · '+V.voice,settings,'','muted');
   }
-  function practiceStars(){
+  async function practiceStars(){
+    if(s.stars.some(w=>!V.row(w))){
+      const panel=$('cardTitle');
+      try{await V.family();}catch{note('Chưa tải được từ điển. Thử lại nhé!');return;}
+      if(!card.open||panel!==$('cardTitle'))return;
+    }
     const pool=[...new Set([...s.stars,...regional[s.zone]])].filter(w=>V.row(w));
     lesson(pool);
   }
@@ -425,7 +439,7 @@
       node(btn,'b',label);
     }
     if(s.zone===0){
-      put('pick',19,34,s.picked?cycle(fruit,s.picked):'basket','Hái quả',pick);
+      put('pick',19,34,cycle(fruit,s.picked)==='apple'?'basket':cycle(fruit,s.picked),'Hái quả',pick);
       put('home',60,30,goal?null:'treasure',goal?'Vào bếp':'Mở quà',home,['home','cook'].includes(aim));
       put('water',87,36,'water','Nước '+s.watering+'/3',water);
       s.plots.forEach((p,i)=>{
@@ -459,7 +473,7 @@
         s.sea++;saveIt();render();showWord(seaWord,'Bạn mới ở biển đã vào sổ tay.');
       },false,true);
       const shell=cycle(['shell','starfish','coral','pearl'],s.sea);
-      put('shell',56,82,shell,'Tìm vỏ sò',()=>{s.sea++;add(shell);saveIt();render();showWord(shell,'Nhặt được một món quà bờ biển.');});
+      put('shell',56,82,shell,'Nhặt quà',()=>{s.sea++;add(shell);saveIt();render();showWord(shell,'Nhặt được một món quà bờ biển.');});
       put('beachLesson',23,81,'boat','Tai thính',()=>lesson(regional[3]));
     }
     return target;
