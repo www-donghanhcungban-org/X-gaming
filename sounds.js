@@ -43,6 +43,11 @@ const DHCBVoice = (() => {
     if(speaker) { speaker.pause(); speaker.removeAttribute('src'); speaker.load(); }
     window.speechSynthesis?.cancel();
   }
+  function online(value){
+    stop();
+    offline=!value;
+    unavailable.clear();
+  }
   function choose(name){
     if(!Object.hasOwn(voices,name))return;
     stop(); voice=name;
@@ -133,5 +138,5 @@ const DHCBVoice = (() => {
     if(!device(item[2],rate,()=>announce(prefix+'Câu mẫu trên máy')))
       announce(prefix+'Máy chưa có giọng Anh để đọc câu này.');
   }
-  return {say,stop,choose,voices,get voice(){return voice;},urls,row,rows,core,family,packs};
+  return {say,stop,choose,online,get connected(){return !offline;},voices,get voice(){return voice;},urls,row,rows,core,family,packs};
 })();

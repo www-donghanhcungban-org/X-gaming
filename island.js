@@ -327,6 +327,12 @@
   function settings(){
     open('Giọng đọc','listen');
     note('Chọn một giọng để nghe thử từ “water”.');
+    const net=button('',()=>{
+      V.online(!V.connected);
+      net.textContent=V.connected?'Tắt kho DHCB':'Bật kho DHCB';
+      V.say('water','word',msg);
+    },'onlineVoice','muted',node(info,'div','','toolLine'));
+    net.textContent=V.connected?'Tắt kho DHCB':'Bật kho DHCB';
     const set=grid(),msg=status();
     for(const [key,title] of Object.entries(V.voices)){
       const b=button(title,()=>{
@@ -336,7 +342,7 @@
       },'','',set);
       if(key===V.voice)b.className='picked';
     }
-    node(info,'small','Từ dùng bản thu công khai của DHCB nếu có. Khi thiếu, game chuyển sang giọng dự phòng. Câu mẫu dùng giọng tổng hợp.');
+    node(info,'small','Bật kho để tải từ và giọng đã chọn từ DHCB qua Internet. Nếu không tải được, game dùng giọng dự phòng. Câu mẫu dùng giọng tổng hợp.');
     const toggle=button('',()=>{s.auto=!s.auto;saveIt();update();},'autoRead','alt');
     const update=()=>toggle.textContent=(s.auto?'Tắt':'Bật')+' tự đọc thẻ';
     update();button('Sổ tay',()=>journal());

@@ -115,6 +115,10 @@ with sync_playwright() as pw:
     p.get_by_text('Giọng dự phòng', exact=False).wait_for()
     assert p.inner_text('#cardTitle')=='apple'
     assert p.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.startsWith('http'))")
+    p.click('#continue')
+    p.click('#journal')
+    p.click('#chooseVoice')
+    assert p.inner_text('#onlineVoice')=='Bật kho DHCB'
     p.close()
     browser.close()
 
@@ -149,6 +153,7 @@ if __name__ == '__main__':
                 print('Voice water',voice,p.inner_text('#voiceStatus'))
             p.click('#dismiss')
             p.click('#go')
+            p.locator('#cardTitle',has_text='apple').wait_for()
             p.wait_for_function("() => /DHCB|dự phòng|trên máy|Chạm/.test(document.getElementById('voiceStatus')?.textContent)")
             print('Voice apple',p.inner_text('#voiceStatus'))
             p.screenshot(path='shots/online.jpg',quality=85)
