@@ -17,6 +17,8 @@ def check(browser, url):
     gpu=p.locator('#world3d')
     p.wait_for_function("document.querySelector('#world3d')?.width>300 && World3D.active")
     assert p.evaluate("document.querySelector('#world3d').getContext('webgl2').getError()")==0
+    p.locator('#explorers [value=boy]').tap()
+    assert p.locator('#explorers [value=boy]').get_attribute('aria-pressed')=='true'
     p.keyboard.down('d')
     p.wait_for_timeout(300)
     p.keyboard.up('d')
@@ -26,6 +28,9 @@ def check(browser, url):
     assert not gpu.is_visible() and p.locator('#hero').bounding_box()==before
     p.reload()
     assert not gpu.is_visible()
+    assert p.locator('#explorers [value=boy]').get_attribute('aria-pressed')=='true'
+    p.locator('#explorers [value=girl]').tap()
+    assert p.locator('#explorers [value=girl]').get_attribute('aria-pressed')=='true'
     p.click('#graphics [value="3d"]')
     p.reload()
     assert gpu.is_visible()

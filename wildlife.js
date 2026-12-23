@@ -14,11 +14,22 @@ const Wildlife=(()=>{
     mouse:[19,14,24,13,8,8],monkey:[27,14,19,16,18,6],kangaroo:[31,15,21,12,21,8],
     hedgehog:[20,19,25,12,1,10]
   };
-  function draw(r,t,col,ball,cone,coat){
+  function draw(r,t,col,ball,cone,coat,lock){
     const k=r.key,v=r.power;
     const is=list=>list.split(' ').includes(k);
     const {bird,air,water,bug,hop,flap,swim,wag,lift,nod,twitch,clock,closed}=r.motion||IslandCast.pose(r,t);
     const y=31+lift;
+    // Longer stance at a walk, diagonal pairs at a trot, and staggered
+    // forefeet during a bound. The original 2D timing remains independent.
+    function stepFor(i,pair){
+      if(!lock||hop||bird)return IslandCast.paw(r,i,pair);
+      const pace=r.run*v,stance=.64-.23*pace;
+      const phase=r.phase/(2*PI)+(i<0?.5:0)+(pair<0?.29+.21*pace:0);
+      const u=phase-Math.floor(phase),back=(u-stance)/(1-stance);
+      const reach=v*(9+6*pace);
+      if(u<stance)return [reach*(1-2*u/stance),0];
+      return [-reach*cos(PI*back),v*(8+6*pace)*sin(PI*back)**2];
+    }
     function rod(color,a,b,width,end=width){
       const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=hypot(dx,dy,dz);
       if(!len)return;
@@ -48,15 +59,17 @@ const Wildlife=(()=>{
       const hoof=is('cow horse goat sheep donkey deer camel'),equine=is('horse donkey');
       const heavy=is('elephant bear panda pig'),cat=is('tiger cat');
       const legs=k==='panda'?ink:col,tail=is('squirrel wolf fox');
-      const z=l*.92+3,h=body+rise+nod;
+      const sniff=lock&&!hop?(1-v)*max(0,cos(clock*.91))**8:0;
+      const z=l*.92+3+sniff*3,h=body+rise+nod-sniff*(hoof?9:4);
       const muzzle=equine?brown:k==='pig'?'#f6938c':k==='cow'?'#e1a790':k==='monkey'?'#d79868':ivory;
       const tuck=max(0,lift)*(hop?.94:0);
       const dark=k==='wolf'?'#51505b':k==='dog'?'#8c512f':k==='tiger'?ink:'#864628';
       // A separate shoulder, pelvis and curved back let the legs flex below the torso.
       ball(col,0,body,-2,w,w*1.04,l);
       if(coat&&cat)coat(k==='cat'?1:2);
-      ball(col,0,body+1,-l*.54,w*.96,w*1.06,l*.54);
-      ball(col,0,body,l*.54,w*.95,w*1.08,l*.52);
+      const roll=lock?1.35*v*sin(r.phase+.34):0;
+      ball(col,roll,body+1,-l*.54,w*.96,w*1.06,l*.54);
+      ball(col,-roll,body,l*.54,w*.95,w*1.08,l*.52);
       if(!heavy&&!equine)ball(ivory,0,body-w*.35,l*.53,w*.8,w*.82,l*.54);
       if(k==='camel')ball(col,0,body+14,-7,14,19,13);
       if(k==='panda')ball(ink,0,body,10,w+1,w+1,9);
@@ -78,7 +91,7 @@ const Wildlife=(()=>{
           ball(dark,i*w*.79,body+w*.57,j*7,3,w*.72,1.7,-i*.54,1,.16*j);
         if(k==='deer')for(let j=-2;j<=2;j++)ball(ivory,i*10,body+6+2*(j%2),j*6,1.8);
         for(const pair of sides){
-          const hind=pair<0,[reach,step]=IslandCast.paw(r,i,pair);
+          const hind=pair<0,[reach,step]=stepFor(i,pair);
           const x=i*w*.62,Z=pair*l*.56;
           const thick=heavy?w*.37:hoof?3.4:w*.31;
           const footH=thick*.75+step*.78+tuck;
@@ -106,6 +119,27 @@ const Wildlife=(()=>{
           const a=j*.51,radius=6-j*.21,next=[radius*sin(a)+wag*2,body+12-radius*cos(a),-l-j*.35];
           rod('#dd7f74',prev,next,1.6);prev=next;
         }
+      }else if(lock&&is('horse donkey cat dog fox wolf squirrel mouse monkey tiger cow')){
+        const down=hoof||k==='mouse',sweep=(k==='dog'?17:11)*wag;
+        const flick=sin(clock*2.5-.82)*4,base=[0,body+5,-l*.78];
+        const end=[sweep+flick,body+(down?-height*.8:tail&&k!=='squirrel'?-9:29)+flap*3,-l-(down?7:13)];
+        const mid=[sweep*.52,body+(down?-8:k==='squirrel'?35:12),-l-23];
+        if(k==='tiger'){
+          let last=base;
+          for(let j=1;j<=12;j++){
+            const f=j/12,q=1-f,next=base.map((a,n)=>q*q*a+2*q*f*mid[n]+f*f*end[n]);
+            rod(j%2?ink:col,last,next,3.3-f);last=next;
+          }
+        }else{
+          const strands=tail||equine?11:k==='dog'?6:2;
+          for(let j=0;j<strands;j++){
+            const a=j*2.4,dx=sin(a)*(tail?6:equine?3:1),dz=cos(a)*(tail?6:2);
+            lock(equine?ink:k==='mouse'?rose:col,base,[dx,body+7,-l-8],
+              [mid[0]+dx,mid[1],mid[2]+dz],[end[0]+dx,end[1]+dz,end[2]+dz],tail?7:equine?3.7:k==='mouse'?1.7:3.65);
+          }
+          if(k==='cow')ball(ink,...end,3,6,3);
+          if(tail&&k!=='squirrel')ball(ivory,...end,5,6,5);
+        }
       }else if(k!=='hedgehog'){
         let prev=[0,body+5,-l*.79];
         for(let j=1;j<=9;j++){
@@ -123,7 +157,11 @@ const Wildlife=(()=>{
       }
       rod(col,[0,body,l*.52],[0,h,z],R*.81);
       if(equine){
-        for(let j=0;j<7;j++)ball(ink,0,body+7+rise*j/7,l*.35+11*j/7,5,7,6);
+        for(let j=0;j<7;j++){
+          const a=body+7+rise*j/7,b=l*.35+11*j/7;
+          if(lock)lock(j%2?ink:brown,[0,a,b],[0,a+6,b-3],[5,a+7,b-7],[9+wag*2,a-5,b-8-v*5],4.5);
+          else ball(ink,0,a,b,5,7,6);
+        }
         ball(ink,0,h+9,z+1,4,6,10,.27,1,.76);
         ball(ivory,0,h+6,z+8,2.3,5,2,0,1,-.53);
       }
@@ -164,6 +202,17 @@ const Wildlife=(()=>{
         if(cat&&!coat)for(let j=0;j<3;j++)ball(dark,i*(j*3+1),h+R*.72,z+R*.5,1.1,4.5,2,i*.2,1,-.73);
       }
       const eyeZ=z+R*(k==='panda'?.824:.714);
+      if(lock&&is('dog fox wolf tiger cat bear')){
+        for(const i of sides){
+          const a=i*R*.55;
+          ball(k==='dog'||k==='wolf'?ivory:dark,a,h+R*.49,z+R*.609,R*.215,1.04,1.96,i*.19,1,0);
+          if(k!=='bear'){
+            for(let j=0;j<5;j++)lock(j<4?col:'#d1a981',
+              [i*R*.74,h+3-j*1.65,z+R*.45],[i*R,h-j,z+R*.48],
+              [i*R*1.06,h-3-j,z+R*.34],[i*R*(1.05+.04*sin(j)),h-6-j*1.4,z+R*.16],2.3);
+          }
+        }
+      }
       eyes(R*.52,h+R*.22,eyeZ,k==='panda'?3.6:R*.19,cat?'#68a85e':k==='wolf'?gold:brown);
       if(k==='elephant'){
         let prev=[0,h,z+13];
@@ -176,6 +225,12 @@ const Wildlife=(()=>{
       const tip=z+R*.8+snout,low=h-R*(equine?.66:.27);
       rod(hoof?col:muzzle,[0,h,z+R*.48],[0,low,tip-1],R*.48);
       ball(muzzle,0,low,tip,R*.52,R*.35,4.5);
+      if(lock&&is('dog wolf fox cat tiger')){
+        for(const i of sides){
+          ball(ivory,i*R*.22,low,tip+1,R*.31,R*.285,3.6);
+          for(let j=0;j<3;j++)ball(brown,i*(3.3+.91*j),low+.6-j*.87,tip+4.45,.36);
+        }
+      }
       if(k==='dog'){
         ball(ink,0,low-3,tip+2,5.4,2.5,2.7);
         ball('#da7b79',0,low-5,tip+3,3.1,3.9,2);
@@ -185,8 +240,11 @@ const Wildlife=(()=>{
       }else{
         ball(cat||is('rabbit mouse')?rose:ink,0,low+R*.22,tip+3.5,R*.24,R*.17,2);
         if(k==='goat')cone(ivory,0,low-7,tip-1,4,8,3,0,-1,.2);
-        if(cat||is('rabbit mouse'))for(const i of sides)for(const j of sides)
-          rod(brown,[i*4,low,tip+3],[i*19,low+j*2,tip+1],.42);
+        if(cat||is('rabbit mouse'))for(const i of sides)for(const j of sides){
+          if(lock)lock('#e7ceb0',[i*4,low,tip+3],[i*9,low+j*2,tip+5],
+            [i*15,low+j*3,tip+5],[i*21,low+j*3-2,tip+1],.34);
+          else rod(brown,[i*4,low,tip+3],[i*19,low+j*2,tip+1],.42);
+        }
       }
       return;
     }
@@ -212,7 +270,12 @@ const Wildlife=(()=>{
           const feather=k==='parrot'?(j<3?'#2257aa':j<5?'#428046':col):
             duck&&j===3?'#315893':k==='eagle'&&j<4?ink:plumage;
           const reach=air?42+.9*j-abs(flap)*8:18;
-          rod(feather,[i*10,y+7,7-j*2],[i*reach,y+(air?flap*31:flap*3)+j-4,-28+j*5],4.7,3.9);
+          if(lock&&air){
+            const bend=cos(clock*(k==='eagle'?4.6:8)+.45*sin(r.phase));
+            const elbow=[i*25,y+9+flap*14,1-j];
+            rod(feather,[i*9,y+6,-j],elbow,4.6);
+            rod(feather,elbow,[i*reach,y+flap*29-bend*(6-j*.56)+j-4,-28+j*5],4.1,3.4);
+          }else rod(feather,[i*10,y+7,7-j*2],[i*reach,y+(air?flap*31:flap*3)+j-4,-28+j*5],4.7,3.9);
         }
         ball(plumage,i*14,y+2,0,6,10,18,i*flap*.27,1,.28);
         for(let j=0;j<3;j++)rod(k==='rooster'?'#12534a':plumage,[0,y,-12],
@@ -272,7 +335,12 @@ const Wildlife=(()=>{
       const lateral=fish||shark,dx=lateral?11*swim:0,dy=lateral?0:10*swim;
       ball(col,0,y,5,w,h,32);
       ball(fish?'#ffcf61':ivory,0,y-h*.43,10,w*.88,h*.65,26);
-      rod(col,[0,y,0],[dx,y+dy,-37],w*.63);
+      if(lock){
+        const bend=sin(clock*3.1+1.5*sin(r.phase)+.72)*5;
+        const joint=[lateral?bend:0,y+(lateral?0:bend),-21];
+        rod(col,[0,y,0],joint,w*.75);
+        rod(col,joint,[dx,y+dy,-37],w*.45);
+      }else rod(col,[0,y,0],[dx,y+dy,-37],w*.63);
       if(!seal)rod(col,[0,y+h*.6,-1],[0,y+h+(whale?5:14),-13],6,0);
       if(whale){
         ball(col,0,y+3,16,21,19,23);

@@ -158,6 +158,14 @@ aside{display:flex;flex-direction:column;gap:17px}
 
 /* Movement, including the directional walk cycle and touch stick. */
 :root{--realms:url("realms.webp");--relics:url("relics.webp")}
+#explorers{position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:5;display:flex;border-radius:22px;padding:2px;background:#164d49ed;border:2px solid #fff9e8;box-shadow:0 2px 5px #33452940}
+#explorers button{font:inherit;font-size:13px;font-weight:800;background:transparent;color:white;border:0;border-radius:20px;min-height:32px;padding:4px 11px;white-space:nowrap;touch-action:manipulation}
+#explorers [aria-pressed=true]{background:#ffdb79;color:#553509}
+.stageBox:has(#hero.animal) #explorers,.stageBox:has(#raceClock:not([hidden])) #explorers{display:none}
+@media(max-width:480px){
+  #explorers{top:7px;left:54%}
+  #explorers button{font-size:12px;padding:4px 8px}
+}
 .stageBox{position:relative;display:flex;flex-direction:column;flex:auto}
 #map{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 #pace{position:absolute;z-index:5;top:10px;left:10px;min-height:36px;padding:6px 13px;border-radius:22px;background:#fff9e8f5;color:#286152;font-size:13px;font-weight:850;box-shadow:0 2px 4px #31432d40;border:2px solid #fff;gap:6px}

@@ -35,6 +35,11 @@ def check(page,url):
     send('Start',pt(.44,.5),pt(.56,.5,2))
     send('Move',pt(.19,.5),pt(.81,.5,2))
     send('End')
+    page.wait_for_function("""()=>{
+      const c=document.querySelector('#world3d');
+      return World3D.active && c.width>=c.clientWidth*3.2 &&
+        c.getContext('webgl2').getError()===0;
+    }""")
     assert zoom()==250 and abs(angle()+1.52*ratio)<.04
     send('Start',pt(.12,.5),pt(.88,.5,2))
     send('Move',pt(.44,.5),pt(.56,.5,2))

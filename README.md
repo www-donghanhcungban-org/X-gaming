@@ -2,9 +2,13 @@
 
 [Chơi trên GitHub Pages](https://www-donghanhcungban-org.github.io/X-gaming/) · [Tải phiên bản gọn ngoại tuyến](https://github.com/www-donghanhcungban-org/X-gaming/raw/refs/heads/main/Dao-Tu-Vung.html)
 
+## Chọn nhân vật
+
+Bấm **Bé gái** hoặc **Bé trai** ở phía trên bản đồ. Có thể đổi nhân vật khi chơi ở cả 2D và 3D mà vẫn giữ vị trí và tiến trình. Trình duyệt ghi nhớ lựa chọn. Các màn hóa thân thành động vật vẫn dùng vai của câu chuyện.
+
 ## Chọn 2D hoặc 3D
 
-Cả hai chế độ dùng chung 48 mẫu động vật với tỷ lệ, bộ lông và chuyển động theo loài. Bản 2D vẽ bằng Canvas, bản 3D dùng WebGL 2. Độ phân giải 3D điều chỉnh theo màn hình, tối đa 3.200 pixel trên cạnh dài và 4,5 triệu pixel mỗi khung hình. Tranh nền 2D được làm nét khi hiển thị.
+Cả hai chế độ dùng chung 48 mẫu động vật với tỷ lệ, bộ lông và chuyển động theo loài. Bản 2D vẽ bằng Canvas, bản 3D dùng WebGL 2. Độ phân giải 3D điều chỉnh theo màn hình, tối đa 3.840 pixel trên cạnh dài và 6 triệu pixel mỗi khung hình. Khi phóng to trên 170%, game tăng độ phân giải trong giới hạn này. Tóc đuôi ngựa đung đưa theo bước chạy và hướng rẽ. Bờm, lông, cánh và đuôi của động vật chuyển động theo từng loài. Tranh nền 2D được làm nét khi hiển thị.
 
 [Chơi bản 3D](https://www-donghanhcungban-org.github.io/X-gaming/?view=3d) · [Chơi bản 2D](https://www-donghanhcungban-org.github.io/X-gaming/?view=2d)
 
