@@ -38,7 +38,13 @@ const World3D=(()=>{
       float halfWidth=0.;
       if(markings.x>=100.){
         // A strand stores three control offsets instead of a rigid basis.
-        float u=position.y, v=1.-u;
+        float u=position.y;
+        // Vary the length of each strand at the free end only. The other
+        // spans retain identical end points on both sides of each join.
+        if(style==8&&(markings.x<300.||markings.x>=500.)){
+          u*=.86+.14*normal.z;
+        }
+        float v=1.-u;
         vec3 curve=3.*v*v*u*axisX+3.*v*u*u*axisY+u*u*u*axisZ;
         vec3 tangent=normalize(v*v*axisX+2.*v*u*(axisY-axisX)+u*u*(axisZ-axisY));
         vec3 crossAxis=normalize(cross(tangent,vec3(.03,.04,1.)));
@@ -64,7 +70,13 @@ const World3D=(()=>{
           if(span==3.)taper=.6+.4*smoothstep(0.,.73,u);
           if(span==4.)taper=1.-.21*smoothstep(.08,1.,u);
           if(span==5.)taper=.79*pow(max(.00001,1.-u*u),1.6);
+          // Recess the opaque guide well below the fibre layer. Let the
+          // separate strands carry the silhouette and the ends entirely.
+          float core=span==2.?1.-smoothstep(.28,.85,u):
+            span==5.?1.-smoothstep(.22,.85,u):1.;
           radius=width*taper;
+          if(markings.y>=3.&&style!=8)
+            radius*=.54*core;
           if(style==8){
             // Each strip follows its parent curve, with a distinct winding,
             // separation and wind phase. Use continuous coordinates across
@@ -73,14 +85,18 @@ const World3D=(()=>{
             float seed=normal.x+color.r*31.;
             float loose=normal.y;
             float freeEnd=span==2.?u:smoothstep(0.,3.,path);
-            float flutter=sin(time*(1.91+loose)+seed-4.*path);
-            float angle=seed+.25*sin(path*4.+seed)+.21*path+freeEnd*flutter*.29;
+            float flutter=sin(time*(1.7+loose)+seed-3.1*path);
+            float angle=seed+.25*sin(path*3.2+seed)+.18*path+freeEnd*flutter*.23;
             lockNormal=crossAxis*cos(angle)+cross(crossAxis,tangent)*sin(angle);
-            float drift=(.08+.39*freeEnd)*loose;
-            if(span==2.)drift*=smoothstep(0.,.35,u);
-            radius+=width*(drift+.08*sin(seed*3.+path*6.)+.072*flutter*freeEnd);
-            halfWidth=width*(.045+.026*normal.z)*(1.-.56*freeEnd*freeEnd);
-            local=vec3(position.x,freeEnd,normal.z);
+            float wave=.091*sin(path*5.+2.*seed)+.062*flutter*freeEnd;
+            float spread=span==2.?smoothstep(0.,.44,path):smoothstep(0.,1.2,path);
+            float lengthFactor=span==2.?1.-.67*u*u:span==5.?1.-.44*u*u:1.;
+            float range=1.;
+            if(span==2.)range=.45+.55*smoothstep(0.,.31,u);
+            if(span==3.)range=.53+.47*smoothstep(0.,.73,u);
+            radius=width*range*(lengthFactor*(.39+.76*loose+.24*pow(loose,12.))+spread*wave);
+            halfWidth=width*(.061-.031*loose+.009*normal.z)*(1.-.58*freeEnd*freeEnd);
+            local=vec3(position.x,span==2.||span==5.?position.y:0.,normal.z);
           }
         }
         world=center+curve+radius*lockNormal;
@@ -108,7 +124,7 @@ const World3D=(()=>{
       vec3 view=forward*lift+vec3(0.,orbit.z,0.);
       if(style==8){
         vec3 lateral=cross(view,fiber);
-        world+=position.x*max(.43/orbit.w,halfWidth)*lateral/max(.08,length(lateral));
+        world+=position.x*max(.33/orbit.w,halfWidth)*lateral/max(.08,length(lateral));
       }
       vec3 delta=world-vec3(pivot.x,0.,pivot.y);
       vec2 screen=pivot.zw+orbit.w*vec2(dot(delta,right),dot(delta,forward)*orbit.z-world.y*lift);
@@ -308,14 +324,16 @@ const World3D=(()=>{
         result=vec4(fur*(1.-.28*rim),1.);return;
       }
       if(style==8){
-        float edge=1.-smoothstep(.07,1.,abs(localPoint.x));
+        float edge=1.-smoothstep(.17,1.,abs(localPoint.x));
         float glint=dot(normalize(fiber),normalize(light+view));
-        float spec=exp(-19.*(glint-.08)*(glint-.08));
-        float exposure=smoothstep(-.8,.94,d);
-        vec3 tint=mix(albedo*.91,vec3(.66,.39,.21),.44*localPoint.z);
-        tint+=vec3(.43,.28,.16)*(spec*.77+.35*rim)*exposure;
-        float endFade=1.-smoothstep(.72+.13*localPoint.z,1.,localPoint.y);
-        float opacity=edge*(.55-.13*localPoint.y)*endFade;
+        float spec=exp(-14.*(glint-.09)*(glint-.09));
+        float exposure=smoothstep(-.92,.84,d);
+        float variation=localPoint.z;
+        vec3 tint=albedo*(.69+.41*variation+.31*exposure);
+        tint+=vec3(.31,.211,.155)*spec*(.23+.77*exposure)*(.57+.43*variation);
+        tint+=vec3(.34,.21,.119)*pow(max(0.,dot(n,normalize(vec3(-.83,.49,-.16)))),4.)*(.23+.77*variation);
+        float endFade=1.-smoothstep(.75,1.,localPoint.y);
+        float opacity=edge*(.79-.18*localPoint.y)*endFade;
         result=vec4(tint*opacity,opacity);return;
       }
       if(maskInfo.x>=200.||maskInfo.x==16.){
@@ -402,11 +420,11 @@ const World3D=(()=>{
     }else if(kind==='wisps'){
       // Interleave the strands around a lock. Draw only the first few
       // strips at normal map scale and all of them for close-ups.
-      for(let j=0;j<16;j++){
+      for(let j=0;j<48;j++){
         const seed=j*2.399963;
         for(let k=0;k<=18;k++){
           const base=v.length/6;
-          for(const sign of sides)v.push(sign,k/18,0,seed,.5+.5*sin(seed*3.1),.5+.5*cos(seed*.57));
+          for(const sign of sides)v.push(sign,k/18,0,seed,Math.sqrt((j*.754877666+.17)%1),(j*.569840296+.31)%1);
           if(k)idx.push(base-2,base-1,base,base,base-1,base+1);
         }
       }
@@ -588,7 +606,7 @@ const World3D=(()=>{
           // Premultiplied edges, depth-tested against the solid hairstyle.
           gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
           gl.disable(gl.CULL_FACE);gl.depthMask(false);
-          const count=cam?.orbit[3]>1.6?g.indices:g.indices/4;
+          const count=cam?.orbit[3]>1.6?g.indices:g.indices/2;
           gl.drawElementsInstanced(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0,g.size/17);
           gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);
           g.size=0;continue;
@@ -653,7 +671,9 @@ const World3D=(()=>{
     m[i++]=span*100+radius*scale;
     m[i++]=foreground+(span>1?headTurn:0);
     g.size=i;
-    if(span>1&&foreground&&radius>1.3){
+    if(span>1&&foreground&&radius>1.15){
+      // The integer part identifies a recessed guide, the fraction is yaw.
+      m[i-1]+=1;
       const strands=batch.wisps;
       strands.data.set(m.subarray(i-17,i),strands.size);
       strands.size+=17;
@@ -768,7 +788,7 @@ const World3D=(()=>{
       state.x+=state.dx*step;state.y+=state.dy*step;
     }
     if(!king&&!boy){
-      const tie=[x-5,y+18,z-11];
+      const tie=[x-6,y+17,z-10];
       ball('#364983',...tie,5.4);
       // The root responds first. The free end follows with a damped delay.
       state.tip??=0;state.velocity??=0;
@@ -780,14 +800,14 @@ const World3D=(()=>{
         const width=j<11?3.84+.33*sin(j*2.4):j<20?1.53:.22;
         const curl=sin(j*1.7)+.18*sin(t*1.6+j*.4);
         const A=[x-20+u*8*spread+state.x*.18+curl*1.4,y+12+w*6,z-18+w*8-3*v];
-        const B=[x-19.5+u*6.6+lag*.48+2.95*curl,y-7+drop*.5+w*4,z-19+w*9-v*9];
+        const B=[x-19+u*6.2+lag*.48+2.58*curl,y-7+drop*.5+w*4,z-19+w*9-v*9];
         const T=[-.8+u*1.5+1.85*curl,-7.4,w-3*v],U=[-3+u*1.8+curl*2.2,-6.7,w*3-v*2];
         const along=(point,vec,k)=>point.map((n,i)=>n+vec[i]*k);
         const col=tones[j%5];
-        lock(col,tie,[x-10+u*7+curl*3,y+35+w*7+curl*2,z-12+w*7],along(A,T,-1),A,width,3);
+        lock(col,tie,[x-13+u*7+curl*3,y+36+w*6+curl*2,z-12+w*7],along(A,T,-1),A,width,3);
         lock(col,A,along(A,T,1),along(B,U,-1),B,width,4);
-        lock(col,B,along(B,U,1),[x-26+u*7+lag+curl*4.8,y-27+drop+3*curl,z-17+w*9-v*14],
-          [x-17+u*8+lag+5*curl,y-26+drop+4*sin(j*1.3),z-17+w*9-15*v],width,5);
+        lock(col,B,along(B,U,1),[x-26+u*6.5+lag+curl*3.4,y-30+drop+3*curl,z-17+w*9-v*14],
+          [x-13+u*7+lag+5*curl,y-23+drop+5*sin(j*1.3),z-17+w*9-15*v],width,5);
       }
     }
     const wind=state.x*.21+.48*sin(2.2*t),bob=state.y*.18;
@@ -800,6 +820,20 @@ const World3D=(()=>{
       lock(tones[j%5],at(A),at(B),at([C[0]+dx*.4,C[1]+dy*.4,C[2]+dz*.33]),
         at([D[0]+dx,D[1]+dy,D[2]+dz]),radius);
     };
+    if(!king){
+      // Comb the crown into the side and back layers. Bury the roots
+      // in the part so there is no hard boundary at the temples.
+      for(let j=0;j<25;j++){
+        const a=PI*(.35+1.3*j/24),u=sin(a),w=cos(a);
+        const lift=1.1*sin(j*2.4),part=boy?-4:2;
+        tuft(j,[part,20,2],[part+u*12,28.5+lift,w*14],
+          [u*23,19+lift,w*22-3],[u*19,6+sin(j)*3,w*20-3],2.53+.29*sin(a*8));
+        if(j%2===0){
+          tuft(j,[u*14,12,w*13-4],[u*21,12,w*21-5],
+            [u*20,-3,w*21-4],[u*13,-10+sin(j)*2,w*14-4],2.08);
+        }
+      }
+    }
     if(boy){
       // Sweep the quiff from a low side part into loose upturned ends.
       for(let j=0;j<12;j++){
@@ -807,7 +841,7 @@ const World3D=(()=>{
         tuft(j,[-7+u*4,18,8-u*8],[-7+sin(j)*2,33+u*3+2*sin(j*.91),19-u*13],
           [14+6*u,20+7*u+sin(j)*2,18-u*14],[15+5*u+sin(j*.9)*2,29-6*u+sin(j)*2.6,10-u*13],3.77);
         tuft(j,[-6,18,7-u*6],[-13,24-u*6,16-u*6],[-22,14+4*u,11-u*9],
-          [-21-u*3,19+4*cos(u*4)+sin(j*1.54)*2,4-u*11],3.45);
+          [-24-u*2,20+5*cos(u*4)+sin(j*1.54)*3,4-u*11],3.45);
       }
       for(let j=0;j<6;j++){
         tuft(j,[-5,21,11],[1+j*.66,31,18],[10+j*.65,17,21-j*.35],
@@ -830,17 +864,21 @@ const World3D=(()=>{
       // Break up the crest with overlapping curls of different lengths.
       for(let j=0;j<8;j++){
         const f=j/7;
-        tuft(j,[-7,19,10],[-13-f*8,32,17-f*5],[-9,36+f*3,10-f*5],
+        tuft(j,[-7,18,9],[-12-f*8,35,16-f*5],[-9,40+f*3,6-f*5],
           [1-f*6,32+sin(1.8*j)*2,8-j],2.65-f*2.33);
-        tuft(j,[-7,20,12],[-4,38,21],[11+f*5,33+3*sin(j),11],
-          [15+f*3,28+3*cos(j),5],2.55-f*2.29);
+        tuft(j,[-7,19,10],[-4,35,21],[11+f*5,34+4*sin(j),9],
+          [15+f*3,27+4*cos(j),5],2.55-f*2.29);
         tuft(j,[-6,18,10],[-15,23,17],[-23,10+j,13-j],[-20-f*4,8+j*1.3,7],1.92-f*1.68);
+      }
+      for(let j=0;j<7;j++){
+        tuft(j,[-7,17,6],[-19,27,13-j],[-22,12+sin(j)*3,10-j],[-25+sin(j),20+sin(j)*4,3-j],1.95);
+        tuft(j,[2,19,6],[13,27,17-j],[20,14+j,12-j],[23,24+sin(j)*4,5-j],1.87);
       }
       tuft(1,[5,19,8],[12,22,16],[20,13,9],[23,21,5],4.05);
       for(const i of sides){
         for(let j=0;j<8;j++){
           const u=j/7;
-          tuft(j,[i*10,18,-4],[i*19,16,2-j],[i*22,10,5-j*2],[i*17,1+u*5,10-j*3],4.1);
+          tuft(j,[i*10,18,-4],[i*19,16,2-j],[i*22,10,5-j*2],[i*17,2+u*5+sin(j*2),10-j*3],3.48);
           tuft(j,[i*7,18,-3],[i*16,16,-16],[i*(16-10*u),5,-16-5*u],[i*(16-15*u),-6+sin(j*2),-9-8*u],4.3);
         }
         link('#f7991c',[sway+i*8,neck-4,lean+2],[sway,chest+4,lean+10],2.75);
@@ -853,15 +891,18 @@ const World3D=(()=>{
     for(const i of sides){
       for(let j=0;j<10;j++){
         const u=j/9;
-        tuft(j,[2+i*1.1,20.5,8-u*10],[2+i*(5+u*6),28+2*u+1.25*sin(j*.9),15-u*9],
+        tuft(j,[2+i*1.1,19,7-u*10],[2+i*(6+u*6),28+2*u+2*sin(j*.9),15-u*9],
           [i*(19+sin(j)),12+u*9+1.5*sin(j),16-u*9],[i*18,4+u*8,4-u*14],3.35);
+      }
+      for(let j=0;j<5;j++){
+        tuft(j,[1,18,9-j],[i*(4+j),26+j*.6,16-j*.6],[i*13,23-j,17-j],[i*18,9+j,10-j],2.18);
       }
       tuft(2,[2,19,10],[i*8,28,17],[i*14,12,18],[i*19,10,8],2.35);
       for(let j=0;j<4;j++){
         tuft(j,[2,18.7,11],[i*(6+j),29-j*.56,18],[i*14,15-j*1.4,19],[i*19,9-j,9-j],.19+j*.075);
       }
       for(let j=0;j<6;j++){
-        tuft(j,[1.7,19,10],[i*(6+j*.6),30,14],[i*16,13-j*.6,20],
+        tuft(j,[1.7,17,9],[i*(6+j*.6),29,15],[i*16,13-j*.6,20],
           [i*(18+j*.3),5+j,10-j*.6],1.26-.21*j);
       }
       tuft(4,[1,20,11],[i*7,29,18],[i*15,12,20],[i*18,10,9],.46);
