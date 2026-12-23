@@ -3074,6 +3074,7 @@ const World3D=(()=>{
       fiber=vec3(0.);
       if(markings.x==30.||markings.x==32.)local=normal;
       vec3 lockNormal=vec3(0.);
+      float halfWidth=0.;
       if(markings.x>=100.){
         // A strand stores three control offsets instead of a rigid basis.
         float u=position.y, v=1.-u;
@@ -3086,6 +3087,10 @@ const World3D=(()=>{
           // Face the cross sections along the same bend plane even when
           // the player turns. Adjacent ponytail spans share their radii.
           fiber=tangent;
+          // Keep the section frame attached to the head during a turn.
+          float yaw=fract(markings.y)*6.2831853;
+          vec3 guide=vec3(sin(yaw),.08,cos(yaw));
+          crossAxis=normalize(cross(tangent,guide));
           vec3 plane=cross(axisX,axisZ);
           if(markings.x<300.&&dot(plane,plane)>.00001){
             vec3 across=cross(tangent,normalize(plane));
@@ -3099,6 +3104,23 @@ const World3D=(()=>{
           if(span==4.)taper=1.-.21*smoothstep(.08,1.,u);
           if(span==5.)taper=.79*pow(max(.00001,1.-u*u),1.6);
           radius=width*taper;
+          if(style==8){
+            // Each strip follows its parent curve, with a distinct winding,
+            // separation and wind phase. Use continuous coordinates across
+            // all three ponytail segments so the fibres meet at the joints.
+            float path=u+max(0.,span-3.);
+            float seed=normal.x+color.r*31.;
+            float loose=normal.y;
+            float freeEnd=span==2.?u:smoothstep(0.,3.,path);
+            float flutter=sin(time*(1.91+loose)+seed-4.*path);
+            float angle=seed+.25*sin(path*4.+seed)+.21*path+freeEnd*flutter*.29;
+            lockNormal=crossAxis*cos(angle)+cross(crossAxis,tangent)*sin(angle);
+            float drift=(.08+.39*freeEnd)*loose;
+            if(span==2.)drift*=smoothstep(0.,.35,u);
+            radius+=width*(drift+.08*sin(seed*3.+path*6.)+.072*flutter*freeEnd);
+            halfWidth=width*(.045+.026*normal.z)*(1.-.56*freeEnd*freeEnd);
+            local=vec3(position.x,freeEnd,normal.z);
+          }
         }
         world=center+curve+radius*lockNormal;
       }
@@ -3123,6 +3145,10 @@ const World3D=(()=>{
       vec3 forward=vec3(-orbit.y,0.,orbit.x);
       float lift=sqrt(1.-orbit.z*orbit.z);
       vec3 view=forward*lift+vec3(0.,orbit.z,0.);
+      if(style==8){
+        vec3 lateral=cross(view,fiber);
+        world+=position.x*max(.43/orbit.w,halfWidth)*lateral/max(.08,length(lateral));
+      }
       vec3 delta=world-vec3(pivot.x,0.,pivot.y);
       vec2 screen=pivot.zw+orbit.w*vec2(dot(delta,right),dot(delta,forward)*orbit.z-world.y*lift);
       gl_Position=vec4((screen/extent*2.-1.)*vec2(1,-1),-dot(view,delta)/8192.,1.);
@@ -3320,22 +3346,35 @@ const World3D=(()=>{
         fur*=mix(vec3(.82,.81,.87),vec3(1.),occlusion(world));
         result=vec4(fur*(1.-.28*rim),1.);return;
       }
+      if(style==8){
+        float edge=1.-smoothstep(.07,1.,abs(localPoint.x));
+        float glint=dot(normalize(fiber),normalize(light+view));
+        float spec=exp(-19.*(glint-.08)*(glint-.08));
+        float exposure=smoothstep(-.8,.94,d);
+        vec3 tint=mix(albedo*.91,vec3(.66,.39,.21),.44*localPoint.z);
+        tint+=vec3(.43,.28,.16)*(spec*.77+.35*rim)*exposure;
+        float endFade=1.-smoothstep(.72+.13*localPoint.z,1.,localPoint.y);
+        float opacity=edge*(.55-.13*localPoint.y)*endFade;
+        result=vec4(tint*opacity,opacity);return;
+      }
       if(maskInfo.x>=200.||maskInfo.x==16.){
         // Gloss follows the fibre direction instead of a circular spot
         // on each lock. Filter the fine strands as the camera pulls back.
         vec3 strand=maskInfo.x==16.?normalize(vec3(-n.y,n.x,.24)):normalize(fiber);
         float a=atan(localPoint.z,localPoint.x);
         float u=localPoint.y+max(0.,floor(maskInfo.x/100.)-3.);
-        float arc=a*12.+.51*sin(5.*u+2.*a)+.23*sin(a*6.-u*3.);
+        float arc=a*8.+.83*sin(5.*u+2.*a)+.28*sin(a*6.-u*3.);
         float grain=noise2(vec2(arc,u*1.9));
         float fine=noise2(vec2(arc*4.+grain,u*3.));
-        float detail=1.-smoothstep(.5,2.,fwidth(arc));
+        float detail=1.-smoothstep(.45,1.7,fwidth(arc));
         float gloss=dot(strand,normalize(light+view));
-        float sheen=exp(-13.*(gloss-.1)*(gloss-.1));
-        vec3 pigment=albedo*(.83+.39*grain+detail*.42*(fine-.5));
+        float sheen=exp(-10.*(gloss-.11)*(gloss-.11));
+        vec3 pigment=albedo*(.78+.55*grain+detail*.52*(fine-.5));
         vec3 hair=pigment*(.63+.54*smoothstep(-.65,1.,d));
-        hair+=vec3(.27,.178,.131)*(.16+.84*grain)*sheen*smoothstep(-.65,.96,d);
-        hair+=vec3(.42,.21,.099)*rim*smoothstep(-.5,.8,d);
+        hair+=vec3(.35,.234,.164)*(.12+.65*grain+.23*fine)*sheen*smoothstep(-.77,.95,d);
+        hair+=vec3(.55,.31,.145)*rim*smoothstep(-.48,.72,d);
+        float backlight=max(0.,dot(n,normalize(vec3(-.85,.55,-.18))));
+        hair+=vec3(.47,.26,.105)*pow(backlight,3.)*(.13+.87*grain)*(.23+rim);
         result=vec4(hair,1.);return;
       }
       if(style==5||maskInfo.x==15.){
@@ -3398,6 +3437,17 @@ const World3D=(()=>{
         const flow=.67*y+.74*z;
         v.push(x*(1+length*(.67+flow)),y+length*(y*(.67+flow)-.67),z+length*(z*(.67+flow)-.74),x,y,z);
         idx.push(start,start+1,start+2,start+2,start+1,start);
+      }
+    }else if(kind==='wisps'){
+      // Interleave the strands around a lock. Draw only the first few
+      // strips at normal map scale and all of them for close-ups.
+      for(let j=0;j<16;j++){
+        const seed=j*2.399963;
+        for(let k=0;k<=18;k++){
+          const base=v.length/6;
+          for(const sign of sides)v.push(sign,k/18,0,seed,.5+.5*sin(seed*3.1),.5+.5*cos(seed*.57));
+          if(k)idx.push(base-2,base-1,base,base,base-1,base+1);
+        }
       }
     }else if(kind==='lock'){
       const steps=22,ring=12;
@@ -3506,7 +3556,7 @@ const World3D=(()=>{
     let uploaded=false;
     const groups={};
     const scenery={};
-    const kinds=['box','cone','ball','detail','post','ink','face','fur','accent','lock','fabric','plume'];
+    const kinds=['box','cone','ball','detail','post','ink','face','fur','accent','lock','fabric','plume','wisps'];
     for(const table of target===canvas?[groups,scenery]:[groups]){
       for(const kind of table===groups?kinds:['ground',...kinds.slice(0,5)]){
         const {v,idx}=geometry(table===scenery&&kind==='ball'?'leaf':kind);
@@ -3520,12 +3570,12 @@ const World3D=(()=>{
           gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,stride,offset);
         };
         attr(0,24,0);attr(1,24,12);
-        const data=new Float32Array(17*(kind==='plume'?512:kind==='lock'?512:kind==='fabric'?32:kind==='ground'?2:kind==='face'?4:kind==='ink'?384:4096));
+        const data=new Float32Array(17*(kind==='plume'||kind==='wisps'||kind==='lock'?512:kind==='fabric'?32:kind==='ground'?2:kind==='face'?4:kind==='ink'?384:4096));
         const instance=buffer(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
         for(let i=0;i<5;i++){attr(i+2,68,i*12);gl.vertexAttribDivisor(i+2,1);}
         gl.enableVertexAttribArray(7);
         gl.vertexAttribPointer(7,2,gl.FLOAT,false,68,60);gl.vertexAttribDivisor(7,1);
-        table[kind]={fixed:table===scenery,data,instance,vao,indices:idx.length,size:0,style:kind==='plume'?7:kind==='fabric'?6:kind==='lock'?5:kind==='face'?2:kind==='ink'?1:kind==='fur'||kind==='accent'?4:0};
+        table[kind]={fixed:table===scenery,data,instance,vao,indices:idx.length,size:0,style:kind==='wisps'?8:kind==='plume'?7:kind==='fabric'?6:kind==='lock'?5:kind==='face'?2:kind==='ink'?1:kind==='fur'||kind==='accent'?4:0};
       }
     }
     const passes=[...Object.values(scenery),...Object.values(groups)];
@@ -3553,7 +3603,7 @@ const World3D=(()=>{
         gl.bindBuffer(gl.ARRAY_BUFFER,g.instance);
         gl.uniform1i(lightScene,g.fixed);
         if(!g.fixed)gl.bufferSubData(gl.ARRAY_BUFFER,0,g.data,0,g.size);
-        gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
+        if(g.style!==8)gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(prog);
       if(!uploaded&&target===canvas&&(typeof explorerArt!=='undefined'&&explorerArt.naturalWidth)){
@@ -3573,6 +3623,15 @@ const World3D=(()=>{
         gl.bindVertexArray(g.vao);
         gl.uniform1i(uniforms.landscape,g.fixed);
         gl.uniform1i(uniforms.style,g.style);
+        if(g.style===8){
+          // Premultiplied edges, depth-tested against the solid hairstyle.
+          gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+          gl.disable(gl.CULL_FACE);gl.depthMask(false);
+          const count=cam?.orbit[3]>1.6?g.indices:g.indices/4;
+          gl.drawElementsInstanced(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0,g.size/17);
+          gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);
+          g.size=0;continue;
+        }
         gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
         if(g.style===1||g.style===2){
           gl.uniform1i(uniforms.style,3);
@@ -3585,10 +3644,11 @@ const World3D=(()=>{
     }
     return {groups,flush,rebuild};
   }
-  let foreground=0;
+  let foreground=0,headTurn=0;
   let batch,ox,oy,oz,scale,c,s,inking=false;
   function origin(x,y,z,size=1,yaw=0){
     ox=x;oy=y;oz=z;scale=size;c=cos(yaw);s=sin(yaw);
+    headTurn=yaw/TAU-Math.floor(yaw/TAU);
   }
   // Each instance uses an orthogonal basis. A limb's local Y axis runs
   // between the two joints; the inverse scale in the shader keeps normals correct.
@@ -3629,7 +3689,14 @@ const World3D=(()=>{
       m[i++]=scale*(c*(a-x)+s*(d-z));m[i++]=scale*(b-y);m[i++]=scale*(c*(d-z)-s*(a-x));
     }
     m.set(rgb(col),i);i+=3;
-    m[i++]=span*100+radius*scale;m[i++]=foreground;g.size=i;
+    m[i++]=span*100+radius*scale;
+    m[i++]=foreground+(span>1?headTurn:0);
+    g.size=i;
+    if(span>1&&foreground&&radius>1.3){
+      const strands=batch.wisps;
+      strands.data.set(m.subarray(i-17,i),strands.size);
+      strands.size+=17;
+    }
   }
   function explorer(r,t){
     const {phase:p,power:v,run,seed}=r,king=r.key==='king',boy=r.boy;
@@ -3749,42 +3816,64 @@ const World3D=(()=>{
       for(let j=0;j<30;j++){
         const a=j*2.4,u=sin(a),w=cos(a),spread=j<14?.79:1.;
         const lag=state.tip+sin(t*1.82+a*.21)*1.35,drop=state.y+1.6*sin(t*2.1+j*.12);
-        const width=j<11?4.26:j<20?1.39:.27;
-        const curl=sin(j*1.7);
-        const A=[x-20+u*8*spread+state.x*.18,y+12+w*6,z-18+w*8-3*v];
-        const B=[x-19+u*6.6+lag*.48+2*curl,y-7+drop*.5+w*4,z-19+w*9-v*9];
-        const T=[-2+u*2,-9,w-3*v],U=[-4+u*2+curl*2,-7,w*3-v*2];
+        const width=j<11?3.84+.33*sin(j*2.4):j<20?1.53:.22;
+        const curl=sin(j*1.7)+.18*sin(t*1.6+j*.4);
+        const A=[x-20+u*8*spread+state.x*.18+curl*1.4,y+12+w*6,z-18+w*8-3*v];
+        const B=[x-19.5+u*6.6+lag*.48+2.95*curl,y-7+drop*.5+w*4,z-19+w*9-v*9];
+        const T=[-.8+u*1.5+1.85*curl,-7.4,w-3*v],U=[-3+u*1.8+curl*2.2,-6.7,w*3-v*2];
         const along=(point,vec,k)=>point.map((n,i)=>n+vec[i]*k);
         const col=tones[j%5];
-        lock(col,tie,[x-8+u*7,y+36+w*7,z-12+w*7],along(A,T,-1),A,width,3);
+        lock(col,tie,[x-10+u*7+curl*3,y+35+w*7+curl*2,z-12+w*7],along(A,T,-1),A,width,3);
         lock(col,A,along(A,T,1),along(B,U,-1),B,width,4);
-        lock(col,B,along(B,U,1),[x-28+u*7+lag+curl*4,y-27+drop,z-17+w*9-v*14],
-          [x-17+u*8+lag+4*curl,y-26+drop+6*sin(j*1.3),z-17+w*9-15*v],width,5);
+        lock(col,B,along(B,U,1),[x-26+u*7+lag+curl*4.8,y-27+drop+3*curl,z-17+w*9-v*14],
+          [x-17+u*8+lag+5*curl,y-26+drop+4*sin(j*1.3),z-17+w*9-15*v],width,5);
       }
     }
-    const wind=state.x*.15+.3*sin(2.2*t),bob=state.y*.13;
+    const wind=state.x*.21+.48*sin(2.2*t),bob=state.y*.18;
+    // Looser tips lag behind turns and the vertical impulse of a stride.
     const tuft=(j,A,B,C,D,radius)=>{
       const at=([a,b,d])=>[x+a,y+b,z+d];
-      lock(tones[j%5],at(A),at(B),at(C),at([D[0]+wind,D[1]+bob,D[2]]),radius);
+      const phase=j*1.41+D[0]*.07;
+      const dx=wind+.47*sin(t*2.45+phase),dy=bob+.34*sin(t*2.88+phase);
+      const dz=-v*(1.4+.57*sin(p*2-phase));
+      lock(tones[j%5],at(A),at(B),at([C[0]+dx*.4,C[1]+dy*.4,C[2]+dz*.33]),
+        at([D[0]+dx,D[1]+dy,D[2]+dz]),radius);
     };
     if(boy){
       // Sweep the quiff from a low side part into loose upturned ends.
       for(let j=0;j<12;j++){
         const u=j/11;
-        tuft(j,[-7+u*4,18,8-u*8],[-6,35+u*3,19-u*13],
-          [14+6*u,19+7*u,18-u*14],[16+4*u,30-6*u+sin(j)*2.2,10-u*13],4.13);
+        tuft(j,[-7+u*4,18,8-u*8],[-7+sin(j)*2,33+u*3+2*sin(j*.91),19-u*13],
+          [14+6*u,20+7*u+sin(j)*2,18-u*14],[15+5*u+sin(j*.9)*2,29-6*u+sin(j)*2.6,10-u*13],3.77);
         tuft(j,[-6,18,7-u*6],[-13,24-u*6,16-u*6],[-22,14+4*u,11-u*9],
-          [-21-u*3,19+5*cos(u*4),4-u*11],3.85);
+          [-21-u*3,19+4*cos(u*4)+sin(j*1.54)*2,4-u*11],3.45);
       }
-      tuft(3,[-5,21,12],[2,31,18],[12,16,21],[2,14.3,19],4.45);
+      for(let j=0;j<6;j++){
+        tuft(j,[-5,21,11],[1+j*.66,31,18],[10+j*.65,17,21-j*.35],
+          [1+j*.72,14.2+sin(j),19-j*.4],2.48-j*.11);
+      }
       tuft(2,[-7,22,11],[-6,30,20],[9,20,22],[5,15,19],1.1);
-      tuft(2,[-6,20,10],[-15,25,18],[-18,31,12],[-10,35,9],4.75);
+      for(let j=0;j<4;j++){
+        tuft(j,[-6,20,10],[-15+j,25,18-j],[-18+j,31,12-j],[-10+j*1.5,33+sin(j)*2,9-j],3.3-j*.32);
+      }
       tuft(4,[-8,19,12],[-16,23,17],[-16,33,10],[-10,34,8],.45);
-      tuft(1,[-4,18,9],[-7,31,12],[-4,34,6],[5,34,1],4.9);
+      for(let j=0;j<6;j++){
+        tuft(j,[-6+j*.7,20,8],[-10+j*.8,33,12+j*.5],
+          [-3+j*1.4,32+1.5*sin(j),7+j],[4+1.4*j,30+sin(j*1.3)*2,6+j],2.65-j*.18);
+      }
       tuft(3,[-3,20,8],[1,34,13],[14,31,4],[18,29,1],.55);
       for(let j=0;j<5;j++){
         tuft(j,[-6,19,13],[-6+j*1.7,36,15],[13+j,24,16],[15+j,31-j,6],.27);
         tuft(j,[-8,19,12],[-20,20,17],[-18-j,15+j,10],[-23,20+j,6],.21);
+      }
+      // Break up the crest with overlapping curls of different lengths.
+      for(let j=0;j<8;j++){
+        const f=j/7;
+        tuft(j,[-7,19,10],[-13-f*8,32,17-f*5],[-9,36+f*3,10-f*5],
+          [1-f*6,32+sin(1.8*j)*2,8-j],2.65-f*2.33);
+        tuft(j,[-7,20,12],[-4,38,21],[11+f*5,33+3*sin(j),11],
+          [15+f*3,28+3*cos(j),5],2.55-f*2.29);
+        tuft(j,[-6,18,10],[-15,23,17],[-23,10+j,13-j],[-20-f*4,8+j*1.3,7],1.92-f*1.68);
       }
       tuft(1,[5,19,8],[12,22,16],[20,13,9],[23,21,5],4.05);
       for(const i of sides){
@@ -3803,22 +3892,26 @@ const World3D=(()=>{
     for(const i of sides){
       for(let j=0;j<10;j++){
         const u=j/9;
-        tuft(j,[2+i*1.1,20,8-u*10],[2+i*(5+u*6),27+2*u,15-u*9],
-          [i*19,12+u*9,16-u*9],[i*18,4+u*8,4-u*14],3.7);
+        tuft(j,[2+i*1.1,20.5,8-u*10],[2+i*(5+u*6),28+2*u+1.25*sin(j*.9),15-u*9],
+          [i*(19+sin(j)),12+u*9+1.5*sin(j),16-u*9],[i*18,4+u*8,4-u*14],3.35);
       }
       tuft(2,[2,19,10],[i*8,28,17],[i*14,12,18],[i*19,10,8],2.35);
       for(let j=0;j<4;j++){
         tuft(j,[2,18.7,11],[i*(6+j),29-j*.56,18],[i*14,15-j*1.4,19],[i*19,9-j,9-j],.19+j*.075);
       }
+      for(let j=0;j<6;j++){
+        tuft(j,[1.7,19,10],[i*(6+j*.6),30,14],[i*16,13-j*.6,20],
+          [i*(18+j*.3),5+j,10-j*.6],1.26-.21*j);
+      }
       tuft(4,[1,20,11],[i*7,29,18],[i*15,12,20],[i*18,10,9],.46);
       for(let j=0;j<3;j++){
-        const wave=wind*(.9+j*.25);
-        const a=[x+i*16.5+wave,y-6+j,z+12];
-        const w=1.11-j*.4;
+        const wave=wind*(.9+j*.25)+.46*sin(t*2.54+j*.8+i);
+        const a=[x+i*(16.5+.67*j)+wave,y-6+j,z+12-j*.51];
+        const w=.76-j*.29;
         lock(tones[j],[x+i*13,y+13,z+9],[x+i*(23+j),y+4,z+15],
           [a[0]-i*4,y-2+j,z+13],a,w,4);
         lock(tones[j],a,[a[0]+i*4,y-10+j,z+11],
-          [x+i*12+wave,y-14+j,z+10],[x+i*17+wave,y-20+j,z+9],w,5);
+          [x+i*12+wave*1.5,y-14+j,z+10],[x+i*(17+j*.72)+wave*1.7,y-20+j*1.91,z+9],w,5);
       }
     }
     for(let j=-8;j<=8;j++){
