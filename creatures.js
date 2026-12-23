@@ -190,8 +190,9 @@ const IslandCast=(()=>{
       if(front>-.42){
         const fx=9*side;
         c.save();c.translate(fx,0);c.scale(1-.23*abs(side),1);
-        const cheeks=gradient(-9,24,'#ec9367','#ffdab4','#ffe2bf','#ffb387');
-        curve('M-24 -5 C-24 -22 24 -22 24 -5 C27 12 20 22 0 24 C-20 22 -27 12 -24 -5Z',cheeks,1.3);
+        const cheeks=boy?gradient(-10,24,'#e99462','#ffd4a4','#ffdaac','#fca674'):
+          gradient(-10,24,'#f59b78','#ffe1bf','#ffe4c9','#ffb593');
+        curve('M-24 -5 C-24 -22 24 -22 24 -5 C28 13 18 23 0 23 C-18 23 -28 13 -24 -5Z',cheeks,1.3);
         c.restore();
         for(const i of sides){
           if(i*side>.59)continue;
@@ -200,38 +201,55 @@ const IslandCast=(()=>{
           dot(ex,6.5,2.8,3.6,'#f98c69');
         }
         for(const i of sides){
-          const b=a+i*.445;
+          const b=a+i*(boy?.456:.423);
           if(cos(b)<.04)continue;
-          const ex=sin(b)*24.4,ey=5+cos(b)*1.4;
-          c.save();c.translate(ex,ey);c.scale(.46+.54*cos(b),1);
-          const blush=c.createRadialGradient(i*3,6,0,i*3,6,6);
-          blush.addColorStop(0,'#ff7669cd');blush.addColorStop(1,'#ff907000');
-          dot(i*3,6,6,4,blush);
-          dot(i*4,6,1.15,.64,'#fff4d2');
-          c.save();c.scale(i,1);
-          curve(boy?'M-5 -8 Q0 -11 5 -9':'M-4 -9 Q0 -12 5 -8',null,boy?1.45:.95,'#542d30');
-          if(boy)for(let j=0;j<3;j++)dot(3+j*1.6,6+j%2,.48,.46,'#bb653e');
-          if(eyeOpen){
-            c.scale(1,boy?.86:1);
-            const shape='M-5.8 1 C-6 -8 5 -9 6 -1 Q5 6 0 6 Q-5 6 -5.8 1Z';
-            curve(shape,gradient(-6,4,'#dbb4ac','#fffdf5','#fff9eb'),.55);
-            c.save();c.clip(new Path2D(shape));
-            oval(-.45,-.4,4.6,6.3,gradient(-5,6,'#241323','#50202a',boy?'#bc6020':'#9b4139','#ffbd57'),0,.64);
-            dot(-.45,-.85,3.36,4,'#251326');
-            curve('M-3 3 Q-.4 6 2.4 3',null,.62,'#ffcc68');
-            dot(-.45-i*1.52,-2.7,1.65,1.72,'white');dot(i*1.5,1.94,.89,.86,'#fffbda');
+          const ex=sin(b)*24.4,ey=5.1+cos(b)*1.18;
+          c.save();c.translate(ex,ey);c.scale(i*(.46+.54*cos(b)),1);
+          const blush=c.createRadialGradient(3,6.1,0,3,6.1,7.6);
+          blush.addColorStop(0,boy?'#ff7f56ac':'#ff6378db');blush.addColorStop(1,'#ff907000');
+          dot(3,6.1,7.6,4.8,blush);
+          if(boy){
+            for(let j=0;j<3;j++)dot(1.6+j*2,6+sin(j*2)*.86,.53,.51,'#ba6038');
+            c.save();c.translate(0,-i*.66);
+            curve('M-5 -6.3 Q-1 -11.5 5 -8.1 Q0 -9 -3.8 -6Z','#49232a',.44);
             c.restore();
-            curve('M-5.8 0 C-5 -7 3 -8 6 -2 L7 -2.8 Q6.8 -1 5.55 -.1 C4 -6 -3 -6 -5.8 0Z','#351928',.66);
-            if(!boy)curve('M4 -4 Q6 -4 6.5 -5.4',null,.92,'#351928');
+          }else{
+            for(let j=0;j<3;j++)bone(1.1+2*j,7,2+2*j,5.6,.54,'#e7695c',0);
+            curve('M-4 -8.5 Q0 -11.2 5 -7.8',null,.92,'#6d3431');
+          }
+          if(eyeOpen){
+            if(boy)c.rotate(-.075);
+            const shape=boy?'M-6 0 C-5.4 -7 5 -7 6 0 Q5 4.2 0 4 Q-5 4 -6 0Z':
+              'M-6 0 C-6 -8.4 5.6 -9.4 6.1 -1 C6 7.5 -5 8 -6 0Z';
+            curve(shape,gradient(-6,3,'#c7b1c3','#fffdfa','#fffcf0'),.53);
+            c.save();c.clip(new Path2D(shape));
+            c.scale(1,boy?.82:1);
+            const iris=boy?gradient(-5,5,'#25111f','#48202a','#b36220','#ffbf40'):
+              gradient(-5,5,'#21152b','#38203f','#964461','#ff9c94');
+            oval(-.4,.2,boy?4.35:4.92,5.52,iris,0,.7);
+            dot(-.4,-.57,3.16,3.82,'#221329');
+            curve('M-3 2.9 Q-.4 5.3 2.3 3',null,.63,boy?'#ffdf82':'#ffbcbd');
+            dot(-.4-i*1.75,-2.13,1.49,1.67,'white');
+            dot(i*1.26,1.75,.86,.92,'#fffbda');
+            dot(-i*2.7,2.24,.46,.53,'#ffd3ae');
+            c.restore();
+            curve(boy?'M-6 0 C-5 -7.3 5 -7.4 6 0 C4 -5.5 -4 -5.3 -6 0Z':
+              'M-6 0 C-6 -7.2 2 -9.9 5.5 -4 L7.7 -5.3 Q7.2 -3 6 -.8 C4 -7.2 -4.2 -7.6 -6 0Z','#371727',.7);
+            if(!boy)curve('M4 -5 Q5.5 -5.6 6 -7',null,.92,'#351928');
           }else curve('M-5 1 Q0 -3.4 5 1',null,1.65);
-          c.restore();c.restore();
+          c.restore();
         }
         if(front>.015){
-          c.save();c.translate(22*side,14.6);c.scale((.55+.45*front)*(boy?1.1:.91),boy?1:.84);
-          dot(0,-3,1.1,.6,'#d9885b');dot(-.3,-3.8,.84,.49,'#fffbdf');
-          curve('M-5.6 -1 Q0 1 5.6 -1 C4 6.6 -4 6.6 -5.6 -1Z','#721f29',.8);
-          curve('M-3 3 Q0 .6 3 3 Q0 5 -3 3Z','#ff8480',0);
-          curve('M-4 -.25 Q0 1 4 -.25 Q3 2 0 1.6 Q-3 2 -4 -.25Z','#fffdf1',0);
+          c.save();c.translate(22*side,15);c.scale(.55+.45*front,1);
+          dot(.16,-3.8,1.12,.58,'#d17d56');dot(-.35,-4.66,.82,.48,'#ffffe9');
+          if(boy){
+            curve('M-6 -1 Q0 1.7 7 -2 C5 4.8 -3 5.6 -6 -1Z','#701c27',.81);
+            curve('M-2.6 2 Q.8 .45 4 1.7 Q1 4 -2.6 2Z','#ff8077',0);
+            curve('M-4.7 -.1 Q.3 1.5 5.55 -.95 Q3 2.3 -2.8 1.22Z','#fffdf1',0);
+          }else{
+            curve('M-4.9 -1.6 Q0 2.24 4.9 -1.6 Q0 4.6 -4.9 -1.6Z','#ea7267',0);
+            curve('M-5.1 -1.8 Q0 2.66 5.1 -1.8',null,1.04,'#782e32');
+          }
           c.restore();
         }
       }else{

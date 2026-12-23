@@ -126,45 +126,62 @@ const World3D=(()=>{
       vec2 p=vec2(abs(f.x),f.y);
       vec3 ink=vec3(.18,.068,.085);
       bool boy=maskInfo.x==30.;
-      vec3 skin=boy?surface*vec3(1.,.977,.946):surface;
-      float blush=exp(-dot((p-vec2(14.,.4))/vec2(5.,3.5),(p-vec2(14.,.4))/vec2(5.,3.5)));
-      skin=mix(skin,vec3(.92,.353,.28),.42*blush);
+      vec3 skin=mix(surface,boy?vec3(1.,.71,.48):vec3(1.,.84,.73),.2);
+      vec2 cheek=p-vec2(14.,-1.);
+      vec2 flush=cheek/vec2(6.1,3.5);
+      skin=mix(skin,vec3(1.,.32,.35),exp(-dot(flush,flush))*(boy?.33:.48));
       if(boy){
-        skin=mix(skin,vec3(.60,.29,.14),.46*(spot(p-vec2(13.1,.05),vec2(.45))+
-          spot(p-vec2(15.1,.95),vec2(.49))+spot(p-vec2(16.4,-.35),vec2(.38))));
+        float freckles=spot(cheek-vec2(-2.,.4),vec2(.48))+spot(cheek-vec2(1.,-.42),vec2(.43))
+          +spot(cheek-vec2(3.,.87),vec2(.52));
+        skin=mix(skin,vec3(.61,.24,.12),.56*freckles);
+      }else{
+        vec2 mark=vec2(cheek.x-.43*cheek.y,cheek.y);
+        skin=mix(skin,vec3(.94,.29,.28),.5*(spot(mark,vec2(.34,1.1))
+          +spot(mark-vec2(2.,.22),vec2(.34,.9))+spot(mark+vec2(2.,.22),vec2(.34,.9))));
       }
-      vec2 brow=p-vec2(9.3,boy?11.3:11.6);
-      skin=mix(skin,ink,.91*spot(vec2(brow.x,brow.y+.053*brow.x*brow.x+(boy?-.028:.085)*brow.x),vec2(5.,boy?1.:.73)));
-      vec2 e=p-vec2(boy?9.75:9.35,5.);
-      e*=boy?vec2(.82,.84):vec2(.81,.73);
+      float side=sign(f.x);
+      vec2 brow=p-vec2(9.9,boy?11.4+.64*side:11.7);
+      brow.y+=.052*brow.x*brow.x+(boy?-.08:.12)*brow.x;
+      skin=mix(skin,vec3(.28,.12,.12),spot(brow,vec2(4.67,boy?.92:.6)));
+      // Rounded lower lids and tapered outer corners, mirrored at the nose.
+      vec2 e=p-vec2(boy?9.9:9.55,boy?4.83:4.51);
+      e*=boy?vec2(.75,.84):vec2(.76,.67);
+      e.y-=e.x*(boy?.085:.022);
       float blink=smoothstep(.023,.123,abs(mod(time+1.93,4.2)-.145));
-      float arch=e.y-.26+.065*e.x*e.x;
+      float arch=e.y-.35+.076*e.x*e.x;
       float lid=spot(vec2(e.x,arch),vec2(4.57,.58));
-      // Compress the opening toward the closed lid while blinking.
-      float opening=max(.11,blink);
-      e.y+=arch*(1./opening-1.);
-      vec3 eye=mix(skin,ink,spot(e-vec2(0.,.32),vec2(4.64,3.71)));
-      float white=spot(e,vec2(4.34,3.27));
-      vec2 iris=e+vec2(.51,.14);
+      e.y+=arch*(1./max(.11,blink)-1.);
+      vec2 contour=e;
+      contour.y*=e.y<0.?(boy?1.18:1.05):1.;
+      vec3 eye=mix(skin,ink,spot(contour-vec2(0.,.42),vec2(4.77,3.84)));
+      float white=spot(contour,vec2(4.5,3.33));
+      vec2 iris=(e+vec2(.41,.18))*vec2(1.,.91);
       float angle=atan(iris.y,iris.x);
-      vec3 brown=mix((boy?vec3(.98,.57,.18):vec3(.86,.38,.25)),ink,smoothstep(-3.3,1.,iris.y));
-      brown+=.046*sin(angle*23.+sin(angle*8.));
-      vec3 sclera=mix(vec3(1.,.97,.9),ink,spot(iris,vec2(3.29)));
-      sclera=mix(sclera,brown,spot(iris,vec2(2.91)));
-      sclera=mix(sclera,vec3(.084,.048,.05),spot(iris-vec2(0.,.42),vec2(2.04,2.37)));
-      vec2 gleam=vec2(iris.x*sign(f.x),iris.y);
-      sclera=mix(sclera,vec3(1.),spot(gleam-vec2(-1.,1.56),vec2(1.01)));
-      sclera=mix(sclera,vec3(1.,.96,.78),spot(gleam-vec2(1.52,-1.45),vec2(.56)));
-      vec2 lash=e-vec2(4.21,1.94);
-      float flick=spot(vec2(lash.x,lash.y-.48*lash.x),vec2(boy?.81:1.47,.43));
-      eye=mix(eye,ink,flick);
+      vec3 light=boy?vec3(1.,.66,.17):vec3(1.,.51,.58);
+      vec3 color=mix(light,boy?vec3(.21,.095,.056):vec3(.18,.07,.22),smoothstep(-2.92,.54,iris.y));
+      color+=.055*sin(angle*25.+sin(angle*8.));
+      vec3 sclera=mix(vec3(1.,.99,.95),vec3(.74,.64,.71),smoothstep(1.,3.4,e.y));
+      sclera=mix(sclera,ink,spot(iris,vec2(boy?3.27:3.64)));
+      sclera=mix(sclera,color,spot(iris,vec2(boy?2.92:3.26)));
+      sclera=mix(sclera,vec3(.095,.048,.115),spot(iris-vec2(0.,.59),vec2(2.11,2.27)));
+      vec2 gleam=vec2(iris.x*side,iris.y);
+      sclera=mix(sclera,vec3(1.),spot(gleam-vec2(-1.24,1.24),vec2(1.01)));
+      sclera=mix(sclera,vec3(1.,.96,.81),spot(gleam-vec2(1.45,-1.16),vec2(.54)));
+      sclera=mix(sclera,vec3(1.,.85,.67),spot(gleam+vec2(.5,2.18),vec2(.91,.26)));
+      vec2 lash=e-vec2(4.29,2.01);
+      if(!boy)eye=mix(eye,ink,spot(vec2(lash.x,lash.y-.58*lash.x),vec2(1.73,.54)));
       skin=mix(mix(skin,ink,lid),mix(eye,sclera,white),smoothstep(.05,.22,blink));
-      skin=mix(skin,vec3(.67,.28,.16),.39*spot(p-vec2(.9,-.76),vec2(.82,.48)));
-      vec2 smile=vec2(f.x,f.y+5.56-.045*f.x*f.x)/(boy?vec2(1.15,1.28):vec2(.97,1.03));
-      vec3 lips=mix(vec3(.38,.074,.098),vec3(1.,.45,.41),spot(smile+vec2(0.,1.87),vec2(3.7,1.52)));
-      lips=mix(lips,vec3(1.,.98,.92),spot(smile-vec2(0.,1.23),vec2(4.37,.78)));
-      skin=mix(skin,vec3(.89,.33,.27),.28*spot(smile,vec2(5.72,2.53)));
-      return mix(skin,lips,spot(smile,vec2(5.22,1.97)));
+      skin=mix(skin,vec3(.74,.31,.19),.69*spot(f-vec2(.12,-1.58),vec2(1.07,.54)));
+      skin=mix(skin,vec3(1.,.96,.84),.83*spot(f+vec2(.4,.67),vec2(.72,.4)));
+      if(boy){
+        vec2 grin=vec2(f.x-.5,f.y+6.75-.041*f.x*f.x-.095*f.x);
+        vec3 lips=mix(vec3(.36,.066,.092),vec3(1.,.43,.39),spot(grin+vec2(0.,2.4),vec2(4.,1.65)));
+        lips=mix(lips,vec3(1.,.985,.93),spot(grin-vec2(0.,1.07),vec2(5.58,1.08)));
+        return mix(skin,lips,spot(grin,vec2(6.33,2.37)));
+      }
+      vec2 smile=vec2(f.x,f.y+6.58-.077*f.x*f.x);
+      skin=mix(skin,vec3(.97,.37,.4),.63*spot(smile+vec2(0.,.29),vec2(4.66,1.43)));
+      return mix(skin,vec3(.42,.095,.13),spot(smile,vec2(5.19,.62)));
     }
     ${IslandLandscape.material}
     void main(){
@@ -323,8 +340,10 @@ const World3D=(()=>{
         }else if(kind!=='cone'){
           const p=[x*cos(b),sin(b),z*cos(b)];
           if(kind==='face'){
-            const jaw=1-.23*max(0,-p[1])**1.3;
-            v.push(p[0]*jaw,p[1],p[2]*(.98+.05*p[1]),p[0]/jaw,p[1],p[2]);
+            const jaw=1-.15*max(0,-p[1])**1.65;
+            // Sculpt the nose into the face to avoid a hard seam in profile.
+            const nose=p[2]>0?.068*Math.exp(-65*p[0]**2-54*(p[1]+.04)**2):0;
+            v.push(p[0]*jaw,p[1],p[2]*(.98+.05*p[1])+nose,p[0]/jaw,p[1],p[2]);
           }else v.push(...p,...p);
         }else if(!j)v.push(0,-1,0,0,-1,0);
         else v.push(j===1?x:0,j===1?-1:1,j===1?z:0,x,.5,z);
@@ -582,9 +601,8 @@ const World3D=(()=>{
       cap(0,2,-4,19.5,20.1,18.1);
       cap(0,12,-3,18.6,11,16.4);
     }
-    part('face','#ffc69b',x,y,z+3,boy?17.7:16.9,boy?17.4:17.9,16.65,0,1,-.16);
+    part('face','#ffc69b',x,y,z+3,boy?17.88:17.23,boy?16.5:16.95,16.65,0,1,-.16);
     if(boy)batch.face.data[batch.face.size-2]=30;
-    part('ball','#ffb98d',x,y+2,z+19,.81,.91,.94);
     for(const i of sides){
       ball(skin,x+i*15,y,z+2,3.3,4.45,3);
       ball('#da795e',x+i*16.6,y+.45,z+3,1.75,2.7,2);
