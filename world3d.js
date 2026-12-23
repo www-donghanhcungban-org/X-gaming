@@ -128,41 +128,43 @@ const World3D=(()=>{
       bool boy=maskInfo.x==30.;
       vec3 skin=boy?surface*vec3(1.,.977,.946):surface;
       float blush=exp(-dot((p-vec2(14.,.4))/vec2(5.,3.5),(p-vec2(14.,.4))/vec2(5.,3.5)));
-      skin=mix(skin,vec3(.92,.353,.28),.34*blush);
+      skin=mix(skin,vec3(.92,.353,.28),.42*blush);
       if(boy){
         skin=mix(skin,vec3(.60,.29,.14),.46*(spot(p-vec2(13.1,.05),vec2(.45))+
           spot(p-vec2(15.1,.95),vec2(.49))+spot(p-vec2(16.4,-.35),vec2(.38))));
       }
-      vec2 brow=p-vec2(9.3,boy?10.7:10.1);
-      skin=mix(skin,ink,.91*spot(vec2(brow.x,brow.y+.053*brow.x*brow.x+(boy?-.09:.08)*brow.x),vec2(5.,boy?1.:.73)));
+      vec2 brow=p-vec2(9.3,boy?11.3:11.6);
+      skin=mix(skin,ink,.91*spot(vec2(brow.x,brow.y+.053*brow.x*brow.x+(boy?-.028:.085)*brow.x),vec2(5.,boy?1.:.73)));
       vec2 e=p-vec2(boy?9.75:9.35,5.);
-      if(boy)e*=vec2(.88,.89);
+      e*=boy?vec2(.82,.84):vec2(.81,.73);
       float blink=smoothstep(.023,.123,abs(mod(time+1.93,4.2)-.145));
       float arch=e.y-.26+.065*e.x*e.x;
       float lid=spot(vec2(e.x,arch),vec2(4.57,.58));
+      // Compress the opening toward the closed lid while blinking.
+      float opening=max(.11,blink);
+      e.y+=arch*(1./opening-1.);
       vec3 eye=mix(skin,ink,spot(e-vec2(0.,.32),vec2(4.64,3.71)));
       float white=spot(e,vec2(4.34,3.27));
       vec2 iris=e+vec2(.51,.14);
       float angle=atan(iris.y,iris.x);
-      vec3 brown=mix(vec3(.82,.43,.16),ink,smoothstep(-3.3,1.,iris.y));
+      vec3 brown=mix((boy?vec3(.98,.57,.18):vec3(.86,.38,.25)),ink,smoothstep(-3.3,1.,iris.y));
       brown+=.046*sin(angle*23.+sin(angle*8.));
       vec3 sclera=mix(vec3(1.,.97,.9),ink,spot(iris,vec2(3.29)));
       sclera=mix(sclera,brown,spot(iris,vec2(2.91)));
-      sclera=mix(sclera,vec3(.084,.048,.05),spot(iris-vec2(0.,.42),vec2(1.85,2.23)));
+      sclera=mix(sclera,vec3(.084,.048,.05),spot(iris-vec2(0.,.42),vec2(2.04,2.37)));
       vec2 gleam=vec2(iris.x*sign(f.x),iris.y);
-      sclera=mix(sclera,vec3(1.),spot(gleam-vec2(-1.,1.56),vec2(.88)));
-      sclera=mix(sclera,vec3(1.,.96,.78),spot(gleam-vec2(1.52,-1.45),vec2(.48)));
-      skin=mix(mix(skin,ink,lid),mix(eye,sclera,white),blink);
-      skin=mix(skin,vec3(.67,.28,.16),.46*spot(p-vec2(1.,-.74),vec2(.85,.52)));
-      vec2 m=vec2(f.x,f.y+5.7-.079*f.x*f.x);
-      if(boy){
-        vec2 smile=vec2(f.x,f.y+5.1-.052*f.x*f.x);
-        vec3 lips=mix(vec3(.29,.09,.053),vec3(.91,.395,.31),spot(smile+vec2(0.,1.96),vec2(3.6,1.46)));
-        lips=mix(lips,vec3(1.,.975,.91),spot(smile-vec2(0.,1.2),vec2(4.52,.83)));
-        return mix(skin,lips,spot(smile,vec2(5.32,1.92)));
-      }
-      skin=mix(skin,vec3(.87,.38,.32),.68*spot(m,vec2(4.8,1.54)));
-      return mix(skin,vec3(.40,.117,.096),spot(m,vec2(5.,.66)));
+      sclera=mix(sclera,vec3(1.),spot(gleam-vec2(-1.,1.56),vec2(1.01)));
+      sclera=mix(sclera,vec3(1.,.96,.78),spot(gleam-vec2(1.52,-1.45),vec2(.56)));
+      vec2 lash=e-vec2(4.21,1.94);
+      float flick=spot(vec2(lash.x,lash.y-.48*lash.x),vec2(boy?.81:1.47,.43));
+      eye=mix(eye,ink,flick);
+      skin=mix(mix(skin,ink,lid),mix(eye,sclera,white),smoothstep(.05,.22,blink));
+      skin=mix(skin,vec3(.67,.28,.16),.39*spot(p-vec2(.9,-.76),vec2(.82,.48)));
+      vec2 smile=vec2(f.x,f.y+5.56-.045*f.x*f.x)/(boy?vec2(1.15,1.28):vec2(.97,1.03));
+      vec3 lips=mix(vec3(.38,.074,.098),vec3(1.,.45,.41),spot(smile+vec2(0.,1.87),vec2(3.7,1.52)));
+      lips=mix(lips,vec3(1.,.98,.92),spot(smile-vec2(0.,1.23),vec2(4.37,.78)));
+      skin=mix(skin,vec3(.89,.33,.27),.28*spot(smile,vec2(5.72,2.53)));
+      return mix(skin,lips,spot(smile,vec2(5.22,1.97)));
     }
     ${IslandLandscape.material}
     void main(){
@@ -539,7 +541,9 @@ const World3D=(()=>{
       ball(cream,sway-8,chest-.7,lean*.68+7.6,1.35,1.35,.5);
     }else{
       ball('#0c6267',sway,hip+7,1,11.7,2.2,9.5);
-      ball(gold,sway,hip+7,10,3.4,2.5,1.1);
+      ball(gold,sway,hip+7,10,3.9,3,1.1);
+      ball('#109899',sway,hip+7,11,2.7,2.1,.66);
+      ball(cream,sway-.7,hip+7.6,11.6,.88,.9,.44);
     }
     const bag=lean*.48-10+v*sin(p*2-.7)*.85;
     ball('#693423',sway,chest,bag,12,13,6);
@@ -566,7 +570,7 @@ const World3D=(()=>{
     }
     const x=sway*1.16+.42*sin(t*1.73)*(1-v),y=neck+15+.42*v*sin(2*p-.67),z=lean+2;
     if(!boy)for(let j=0;j<2;j++)ball('#fff0c1',sway,chest+1-j*4,lean*.65+8.4,1.1);
-    const tones=boy?['#241921','#32212a','#3f2726','#342126','#452d2b']:['#271c28','#382431','#442b32','#30202b','#482d34'];
+    const tones=boy?['#331e24','#432326','#5d3025','#4f2926','#6c3e30']:['#2d1926','#422433','#502837','#392031','#5f3442'];
     const cap=(a,b,d,w,h,r)=>{
       part('ink',tones[0],x+a,y+b,z+d,w,h,r);
       batch.ink.data[batch.ink.size-2]=15;
@@ -580,7 +584,7 @@ const World3D=(()=>{
     }
     part('face','#ffc69b',x,y,z+3,boy?17.7:16.9,boy?17.4:17.9,16.65,0,1,-.16);
     if(boy)batch.face.data[batch.face.size-2]=30;
-    part('ball','#ffb98d',x,y+2,z+19,boy?.82:1.05,boy?.9:1.22,boy?.89:1.2);
+    part('ball','#ffb98d',x,y+2,z+19,.81,.91,.94);
     for(const i of sides){
       ball(skin,x+i*15,y,z+2,3.3,4.45,3);
       ball('#da795e',x+i*16.6,y+.45,z+3,1.75,2.7,2);
@@ -599,6 +603,11 @@ const World3D=(()=>{
     if(!king&&!boy){
       const tie=[x+13,y+14,z-12];
       ball('#d53569',...tie,6.3);
+      for(const i of sides){
+        ball('#f35079',tie[0]+i*5,tie[1]+5,tie[2]+2,5.8,6.3,2.65,i,1,0);
+        ball('#ff99a0',tie[0]+i*4,tie[1]+5,tie[2]+4,3.6,3.6,1.4);
+      }
+      ball('#ffc041',tie[0],tie[1]+4,tie[2]+5,3);
       for(let j=0;j<28;j++){
         const a=j*2.4,u=sin(a),w=cos(a),wind=sin(t*1.94+a*.23);
         const lag=state.x+wind*1.65,drop=state.y+2*sin(t*2.1+j*.11);
@@ -609,26 +618,27 @@ const World3D=(()=>{
           j<13?5.6:j<21?1.35:.49);
       }
     }
+    const wind=state.x*.15+.3*sin(2.2*t),bob=state.y*.13;
+    const tuft=(j,A,B,C,D,radius)=>{
+      const at=([a,b,d])=>[x+a,y+b,z+d];
+      lock(tones[j%5],at(A),at(B),at(C),at([D[0]+wind,D[1]+bob,D[2]]),radius);
+    };
     if(boy){
-      // Side part. Layer broad sweeps underneath a few loose, flexible tips.
-      const wind=state.x*.15+.3*sin(2.2*t),bob=state.y*.13;
-      const tuft=(j,A,B,C,D,radius)=>{
-        const at=([a,b,d])=>[x+a,y+b,z+d];
-        lock(tones[j%5],at(A),at(B),at(C),at([D[0]+wind,D[1]+bob,D[2]]),radius);
-      };
-      for(let j=0;j<8;j++){
-        const u=j/7;
-        tuft(j,[7-6*u,18,3],[2-5*u,28,14],[-12-7*u,21-5*u,19-4*u+sin(1.75*j)*.85],
-          [-5-14*u,10+2.4*sin(7*u)-4*u+1.3*cos(2.6*j),19-9*u*u],5.4);
+      // Lift the forelock above the brows and comb the ends to the side.
+      for(let j=0;j<9;j++){
+        const u=j/8;
+        tuft(j,[7-u*5,19,4],[3-6*u,27,15],[-5-16*u,18,21-5*u],
+          [-3-16*u,14+2*sin(5*u)-5*u*u+.66*sin(2.3*j),19-10*u*u],4.65);
       }
       for(let j=0;j<7;j++){
         const u=j/6;
-        tuft(j,[6,17,1],[12,25,8],[19,16,12],[14+4*u,10-3*u,14-9*u],4.4);
+        tuft(j,[6,17,1],[12,25,8],[19,16,12],[14+4*u,12-4*u,14-9*u],4.4);
       }
-      tuft(2,[6,18,6],[6,24,16],[3,19,21],[-1,10,20],3.15);
-      tuft(1,[7,18,10],[9,17,15],[12,16,18],[13,9,15],2.5);
-      tuft(3,[3,21,0],[-5,28,2],[-15,25,3],[-21,18,4],4.9);
-      tuft(1,[5,20,-2],[-1,28,-4],[-8,29,-6],[-11,26,-4],2.35);
+      tuft(1,[6,19,7],[6,24,17],[2,15,21],[-2,13,20],2.35);
+      tuft(2,[7,18,10],[9,20,15],[12,16,18],[14,11,15],2.35);
+      tuft(3,[3,21,0],[-5,28,2],[-15,25,3],[-22,17,4],4.9);
+      tuft(1,[5,20,-2],[-1,28,-4],[-9,31,-6],[-14,25,-4],2.8);
+      tuft(2,[7,18,-2],[11,26,0],[18,24,4],[21,19,3],3.1);
       for(const i of sides){
         for(let j=0;j<8;j++){
           const u=j/7;
@@ -641,15 +651,17 @@ const World3D=(()=>{
       link('#f9951c',[sway,chest+3,lean+9],[sway+3,chest-3,lean+11],2.1);
       return;
     }
-    // Swept fringe, temple locks and individually tapered strands at the nape.
+    // A divided fringe follows the temples, with a loose wisp on each side.
+    for(const i of sides){
+      for(let j=0;j<10;j++){
+        const u=j/9;
+        tuft(j,[3+i*6*u,19,1],[3+i*(3+8*u),25,13],
+          [i*(5+17*u),16,21-6*u],[i*(6+12*u),14.6-9*u*u+sin(1.7*j)*.84,18-8*u*u],4.15);
+      }
+      tuft(2,[3,19,6],[3+i*5,23,16],[i*7,15,21],[i*14,11,15],1.45);
+    }
     for(let j=-8;j<=8;j++){
-      const u=j/8,a=x+u*16,b=y+14.2+2.5*cos(u*3+.5)+1.15*sin(j*1.7);
-      lock(tones[(j+10)%5],[x+u*7-3,y+18,z+2],
-        [a-6,y+23,z+12],[a-3,y+19,z+20-7*u*u],
-        [a+4+sin(t*2+u)*.55,b-5*u*u,z+18-5*u*u],3.55);
-      if(j%2===0)lock(tones[4],[x+u*6-4,y+19,z+4],
-        [a-5,y+24,z+14],[a-1,y+18,z+22-7*u*u],
-        [a+3+sin(t*2.6+u)*.78,b-2-4*u*u,z+18-5*u*u],.44);
+      const u=j/8,a=x+u*16;
       lock(tones[(j+9)%5],[x+u*11,y+16,z-5],
         [a,y+14,z-20],[a+3,y-4,z-22+7*u*u],
         [a+5+state.x*.24,y-12+3*sin(j),z-10-3*v],4.6);
@@ -664,9 +676,9 @@ const World3D=(()=>{
     }else{
       for(let j=0;j<5;j++){
         const b=j*TAU/5;
-        ball('#fff6d5',x-14+3.4*cos(b),y+13+3.4*sin(b),z+15+1.5*cos(b),3,3,2);
+        ball('#fff6d5',x-15+3.25*cos(b),y+15+3.25*sin(b),z+15+1.5*cos(b),3,3,2);
       }
-      ball('#ffae18',x-14,y+13,z+17,2.5);
+      ball('#ffae18',x-15,y+15,z+17,2.5);
       ball('#fff499',x-15,y+14,z+19,.86);
     }
   }
