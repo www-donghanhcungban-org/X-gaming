@@ -62,13 +62,14 @@ const IslandCast=(()=>{
     const eyeOpen=r.motion ? !r.motion.closed : (t+r.seed)%4.2>.12;
     const coat=palette[k],breath=sin(t*2.8+r.seed)*(1-v);
     const resolution=c.canvas.width;
+    const outline=k==='hero'?.43:1;
     c.resetTransform();c.clearRect(0,0,resolution,resolution);
     c.setTransform(resolution/120,0,0,resolution/120,resolution/2,0);
     const X=(x,z)=>x*front+z*side,Y=(x,y,z)=>y+.19*(z*front-x*side);
     function oval(x,y,w,h,color,angle=0,line=1.8){
       c.beginPath();c.ellipse(x,y,max(.1,w),max(.1,h),angle,0,tau);
       c.fillStyle=color;c.fill();
-      if(line){c.strokeStyle=ink;c.lineWidth=line;c.stroke();}
+      if(line){c.strokeStyle=ink;c.lineWidth=line*outline;c.stroke();}
     }
     function shade(x,y,w,h,color,angle=0){
       const g=c.createLinearGradient(x,y-h,x,y+h);
@@ -78,7 +79,7 @@ const IslandCast=(()=>{
     }
     function bone(x,y,u,w,size,color,line=2){
       c.beginPath();c.moveTo(x,y);c.lineTo(u,w);c.lineCap='round';
-      if(line){c.strokeStyle=ink;c.lineWidth=size+line*2;c.stroke();}
+      if(line){c.strokeStyle=ink;c.lineWidth=size+line*2*outline;c.stroke();}
       c.strokeStyle=color;c.lineWidth=size;c.stroke();
     }
     function dot(x,y,w,h,color,angle=0){oval(x,y,w,h,color,angle,0);}
@@ -110,7 +111,7 @@ const IslandCast=(()=>{
         const hand=elbow+6+run*v*6;
         const ey=Y(x,hip-9-abs(swing)*3,elbow);
         const hy=Y(x,hip-2-swing*7-run*v*7,hand);
-        bone(X(x,lean),hip-21,X(x*1.2,elbow),ey,11,boy?"#068392":"#ff709b");
+        bone(X(x,lean),hip-21,X(x*1.2,elbow),ey,11,boy?"#068392":"#fa7565");
         bone(X(x*1.2,elbow),ey,X(x*1.19,hand),hy,9,skin);
         shade(X(x*1.19,hand),hy,6,6.4,skin);
         oval(X(x*1.19,hand)-s*4,hy-1.8,2.6,3,skin,0,.78);
@@ -124,7 +125,7 @@ const IslandCast=(()=>{
       }
       leg(-near);leg(near);arm(-near);
       if(front>=0)pack();
-      oval(lean*side*.5,hip-11,16,18,boy?gradient(hip-20,hip+7,'#36c3c8','#067c94','#105876'):gradient(hip-20,hip+7,'#ffb2c3','#fa5a92','#c22b53'),0,1.7);
+      oval(lean*side*.5,hip-11,16,18,boy?gradient(hip-20,hip+7,'#36c3c8','#067c94','#105876'):gradient(hip-20,hip+7,'#ffbea1','#ff726b','#bc3931'),0,1.7);
       c.save();c.translate(lean*side*.25,hip+2);
       if(boy){
         curve('M-14 -5 L14 -5 L16 9 H2 L0 4 L-2 9 H-16Z',gradient(-6,9,'#405f88','#233e61'),1.35);
@@ -155,6 +156,7 @@ const IslandCast=(()=>{
         for(const s of sides)oval(X(s*8,12),hip-12,2.2,2.2,'#ffdf5b',0,1);
       }else pack();
       arm(near);
+      if(k==='hero')dot(lean*side,hip-21,5,5,gradient(hip-25,hip-16,'#ac5531','#ffc18a'));
       if(!boy&&front>0)for(const i of sides)oval(X(i*6,12),hip-15,6.5,3.7,milk,i*.27,1);
       // Curved locks, hand-drawn eyes and a flower clip are painted in head space.
       function curve(d,fill,line=1.3,edge=ink){
@@ -169,6 +171,21 @@ const IslandCast=(()=>{
       const x=lean*side,y=hip-44+breath*.5;
       c.save();c.translate(x,y);c.scale(.93,.96);c.lineJoin='round';c.lineCap='round';
       c.rotate(side*v*.055+(r.bank||0)*.055);
+      if(k==='hero'&&(typeof explorerArt!=='undefined'&&explorerArt.naturalWidth)){
+        // Align each view by the neck rather than the image centre.
+        const view=front<-.924?2:front<-.383?5:front<.383?4:front<.85?1:eyeOpen?0:3;
+        const cx=(boy?[278,775,1280,278,771,1265]:[299,800,1270,299,811,1304])[view];
+        const cy=(boy?[961,952,966,961,952,959]:[442,416,440,442,424,432])[view];
+        const size=boy?.132:.141;
+        const sx=view%3*512,sy=(boy?512:0)+(view>=3?1024:0);
+        c.translate(side*2,boy?22:24);
+        const mirror=(view===1||view>=4)&&side<0;
+        c.scale(mirror?-size:size,size);
+        c.translate(-cx,-cy-(view>=3?1024:0));
+        c.imageSmoothingQuality='high';
+        c.drawImage(explorerArt,sx,sy,512,512,sx,sy,512,512);
+        c.restore();return;
+      }
       const hair=boy?gradient(-24,19,'#774532','#40222a','#251421'):gradient(-22,21,'#603644','#371e31','#251828');
       function pony(){
         c.save();c.translate(X(24,-14),-22);
@@ -447,6 +464,10 @@ const IslandCast=(()=>{
     schedule();
   };
   reflect();
+  if(typeof explorerArt!=='undefined')explorerArt.addEventListener('load',()=>{
+    if(player)paint(player,1);
+    schedule();
+  },{once:true});
   World3D.init(()=>{
     if(!World3D.active)for(const r of actors)if(r.item.isConnected)paint(r,1);
     schedule();

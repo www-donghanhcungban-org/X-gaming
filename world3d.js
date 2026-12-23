@@ -102,6 +102,8 @@ const World3D=(()=>{
     uniform vec4 orbit;
     uniform vec4 pivot;
     uniform highp sampler2DShadow sun;
+    uniform sampler2D faceMap;
+    uniform bool hasFaceMap;
     uniform bool landscape;
     float occlusion(vec3 p){
       vec2 uv=vec2(p.x+.6044*p.y,(p.z-.6154*p.y)*.53)/extent;
@@ -126,6 +128,25 @@ const World3D=(()=>{
       vec2 p=vec2(abs(f.x),f.y);
       vec3 ink=vec3(.18,.068,.085);
       bool boy=maskInfo.x==30.;
+      if(hasFaceMap&&maskInfo.x!=31.){
+        // Project the reference onto the curved cheeks. Fade before the
+        // silhouette so the hairline and ears remain independent meshes.
+        vec2 uv=vec2(boy?298.:312.,boy?811.:292.)+
+          vec2(f.x*(boy?6.1:5.65),-q.y*(q.y>0.?161.:145.));
+        vec2 offset=uv-(boy?vec2(298.,811.):vec2(312.,292.));
+        float edge=1.-smoothstep(boy?95.:85.,boy?126.:111.,
+          abs(offset.x)+max(0.,offset.y-23.)*.34);
+        edge*=1.-smoothstep(96.,121.,-offset.y);
+        edge*=1.-smoothstep(97.,124.,offset.y);
+        // Both blink poses share the same UV landmarks. Sample the closed
+        // lids from the second half of the atlas without moving the jaw.
+        float phase=abs(mod(time+1.93,4.2)-.145);
+        if(phase<.065)uv.y+=1024.;
+        vec4 paint=texture(faceMap,uv/vec2(1536.,2048.));
+        vec3 base=mix(surface,vec3(.98,.63,.45),.55);
+        vec3 lit=paint.rgb*(.78+.24*surface.g/.75);
+        return mix(base,lit,edge*paint.a);
+      }
       vec3 skin=mix(surface,boy?vec3(1.,.71,.48):vec3(1.,.84,.73),.2);
       vec2 cheek=p-vec2(14.,-1.);
       vec2 flush=cheek/vec2(6.1,3.5);
@@ -342,7 +363,7 @@ const World3D=(()=>{
           if(kind==='face'){
             const jaw=1-.15*max(0,-p[1])**1.65;
             // Sculpt the nose into the face to avoid a hard seam in profile.
-            const nose=p[2]>0?.068*Math.exp(-65*p[0]**2-54*(p[1]+.04)**2):0;
+            const nose=p[2]>0?.125*Math.exp(-32*p[0]**2-51*(p[1]+.08)**2)+.047*Math.exp(-16*(abs(p[0])-.5)**2-22*(p[1]+.17)**2):0;
             v.push(p[0]*jaw,p[1],p[2]*(.98+.05*p[1])+nose,p[0]/jaw,p[1],p[2]);
           }else v.push(...p,...p);
         }else if(!j)v.push(0,-1,0,0,-1,0);
@@ -392,6 +413,12 @@ const World3D=(()=>{
     gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
     const loc=name=>gl.getUniformLocation(prog,name);
     const uniforms=Object.fromEntries(['extent','time','style','landscape','orbit','pivot'].map(n=>[n,loc(n)]));
+    const faces=gl.createTexture(),ready=loc('hasFaceMap');
+    gl.uniform1i(loc('faceMap'),1);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,faces);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.activeTexture(gl.TEXTURE0);
+    let uploaded=false;
     const groups={};
     const scenery={};
     const kinds=['box','cone','ball','detail','post','ink','face','fur','accent','lock','fabric','plume'];
@@ -444,6 +471,14 @@ const World3D=(()=>{
         gl.drawElementsInstanced(gl.TRIANGLES,g.indices,gl.UNSIGNED_SHORT,0,g.size/17);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(prog);
+      if(!uploaded&&target===canvas&&(typeof explorerArt!=='undefined'&&explorerArt.naturalWidth)){
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D,faces);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,explorerArt);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(ready,1);uploaded=true;
+      }
       gl.viewport(0,0,target.width,target.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform4fv(uniforms.orbit,cam?.orbit||[1,0,sky,1]);
       gl.uniform4fv(uniforms.pivot,cam?.pivot||[0,0,0,0]);
@@ -516,7 +551,7 @@ const World3D=(()=>{
     const breath=sin(2.38*t+seed)*(1-v),swing=cos(p)*v;
     const lean=v*(3+run*5),sway=1.6*v*sin(p)+(r.bank||0)*v*4;
     const hip=39+v*(1.35+2.1*run)*sin(p)**2,chest=hip+16+breath*.55;
-    const blue=king?'#784cab':boy?'#087e93':'#ec547f',leather='#fff7e9';
+    const blue=king?'#784cab':boy?'#116d78':'#f26154',leather='#fff7e9';
     for(const i of sides){
       const q=p+(i<0?PI:0);
       const stride=cos(q),stance=sin(q)>0;
@@ -589,24 +624,24 @@ const World3D=(()=>{
     }
     const x=sway*1.16+.42*sin(t*1.73)*(1-v),y=neck+15+.42*v*sin(2*p-.67),z=lean+2;
     if(!boy)for(let j=0;j<2;j++)ball('#fff0c1',sway,chest+1-j*4,lean*.65+8.4,1.1);
-    const tones=boy?['#331e24','#432326','#5d3025','#4f2926','#6c3e30']:['#2d1926','#422433','#502837','#392031','#5f3442'];
+    const tones=['#321d16','#45271a','#503021','#3d241a','#532e1d'];
     const cap=(a,b,d,w,h,r)=>{
       part('ink',tones[0],x+a,y+b,z+d,w,h,r);
       batch.ink.data[batch.ink.size-2]=15;
     };
     if(boy){
-      cap(0,5,-4,18.95,17.7,17.8);
-      cap(-1,13,-1,18.7,10.9,16.6);
+      cap(0,5,-5,18.95,17.7,17.8);
+      cap(-1,15,-3,18.7,10.9,15.9);
     }else{
       cap(0,2,-4,19.5,20.1,18.1);
-      cap(0,12,-3,18.6,11,16.4);
+      cap(0,13,-4,18.6,11,16.4);
     }
-    part('face','#ffc69b',x,y,z+3,boy?17.88:17.23,boy?16.5:16.95,16.65,0,1,-.16);
-    if(boy)batch.face.data[batch.face.size-2]=30;
+    part('face','#ffc69b',x,y,z+3,boy?17.88:17.23,boy?16.5:16.95,16.65,0,1,-.26);
+    batch.face.data[batch.face.size-2]=king?31:boy?30:0;
     for(const i of sides){
-      ball(skin,x+i*15,y,z+2,3.3,4.45,3);
-      ball('#da795e',x+i*16.6,y+.45,z+3,1.75,2.7,2);
-      if(!boy)ball(gold,x+i*16,y-3,z+3,1.25);
+      ball(skin,x+i*16,y-1,z+4,3.9,5.1,3);
+      ball('#da795e',x+i*17.7,y-.6,z+5.5,1.9,3.1,2);
+      if(!boy)ball(gold,x+i*17,y-5,z+5,1.25);
     }
     // Wind, gait and turn inertia propagate from the tie down to the tips.
     const dt=min(.055,max(0,t-(r.hairTime??t)));r.hairTime=t;
@@ -619,21 +654,18 @@ const World3D=(()=>{
       state.x+=state.dx*step;state.y+=state.dy*step;
     }
     if(!king&&!boy){
-      const tie=[x+13,y+14,z-12];
-      ball('#d53569',...tie,6.3);
-      for(const i of sides){
-        ball('#f35079',tie[0]+i*5,tie[1]+5,tie[2]+2,5.8,6.3,2.65,i,1,0);
-        ball('#ff99a0',tie[0]+i*4,tie[1]+5,tie[2]+4,3.6,3.6,1.4);
-      }
-      ball('#ffc041',tie[0],tie[1]+4,tie[2]+5,3);
-      for(let j=0;j<28;j++){
-        const a=j*2.4,u=sin(a),w=cos(a),wind=sin(t*1.94+a*.23);
-        const lag=state.x+wind*1.65,drop=state.y+2*sin(t*2.1+j*.11);
-        lock(tones[j%5],tie,
-          [x+27+u*6,y+29+w*6,z-17+u*5],
-          [x+31+u*7+lag*.6,y+drop+4+w*5,z-25-v*9+w*7],
-          [x+17+u*6+lag,y-18+drop+j%6*1.8,z-24+w*6-14*v],
-          j<13?5.6:j<21?1.35:.49);
+      const tie=[x-8,y+18,z-12];
+      ball('#425181',...tie,6);
+      for(let j=0;j<26;j++){
+        const a=j*2.4,u=sin(a),w=cos(a);
+        const lag=state.x+sin(t*1.94+a*.23)*1.65,drop=state.y+2*sin(t*2.1+j*.11);
+        const mid=[x-21+u*7+lag*.38,y+3+w*6,z-19+w*7-v*5];
+        lock(tones[j%5],tie,[x-19+u*8,y+33+w*6,z-15+u*5],
+          [x-26+u*7,y+19+w*6,z-22+w*7],mid,j<13?6:1.65);
+        lock(tones[j%5],[mid[0],mid[1]+7,mid[2]],
+          [x-14+u*8+lag,y-6+w*6,z-25+w*7-v*9],
+          [x-33+u*7+lag,y-14+drop,z-21+w*8-v*12],
+          [x-19+u*8+lag,y-25+drop+j%6*1.6,z-18+w*8-14*v],j<13?6:1.35);
       }
     }
     const wind=state.x*.15+.3*sin(2.2*t),bob=state.y*.13;
@@ -642,21 +674,17 @@ const World3D=(()=>{
       lock(tones[j%5],at(A),at(B),at(C),at([D[0]+wind,D[1]+bob,D[2]]),radius);
     };
     if(boy){
-      // Lift the forelock above the brows and comb the ends to the side.
-      for(let j=0;j<9;j++){
-        const u=j/8;
-        tuft(j,[7-u*5,19,4],[3-6*u,27,15],[-5-16*u,18,21-5*u],
-          [-3-16*u,14+2*sin(5*u)-5*u*u+.66*sin(2.3*j),19-10*u*u],4.65);
+      // Lifted quiff with tips swept away from the part.
+      for(let j=0;j<11;j++){
+        const u=j/10;
+        tuft(j,[-5+u*8,18,10],[u*8-9,35-u*6,16],
+          [10+u*13,24+6*cos(u*4),6+u*8],[9+u*13,30-u*12+sin(j)*2,4+u*6],5.4);
+        tuft(j,[-7,18,5-u*9],[-18,21,15-u*8],[-15,12+u*6,12-j],
+          [-22+u*5,11+u*13,7-j],4.3);
       }
-      for(let j=0;j<7;j++){
-        const u=j/6;
-        tuft(j,[6,17,1],[12,25,8],[19,16,12],[14+4*u,12-4*u,14-9*u],4.4);
-      }
-      tuft(1,[6,19,7],[6,24,17],[2,15,21],[-2,13,20],2.35);
-      tuft(2,[7,18,10],[9,20,15],[12,16,18],[14,11,15],2.35);
-      tuft(3,[3,21,0],[-5,28,2],[-15,25,3],[-22,17,4],4.9);
-      tuft(1,[5,20,-2],[-1,28,-4],[-9,31,-6],[-14,25,-4],2.8);
-      tuft(2,[7,18,-2],[11,26,0],[18,24,4],[21,19,3],3.1);
+      tuft(2,[-1,20,9],[6,28,19],[10,18,20],[2,15.5,18],3.85);
+      tuft(3,[-3,20,10],[-3,30,13],[-16,24,7],[-13,32,5],4.8);
+      tuft(1,[-4,16,10],[-7,26,17],[-13,22,15],[-19,21,6],4.1);
       for(const i of sides){
         for(let j=0;j<8;j++){
           const u=j/7;
@@ -669,14 +697,15 @@ const World3D=(()=>{
       link('#f9951c',[sway,chest+3,lean+9],[sway+3,chest-3,lean+11],2.1);
       return;
     }
-    // A divided fringe follows the temples, with a loose wisp on each side.
+    // Swept waves open at the forehead and curl back toward the tie.
     for(const i of sides){
       for(let j=0;j<10;j++){
         const u=j/9;
-        tuft(j,[3+i*6*u,19,1],[3+i*(3+8*u),25,13],
-          [i*(5+17*u),16,21-6*u],[i*(6+12*u),14.6-9*u*u+sin(1.7*j)*.84,18-8*u*u],4.15);
+        tuft(j,[1+i*4*u,20,9-u*9],[1+i*(7+6*u),26,18-u*7],
+          [i*19,9+u*9,18-7*u],[i*19,6+u*7,3-12*u],4.35);
       }
-      tuft(2,[3,19,6],[3+i*5,23,16],[i*7,15,21],[i*14,11,15],1.45);
+      tuft(2,[1,20,11],[i*9,27,20],[i*13,16,18],[i*18,10,10],2.55);
+      tuft(1,[i*16,10,9],[i*22,0,12],[i*11,-7,14],[i*19,-15,9],1.25);
     }
     for(let j=-8;j<=8;j++){
       const u=j/8,a=x+u*16;
@@ -694,9 +723,9 @@ const World3D=(()=>{
     }else{
       for(let j=0;j<5;j++){
         const b=j*TAU/5;
-        ball('#fff6d5',x-15+3.25*cos(b),y+15+3.25*sin(b),z+15+1.5*cos(b),3,3,2);
+        ball('#fff6d5',x-15+3.34*cos(b),y+16+3.34*sin(b),z+16+1.5*cos(b),1.97,3.78,1.38,cos(b),sin(b),.25);
       }
-      ball('#ffae18',x-15,y+15,z+17,2.5);
+      ball('#ffae18',x-15,y+16,z+18,1.75);
       ball('#fff499',x-15,y+14,z+19,.86);
     }
   }
