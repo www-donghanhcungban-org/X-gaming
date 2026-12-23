@@ -3080,7 +3080,7 @@ const World3D=(()=>{
         float u=position.y;
         // Vary the length of each strand at the free end only. The other
         // spans retain identical end points on both sides of each join.
-        if(style==8&&(markings.x<300.||markings.x>=500.)){
+        if(style==8&&(markings.x<300.||markings.x>=700.)){
           u*=.875+.125*normal.z;
         }
         float v=1.-u;
@@ -3107,12 +3107,12 @@ const World3D=(()=>{
           float width=markings.x-span*100.;
           float taper=pow(max(.00001,1.-u*u),1.16);
           if(span==3.)taper=.6+.4*smoothstep(0.,.73,u);
-          if(span==4.)taper=1.-.21*smoothstep(.08,1.,u);
-          if(span==5.)taper=.79*pow(max(.00001,1.-u*u),1.6);
+          if(span>=4.)taper=1.-.25*smoothstep(3.,6.,span+u);
+          if(span==7.)taper=.75*pow(max(.00001,1.-u*u),1.6);
           // Recess the opaque guide well below the fibre layer. Let the
           // separate strands carry the silhouette and the ends entirely.
           float core=span==2.?1.-smoothstep(.28,.85,u):
-            span==5.?1.-smoothstep(.22,.85,u):1.;
+            span==7.?1.-smoothstep(.22,.85,u):1.;
           radius=width*taper;
           if(markings.y>=3.&&style!=8)
             radius*=.54*core;
@@ -3121,7 +3121,7 @@ const World3D=(()=>{
             // offsets with every tangent folds inner hairs on tight bends.
             float path=u+max(0.,span-3.);
             float seed=normal.x+color.r*31.;
-            float freeEnd=span==2.?u:smoothstep(0.,3.,path);
+            float freeEnd=span==2.?u:smoothstep(0.,5.,path);
             float flutter=sin(time*1.8+color.r*9.-path*1.6);
             float angle=seed+.09*path+freeEnd*(.09*flutter+.027*sin(seed+path*2.));
             vec3 offsetX=vec3(cos(yaw),0.,-sin(yaw));
@@ -3139,14 +3139,14 @@ const World3D=(()=>{
             // Roll the section over the elastic. A horizontal section at
             // the top of the arch would flatten the crest of the ponytail.
             if(span==3.){
-              float roll=.71*sin(3.14159265*u);
+              float roll=.48*sin(3.14159265*u);
               offsetX=offsetX*cos(roll)+vec3(0.,sin(roll),0.);
             }
             vec3 offset=offsetX*cos(angle)+offsetZ*sin(angle);
             float envelope=.95;
             if(span==2.)envelope=(.37+.63*smoothstep(0.,.32,u))*(1.-.77*u*u);
             if(span==3.)envelope=.43+.52*smoothstep(0.,.68,u);
-            if(span==5.)envelope*=1.-.78*u*u;
+            if(span==7.)envelope*=1.-.78*u*u;
             float distribution=.35+.79*normal.y+.063*pow(normal.y,9.);
             float wave=.032*sin(path*3.2+seed)+.036*flutter*freeEnd;
             curve+=offset*width*envelope*(distribution+wave);
@@ -3155,7 +3155,8 @@ const World3D=(()=>{
             halfWidth=width*(.079-.039*normal.y+.009*normal.z)*(1.-.56*freeEnd*freeEnd);
             // The additional close-up strands fade in as the camera zooms.
             float coverage=position.z>0.?smoothstep(1.45,2.18,orbit.w):1.;
-            local=vec3(position.x,span==2.||span==5.?position.y:0.,normal.z);
+            if(span==2.)coverage*=smoothstep(0.,.26,u);
+            local=vec3(position.x,span==2.||span==7.?position.y:0.,normal.z);
             fiber*=coverage;
           }
         }
@@ -3837,9 +3838,9 @@ const World3D=(()=>{
     part('face','#ffc69b',x,y,z+3,boy?18.1:17.15,boy?17.3:18.45,16.8,0,1,-.34);
     batch.face.data[batch.face.size-2]=king?31:boy?30:32;
     for(const i of sides){
-      ball(skin,x+i*16.9,y-1.7,z+5.5,4.26,5.44,3.2);
-      ball('#d7714e',x+i*18.2,y-1.4,z+7.1,2.43,3.32,1.54);
-      ball('#ffaf7c',x+i*17.5,y-2.2,z+8.24,1.41,1.8,.79);
+      ball(skin,x+i*(boy?17.32:17.2),y-1.7,z+5.5,4.36,5.44,3.42);
+      ball('#d7714e',x+i*(boy?18.7:18.5),y-1.4,z+7.3,2.43,3.32,1.54);
+      ball('#ffaf7c',x+i*(boy?18:17.8),y-2.2,z+8.54,1.41,1.8,.79);
       if(!boy)ball(gold,x+i*17,y-5,z+5,1.25);
     }
     // Wind, gait and turn inertia propagate from the tie down to the tips.
@@ -3853,7 +3854,7 @@ const World3D=(()=>{
       state.x+=state.dx*step;state.y+=state.dy*step;
     }
     if(!king&&!boy){
-      const tie=[x-4,y+16,z-14];
+      const tie=[x-4,y+18,z-14];
       ball('#364983',...tie,5.4);
       // The root responds first. The free end follows with a damped delay.
       state.tip??=0;state.velocity??=0;
@@ -3866,22 +3867,38 @@ const World3D=(()=>{
         state.trail+=state.speed*step;
       }
       const trail=state.trail;
-      // Offset the arc from the tie, then curl the ends back towards
-      // the spine. Equal tangents on both sides keep each strand continuous.
+      // Five linked cubics take each curl from the band through two
+      // waves and a turned tip. Share tangents at the four joins.
       const along=(point,vec,k)=>point.map((n,i)=>n+vec[i]*k);
-      for(let j=0;j<32;j++){
-        const a=j*2.4,u=sin(a),w=cos(a),spread=j<14?.82:1.;
-        const lag=state.tip+sin(t*1.82+u*.32)*1.32,drop=state.y+1.32*sin(t*2.1+w*.39);
-        const width=j<14?4.35+.3*sin(j*2.4):j<24?1.83:.28;
-        const curl=.8*sin(j*1.7)+.16*sin(t*1.6+w*.42);
-        const A=[x-16.5+u*9*spread+state.x*.18+curl,y+11+w*6,z-25+w*7-3*v];
-        const B=[x-14+u*9+lag*.5+curl*3.5,y-10+drop*.45+w*3,z-25+w*8-trail*9];
-        const T=[.85+u*.84+curl,-9,-2.4+w-3*v],U=[-4+u*2+curl*1.7,-7,2+w-trail*2];
+      for(let j=0;j<26;j++){
+        const a=j*2.4,u=sin(a),w=cos(a),spread=j<5?.46:1.;
+        const lag=state.tip+sin(t*1.82+u*.32)*1.18,drop=state.y+1.32*sin(t*2.1+w*.39);
+        const width=j<15?3.81+.35*sin(j*2.4):j<22?1.64:.24;
+        const dx=u*12*spread,dz=w*8.5*spread;
+        // Sample a smooth wave and its derivative. The staggered phase
+        // keeps bends from forming a single crease across the whole tail.
+        const phase=.72*sin(1.7*j)+.18*sin(t*1.7+w);
+        const point=k=>{
+          const f=k/3,b=phase*(1-.66*(1-f)**2)+k*2.02,rate=2.02+.44*phase*(1-f);
+          const pos=[x-4-7*(1-f)**2+dx+lag*f+3.68*cos(b),y+13-11.75*k+drop*f+2.65*u,
+            z-26+dz-13*f*trail+3.42*sin(b)];
+          const tangent=[((lag+14*(1-f))/3-3.68*rate*sin(b))/3,(-11.75+drop/3)/3,
+            (3.42*rate*cos(b)-13*trail/3)/3];
+          return {pos,tangent};
+        };
         const col=tones[j%5];
-        lock(col,tie,[x-4+u*4+curl*1.3,y+34+w*5,z-17+w*5],along(A,T,-1.57),A,width,3);
-        lock(col,A,along(A,T,1),along(B,U,-1),B,width,4);
-        lock(col,B,along(B,U,1),[x-26+u*9+lag+curl*4,y-36+drop+4*curl,z-29+w*8-trail*14],
-          [x-11+u*9+lag+6*curl,y-30+drop+5*sin(j*1.3),z-18+w*8-15*trail],width,5);
+        let prev=point(0);
+        lock(col,tie,[x-7+dx*.48,y+32+w*3.5,z-16+dz*.55],
+          along(prev.pos,prev.tangent,-2.95),prev.pos,width,3);
+        for(let k=1;k<=3;k++){
+          const next=point(k);
+          lock(col,prev.pos,along(prev.pos,prev.tangent,1),
+            along(next.pos,next.tangent,-1),next.pos,width,3+k);
+          prev=next;
+        }
+        lock(col,prev.pos,along(prev.pos,prev.tangent,1.55),
+          [x-6+1.38*dx+lag+phase*4,y-37+drop+5*w,z-29+dz-15*trail],
+          [x-1+.86*dx+lag+6*phase,y-27+drop+6*sin(j*1.3),z-21+dz-14*trail],width,7);
       }
     }
     const wind=state.x*.21+.48*sin(2.2*t),bob=state.y*.18;
@@ -3899,35 +3916,43 @@ const World3D=(()=>{
       for(const i of sides){
         for(let j=0;j<25;j++){
           const u=j/24,a=u*2.21-.66;
-          const root=17*cos(a),elevation=5+16*sin(a);
+          const root=17*cos(a),elevation=6+15*sin(a);
           tuft(j,[i*root*.88,elevation,3+5*u],
-            [i*root*1.47,elevation-3+14*u,-1],
-            [i*root*1.24,9+18*u,-20],[-4+i*2,18,-14],2.73);
+            [i*root*1.46,elevation-6+15*u,-1],
+            [i*root*1.25,6+20*u,-22],[-2+i*2,18,-14],2.73);
         }
         for(let j=0;j<12;j++){
           const u=j/11;
           tuft(j,[i*(14-12*u),-5-5*u,-6],
             [i*(20-15*u),-6-8*u,-16-5*u],[i*(16-13*u),12,-24],
-            [-4+i*2,17,-15],2.62);
+            [-2+i*2,17,-15],2.62);
         }
       }
     }
     if(boy){
       // Spiral away from the cowlick in three overlapping tiers.
       for(let j=0;j<30;j++){
-        const a=PI*(.43+1.14*j/29),h=sin(a),d=cos(a),wave=sin(j*1.29);
+        const a=PI*(.52+.96*j/29),h=sin(a),d=cos(a),wave=sin(j*1.29);
         const point=(turn,rise,rad)=>[sin(a+turn)*rad,rise,cos(a+turn)*rad-4];
-        tuft(j,[-3,19,-5],point(-.54,28+1.5*h,11),
-          point(-.16,22+2*sin(3*a),22),point(.46,8+5*wave,20),3.36);
-        tuft(j,point(-.55,15+wave*2,12),point(-.4,17+3*wave,23),
-          point(.15,5+wave*3,22),point(.45,4+4*sin(5*a)+2*wave,20.5),2.72);
-        tuft(j,point(-.39,13+wave*2,12),point(-.19,9+wave*3,21),
-          point(.12,-3,19),point(.32,-8+sin(j)*1.7,12-d*2),2.45);
+        tuft(j,[-3,19,-5],point(-.77,29+1.5*h,12),
+          point(-.16,20+3*sin(3*a),24),point(.58,14+5*wave,23+1.6*wave),3.63);
+        tuft(j,point(-.55,15+wave*2,12),point(-.43,17+3*wave,25),
+          point(.09,4+wave*3,23),point(.45,9+4*sin(5*a)+3*wave,22+1.8*wave),2.75);
+        tuft(j,point(-.39,13+wave*2,12),point(-.23,10+wave*3,22),
+          point(.14,-3,19),point(.33,-7+sin(j)*1.7,11-d*2),2.18);
       }
       for(let j=0;j<11;j++){
         const a=j*TAU/11;
         const radial=(r,t,h)=>[-3+r*sin(a+t),h,-7+r*cos(a+t)];
-        tuft(j,radial(1,0,20),radial(9,-.93,27.5),radial(16,.14,24),radial(17,1,16+sin(a)*4),2.73);
+        tuft(j,radial(1,0,20),radial(11,-1.06,30),radial(17,.22,26),radial(20,1.34,21+sin(a)*5),2.73);
+      }
+      // Short overturned ends behind the ears and above the nape.
+      for(const i of sides)for(let j=0;j<10;j++){
+        const u=j/9;
+        tuft(j,[i*(10-u*8),15,-8],[i*(23-10*u),23,-11-u*10],
+          [i*(23-13*u),6+u*3,-17-u*9],[i*(26-15*u),17+5*sin(j),-18-u*7],2.54-u);
+        tuft(j,[i*(12-u*8),9,-12],[i*(24-u*15),10,-16-u*7],
+          [i*(13-u*10),-5,-18-u*5],[i*(8-u*9),-7+sin(j)*2,-18],2.28);
       }
       // Rounded lift at the part. Tips curve back into the crown.
       for(let j=0;j<13;j++){
@@ -3943,7 +3968,7 @@ const World3D=(()=>{
           [1+u*4,13+u*1.8,19-u*2],2.25-u*.94);
         tuft(j,[-6,17,9],[-16+u*4,25,17-u*9],[-18+u*7,32,4-u*8],
           [-8+u*8,31+1.5*sin(j*.7),-2-u*6],3.05-u*.7);
-        tuft(j,[-5,18,9],[-4,33,17-u*9],[10+u*6,33-u*2,4-u*10],
+        tuft(j,[-5,18,9],[-4,34,17-u*9],[10+u*6,34-u*2,3-u*11],
           [15+u*4,23+sin(j)*3,-5-u*6],2.7-u*1.1);
       }
       // Blend the lifted front into the part with a second, shorter wave.
@@ -3958,7 +3983,7 @@ const World3D=(()=>{
         for(let j=0;j<9;j++){
           const u=j/8;
           tuft(j,[i*10,13,7],[i*21,16+u*5,10-u*4],
-            [i*21,7+u*9,4-u*14],[i*(18+u*4),4+u*16,8-u*22],2.79);
+            [i*20,10+u*8,4-u*14],[i*(17+u*4),5+u*16,8-u*22],2.79);
         }
         for(let j=0;j<6;j++){
           tuft(j,[i*8,17,8],[i*16,23,13-j],[i*18,10+sin(j)*2,12-j*2],
@@ -4004,9 +4029,9 @@ const World3D=(()=>{
         const a=[x+i*(16.5+.67*j)+wave,y-6+j,z+12-j*.51];
         const w=.76-j*.29;
         lock(tones[j],[x+i*13,y+13,z+9],[x+i*(23+j),y+4,z+15],
-          [a[0]-i*4,y-2+j,z+13],a,w,4);
+          [a[0]-i*4,y-2+j,z+13],a,w,6);
         lock(tones[j],a,[a[0]+i*4,y-10+j,z+11],
-          [x+i*12+wave*1.5,y-14+j,z+10],[x+i*(17+j*.72)+wave*1.7,y-20+j*1.91,z+9],w,5);
+          [x+i*12+wave*1.5,y-14+j,z+10],[x+i*(17+j*.72)+wave*1.7,y-20+j*1.91,z+9],w,7);
       }
     }
     if(king){
